@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.env*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+*.log
+.vercel/
+*.pem
+*.key
+*.tsbuildinfo

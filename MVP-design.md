@@ -1,0 +1,132 @@
+# SocietyShield | Competition MVP
+
+Revised 15 December 2026 for GeeksforGeeks Build with Codex. This section supersedes the original plan below. Personal submission target is 2 January 2027 IST. Official cutoff time and rules remain unverified. Planning only.
+
+## Proposed delivery calendar (IST)
+
+| Dates | Exit criteria |
+|---|---|
+| 15–18 Dec | Approve scope, start evidence log and CI, test three roles and two isolated fictional societies. |
+| 19–22 Dec | Demonstrate a delayed milestone, versioned evidence, access checks and append-only history. |
+| 23–26 Dec | Compare three offers, answer a member query and test consent privacy and attendance boundaries. |
+| 27–29 Dec | Finish Promise vs Progress, basic notices, Marathi labels and sharing. Freeze features on 29 Dec. |
+| 30–31 Dec | Deploy, rehearse demo, test fresh checkout and review repository for secrets. Finish evidence pack. |
+| 1 Jan 2027 | Aim to submit and save confirmation. |
+| 2 Jan 2027 | Personal deadline and contingency only, subject to actual portal availability. |
+
+If time slips, defer external sharing first and keep a copyable redacted summary. Protect isolation, evidence integrity, test coverage and release rehearsal. Review each milestone before proceeding.
+
+## First 30 seconds
+
+Open fictional Sahyadri Gardens CHS directly on redevelopment. Show a delayed tender review, three fictional offers and one unanswered question about a missing guarantee. Open the comparison, follow a term to its source version and show how a correction remains visible in the activity history. Switch to the aggregate consent panel. Use fictional data throughout.
+
+## Delivery sequence
+
+1. Set up React, TypeScript, Vite, Tailwind, Supabase Auth and PostgreSQL migrations. Admin manages workspace, buildings, wings, flats and members. Committee maintains project records. Members see published material, their own records and permitted discussions. Test two societies and all three roles.
+2. Build a source-linked timeline and private versioned PDF vault. Capture activity from the first write. Each milestone records expected and actual dates, status, delay reason, source clause and evidence. Map each procedure to the applicable project route and review it before enabling it.
+3. Compare three proposals by area, rent, corpus, shifting costs, duration and guarantees. Preserve units and distinguish missing terms from zero. Link terms to document versions. Never rank a winner. Add assigned questions, responses and explicit publication approval.
+4. Record meeting participation and consent evidence separately. Compare offers, contractual commitments, reported progress and independently verified outcomes with dated evidence. Expose a redacted activity view.
+5. Add notices, English and Marathi redevelopment screens, revocable expiring read-only summaries and WhatsApp-ready text previews. Share only explicitly published fields. Exclude names, individual decisions, private documents and contact information. Exported copies cannot be revoked.
+
+## Procedure check
+
+[Maharashtra order सगृयो-2026/प्र.क्र.108/14-स, 30 September 2026, pages 3–4](https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202609301657141847.pdf#page=3)
+
+For the preliminary redevelopment decision, snapshot total membership at the meeting, independent of flat and app account counts. Track physical attendance, eligible video attendance and approvals separately. For 100 members show 67 quorum, 51 physically present and 51 approvals from attendees. Test 50 physical plus 17 eligible remote with 51 approvals as a physical attendance shortfall. Missing inputs remain unknown. Consent files never count as votes. No automated legal certification. Other stages still need clause review.
+
+## Architecture and data changes
+
+Use Supabase Auth directly with PostgreSQL RLS as the primary authorisation boundary, including private Storage policies. No custom sessions, parallel FastAPI permissions or Alembic. Use Supabase SQL migrations and restricted transactional functions for privileged writes. Reserve FastAPI for later specialised processing. Never put privileged keys in the client.
+
+Keep scoped memberships, properties and invitations. Add projects, procedure_versions, milestones, milestone_events, documents, document_versions, document_grants, proposals, proposal_terms, queries, responses, meeting_snapshots, attendance, approval_records, consent_records, commitments, progress_updates, notices, share_snapshots and audit_events. Enforce same-society composite references and project scope. Limit individual evidence to authorised reviewers and the subject. Publish aggregates only.
+
+Database triggers append actor, time, action and object/version references in the write transaction. Deny direct client insertion, editing, deletion and truncation of audit rows. Corrections append new events. Test blocked rewrites and rollback. This protects against application users. Privileged database operators remain trusted. Stronger immutability needs independent write-once retention.
+
+## Submission gates
+
+Prepare AGENTS.md, a public-safe Git history, tests and CI from setup. Record actual prompts, model identifiers when known, capabilities, changes, failures, test results and screenshots in docs/EVIDENCE. Use Vitest and React Testing Library plus database and Storage policy tests. Check clean setup from README, fictional seeds, secret exclusions and a live demo with runnable fallback. Confirm the official release requirement because the supplied notes differ on whether hosting is mandatory.
+
+Future scope includes parking, rental agreements, complaints, billing, additional roles, IoT and advanced AI.
+
+---
+
+# Archived original proposal | Superseded
+
+Status — Proposed, 15 December 2026. No implementation or infrastructure provisioned.
+
+## Release boundary
+
+The first pilot should let two societies independently register, invite members, publish targeted notices, resolve private complaints, schedule meetings and share approved files. One person can use the same account in both societies with different permissions. All MVP screens use responsive English layouts, keyboard navigation, legible type, text status labels and local dates. Keep interface strings separate for later translation.
+
+### Gaps and proposed decisions
+
+| Open issue | Proposed rule for the pilot |
+|---|---|
+| Registration could let someone claim another society | Create a private pending workspace. Allow setup only. A platform operator checks registration details and a designated contact manually before enabling invitations or publication. Record reviewer, time and reason. This is an internal onboarding check. Provide a duplicate claim review path. Never merge on name alone. |
+| A user role alone cannot express ownership across flats or societies | Separate login identity, society membership, staff roles and dated flat relationships. Derive owner and tenant access from current relationships. Require an explicit workspace selection. |
+| Tenant onboarding appears in two phases | Include start, end and immediate access revocation in the foundation. Defer agreement files, review, grace periods and reminders. Ending one tenancy preserves independent access through other active relationships. |
+| Family, security and consultant roles have unclear permissions | Pilot only admin, committee, owner and tenant. Deny unsupported roles. Defer delegated invitations, security access and time-limited consultant sharing until their scopes are defined. |
+| Directory visibility conflicts with personal privacy | Only admins manage the full roster. Committee sees the minimum details needed for assignments. Residents see their own profile and linked units. No searchable resident contact list. |
+| Private complaints could leak through attachments or notifications | Only the reporter and authorised admin or committee reviewers can open a ticket. Private means hidden from other residents, including household members. Show this audience before submission. No complaint attachments in the pilot. |
+| Notice targeting and historical visibility are unspecified | Snapshot recipients at publication and recheck current eligibility on every read. New members receive future notices only. Archive expired notices for staff. Acknowledgement is separate from opening. |
+| Meeting records and legal decisions are different workflows | Schedule, invite and publish approved minutes. Defer attendance, polls, resolutions and consent. No statutory voting or legal validity claims. |
+| Retention and recovery have no defined targets | Approve retention by record class, backup expiry and recovery objectives before live use. Start with a reviewed manual deletion process. Archive and deactivation do not count as erasure. |
+
+## Application architecture
+
+Use one repository and one modular FastAPI service. This keeps permission checks, audit events and business updates in the same transaction without operating multiple services.
+
+- **web/** — React, TypeScript, Vite and Tailwind for reusable accessible forms and dashboards. Serve static assets and proxy /api/v1 on the same origin. Use a workspace selector and clear cached queries on logout or workspace change.
+- **api/app/** — FastAPI with Pydantic input and response models, SQLAlchemy and psycopg. Organise by identity, societies, properties, memberships, notices, complaints, meetings, documents and notifications. Route handlers validate input, services enforce actions and repositories issue scoped queries. Return consistent field errors and request IDs. Hide inaccessible record existence.
+- **Identity** — Supabase Auth for password handling, email verification, recovery and MFA. FastAPI mediates sign-in. Keep refresh credentials encrypted server-side and issue an opaque, rotating Secure, HttpOnly, SameSite cookie. Check session expiry, revocation and active membership on every request. Validate origin and CSRF tokens for changes. Require MFA for privileged accounts before live use. Rate-limit login, recovery and invitation attempts.
+- **api/migrations/** — Alembic owns application tables, constraints, indexes and PostgreSQL row-level security policies. PostgreSQL supports relational integrity and a second isolation boundary. Keep application tables outside public data APIs. Use a separate migration owner and a restricted runtime role without ownership or RLS bypass.
+- **Files** — Supabase Storage private bucket behind authenticated API streaming for pilot-sized PDFs. Generate opaque object keys. Check size, actual format and scan in quarantine before release. Authorise every download against the parent audience. Log downloads. Keep storage credentials server-side.
+- **Delivery** — In-app inbox plus email for account and invitation flows. Use a database outbox and a scheduled worker from the same codebase for retryable delivery. Send links with minimal content. Recheck access before dispatch. Defer routine activity emails. Use local Supabase, a mail catcher and PostgreSQL for development. Estimate hosting, storage, mail and backup costs before pilot deployment.
+- **Operations** — Use TLS, encrypted database, object and backup storage, managed secrets and redacted logs. Back up identity, database and files consistently. Restore into an isolated environment and test access before launch. Keep staging separate from production. No real resident records in development.
+
+## Proposed relational model
+
+UUID primary keys, UTC timestamps and foreign keys throughout. Display in Asia/Kolkata by default. Use local calendar dates for occupancy. Every society-owned row has a required society_id. Each scoped parent exposes a unique (society_id, id) pair. Child references include both columns, including actor and assignee references. Scope unique business identifiers to their parent. Index foreign keys and common society/status/date filters.
+
+| Tables | Key fields and constraints |
+|---|---|
+| profiles, sessions | Global Auth subject, display name, locale. Session token digest, subject, encrypted provider credentials, expiry, revoked_at. Keep verified email in identity service. |
+| societies, verification_reviews | Unique public code, name, address, registration authority and number, contact, timezone, verification state. Append reviewer decisions. Code gives no access. |
+| buildings, wings, flats | Unique building code per society, wing code per building, flat number per wing. Create a default wing for buildings without named wings. Archive referenced units. |
+| memberships, staff_roles | Unique society and user pair, active or inactive state. Unique admin or committee grant per membership. Lock society row before removing admins to preserve a last active admin. |
+| flat_relationships | Membership, flat, owner or tenant, valid_from, exclusive valid_until, ended_by. Check date order and exclude overlapping identical grants. Permit co-owners. |
+| invitations, invitation_flats | Normalised recipient email, proposed staff grant or linked flats with relationship and dates, token digest, issuer, expiry, accepted_at, revoked_at. Pending invitations exist before accounts. |
+| notices, notice_recipients | Author, title, body, audience, optional wing, publish and expiry time, acknowledgement flag. Unique notice and recipient pair with read_at and acknowledged_at. |
+| complaints, complaint_events | Unique society ticket number, reporter, optional linked flat, category, description, status, assignee, resolution. Append actor, transition, message and time. No private staff notes in resident responses. |
+| meetings, meeting_recipients | Organiser, title, agenda, venue, start and end, cancellation, invited membership. Validate time order. |
+| documents, document_grants, notice_files, meeting_minutes | Category, title, opaque key, digest, size, scan state, uploader and publication date. Explicit member grants for standalone files. Attached files inherit one parent only. Minutes require recorded staff approval. |
+| notifications, outbox | Recipient, event type, resource reference, read time, idempotency key. Delivery state, attempts and next retry. Never embed confidential bodies. |
+| audit_events, retention_rules | Actor, action, object identifier, timestamp, request ID and minimal change metadata. Append-only for runtime. Record class, approved retention period and reviewer. |
+
+### Access and workflow invariants
+
+1. Registration after verified sign-in creates society, first admin membership and audit record atomically. Use a narrow bootstrap operation. Platform verification uses a separate restricted operator path with no routine resident access.
+2. For each workspace transaction derive the actor from the session, validate the requested society against live membership and set transaction-local actor and society context. Force RLS with read and write checks. Deny missing context. Apply resource-level policies including ticket reporter and file audience. Test with the runtime role and reused connections. Scope exports, searches, counts, worker jobs and storage identically.
+3. Admins alone configure buildings, assign staff and invite members. Require verified email match, unexpired single-use token and still-authorised issuer. Lock the invitation and create membership, grants and audit event atomically. Recheck dates on reads even if a scheduled job fails. Inactive membership overrides all grants.
+4. Admins and committee publish notices, manage meetings, review complaints and publish documents. Owners and tenants can read targeted content, acknowledge notices, submit and track their own complaints. Admins can export authorised operational records. Residents can export their own records. Log exports and exclude secrets.
+5. Tickets progress from Submitted to Acknowledged, Assigned, In Progress and Resolved. Require an active staff assignee and resolution details. Reporter can close or reopen a resolved ticket. Reopened tickets return to assignment. Reject stale or invalid transitions. Commit each change, history and relevant notifications together.
+
+## Delivery and acceptance gates
+
+Run migration and integration tests against real PostgreSQL, plus browser tests for each user journey. Pass each gate and obtain approval before the next major milestone.
+
+| Gate | Deliverable and minimum evidence |
+|---|---|
+| 0 · Design | Approve release scope, access model and verification approach. |
+| 1 · Identity and isolation | Repository, local setup, migrations, authentication, recovery, registration, verification and workspace switcher. Test fresh migration, rollback, duplicate registrations, revoked sessions and cross-society reads and writes. |
+| 2 · Property and people | Building, wing and flat setup, invitations, roles, move-in and move-out. Test wrong email, invitation replay, co-owners, last admin protection and immediate loss of ended access. |
+| 3 · Communication | Notices and inbox first, then complaints. Test wing boundaries, expiry, acknowledgement, private tickets, reopening and delivery retries. |
+| 4 · Meetings and files | Scheduling, minutes, private PDF library, search, downloads and exports. Test rejected uploads, parent restrictions, revoked grants and audit completeness. |
+| 5 · Pilot readiness | Role dashboards, mobile and keyboard checks, backup restore, retention review, security review, monitoring and deployment runbook. Run a two-society rehearsal with synthetic data. |
+
+## Feature register
+
+- **Completed** — Blueprint review and proposed architecture, logical schema and test gates. No application modules completed.
+- **Pending** — Design approval and gates 1–5. Before live use name a verification operator, settle recovery and retention targets and confirm hosting and privacy requirements.
+- **Next** — Rental agreements and reminders, parking, file version history, additional roles and calendar.
+- **Later** — Redevelopment timeline, proposal comparison without automatic ranking, evidence-linked commitments, questions and review alerts. Then optional common-resource monitoring, AI, additional languages, billing and integrations.
