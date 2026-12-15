@@ -1,3 +1,4 @@
+import Project from "./Project";
 import { useState, useEffect, type FormEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { ShieldCheck, Building2, ArrowRight, Clock3 } from "lucide-react";
@@ -118,33 +119,10 @@ function Preview() {
     <section>
       <small>FICTIONAL PREVIEW · READ ONLY</small>
       <h1>Sahyadri Gardens CHS</h1>
-      <div className="grid gap-4 md:grid-cols-3">
-        {[
-          ["03", "Developer offers"],
-          ["01", "Unanswered query"],
-          ["51 / 100", "Consent files received"],
-        ].map(([v, k]) => (
-          <article key={k}>
-            <h2>{v}</h2>
-            {k}
-          </article>
-        ))}
-      </div>
-      <article className="mt-5">
-        <small>
-          <Clock3 size={16} /> DELAYED · TENDER REVIEW
-        </small>
-        <h2>What security has the developer offered?</h2>
-        <p>
-          One proposal is missing bank guarantee details. The committee has
-          requested clarification. Consent files are tracked separately from
-          meeting approvals.
-        </p>
-      </article>
+      <Project />
     </section>
   );
 }
-
 function Workspace({ user }: { user: string }) {
   const [list, setList] = useState<Society[]>([]);
   const [sid, select] = useState("");
@@ -209,7 +187,7 @@ function Workspace({ user }: { user: string }) {
   }
   return (
     <section>
-      <small>REDEVELOPMENT · WORKSPACE SETUP</small>
+      <small>SOCIETY WORKSPACE</small>
       <h2>{current?.societies.name ?? "Join or create a society"}</h2>
       <details>
         <summary>My account ID for joining a society</summary>
@@ -233,6 +211,9 @@ function Workspace({ user }: { user: string }) {
         </select>
       )}
       <p role="status">{msg}</p>
+      {current && db && (
+        <Project key={sid} db={db} sid={sid} role={current.role} />
+      )}
       <div className="grid gap-4 md:grid-cols-2">
         <article>
           <h2>Buildings and flats</h2>

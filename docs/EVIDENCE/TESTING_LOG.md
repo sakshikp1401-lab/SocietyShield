@@ -10,3 +10,6 @@ Still to verify separately — hosted Auth and PostgREST integration, email deli
 
 ## Follow-up
 [First GitHub Actions run](https://github.com/sakshikp1401-lab/SocietyShield/actions/runs/49531009722) passed. Local tests and build passed after formatting. The hosted project reported email Auth enabled. A signed-out REST request to societies returned HTTP 401. A read-only PostgreSQL query confirmed RLS enabled on all five application tables. The build with local public configuration also passed. Authenticated browser flow, email delivery and mobile layout remain unverified.
+
+## Milestone 2 · 15 December 2026
+Both Vitest tests passed and the production build passed. Expanded PostgreSQL checks cover rejected stale revisions, rollback of invalid content, audience inheritance, two-society isolation, read-only member permissions, pinned evidence and delay reasons. The jsdom preview test exercises timeline, document filtering, history and activity. Live SQL inspection confirmed RLS on both new public tables and no authenticated direct read or update on private PDF data. Hosted browser upload and email flow remain unverified.

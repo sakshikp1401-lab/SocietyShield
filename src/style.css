@@ -1,4 +1,144 @@
 @import "tailwindcss";
+.project {
+  margin: 28px 0;
+  overflow-wrap: anywhere;
+}
+.project .bar,
+.project nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.project .bar {
+  justify-content: space-between;
+  background: #123d43;
+  color: #fff;
+  padding: 24px;
+  border-radius: 18px;
+}
+.project .bar small {
+  color: #89dfcc;
+}
+.project .bar h2 {
+  margin: 8px 0;
+}
+.project progress {
+  accent-color: #4be4b7;
+  width: min(100%, 300px);
+  height: 10px;
+}
+.project nav {
+  margin: 18px 0;
+  gap: 4px;
+  border-bottom: 1px solid #bed0cb;
+  padding-bottom: 10px;
+}
+.project nav button {
+  background: none;
+  color: #22514f;
+  padding: 10px;
+}
+.project nav button[aria-pressed="true"] {
+  background: #d3eee6;
+  color: #004e41;
+}
+.project nav svg {
+  color: inherit;
+}
+.project .bar input,
+.project .bar select {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 180px;
+  margin: 0;
+  color: #173843;
+}
+.project article {
+  margin: 16px 0;
+}
+.project .entry {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 14px;
+  padding: 22px 16px;
+  background: white;
+  border-bottom: 1px solid #d9e4e0;
+}
+.project .entry > div {
+  min-width: 0;
+}
+.project .entry p {
+  margin: 6px 0;
+  font-size: 15px;
+}
+.project a,
+.project .paper {
+  color: #006051;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 14px;
+}
+.project .paper {
+  background: none;
+  padding: 8px 0;
+  text-align: left;
+}
+.project a {
+  margin-left: 8px;
+}
+.project .number {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e7f4ef;
+  height: 32px;
+  width: 32px;
+}
+.project .badge {
+  display: inline-block;
+  border-radius: 20px;
+  background: #edf1f3;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+.project .late,
+.project .reason {
+  color: #943b09;
+  background: #fff2d8;
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+.project .done {
+  color: #006051;
+  background: #e2f6ee;
+}
+.project [role="status"]:not(:empty) {
+  padding: 12px;
+  background: #fff5cf;
+}
+.project button:disabled {
+  opacity: 0.65;
+}
+@media (max-width: 700px) {
+  .project nav button {
+    font-size: 14px;
+    padding: 8px;
+  }
+  .project nav svg {
+    display: none;
+  }
+  .project .entry {
+    grid-template-columns: 28px 1fr;
+    padding: 16px 10px;
+  }
+  .project .entry > div:last-child {
+    grid-column: 2;
+  }
+  .project .bar {
+    padding: 16px;
+  }
+}
 body {
   font: 16px/1.55 system-ui;
   color: #102f38;
