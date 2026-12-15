@@ -1,0 +1,2 @@
+-- Workspace setup runs under a signed-in identity. Do not seed real user records.
+-- See tests/policies.test.ts for the isolated two-society fixture.

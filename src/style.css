@@ -1,0 +1,109 @@
+@import "tailwindcss";
+body {
+  font: 16px/1.55 system-ui;
+  color: #102f38;
+  background:
+    radial-gradient(ellipse at 10% 80%, #d9efe6, transparent 58%), #f6f8f4;
+  min-height: 100vh;
+}
+header,
+strong,
+button,
+small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  justify-content: space-between;
+  padding: 22px 6%;
+  border-bottom: 1px solid #cddedb;
+  font-size: 14px;
+}
+strong {
+  font-size: 21px;
+  letter-spacing: -1px;
+}
+main {
+  width: min(88%, 1100px);
+  margin: 10vh auto;
+}
+article {
+  border: 1px solid #d6e1df;
+  background: white;
+  padding: clamp(20px, 3vw, 38px);
+  border-radius: 20px;
+  box-shadow: 0 15px 40px #11373209;
+}
+h1,
+h2 {
+  letter-spacing: -0.055em;
+  font-weight: 650;
+  line-height: 1.1;
+  margin: 22px 0;
+}
+h1 {
+  font-size: clamp(36px, 5.2vw, 68px);
+}
+h2 {
+  font-size: 28px;
+}
+em,
+small,
+svg,
+.link {
+  color: #086d5c;
+  font-style: normal;
+}
+small {
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+}
+p {
+  color: #48616a;
+  margin: 14px 0;
+  max-width: 48ch;
+  overflow-wrap: anywhere;
+}
+button {
+  cursor: pointer;
+  background: #096553;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+button:hover {
+  filter: brightness(0.85);
+}
+button svg {
+  color: inherit;
+}
+.link {
+  background: none;
+  padding-left: 0;
+}
+input,
+select {
+  width: 100%;
+  border: 1px solid #abbebd;
+  background: white;
+  border-radius: 9px;
+  padding: 12px;
+  margin: 10px 0 16px;
+}
+form {
+  margin-top: 20px;
+}
+summary {
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  header span {
+    display: none;
+  }
+  main {
+    margin: 6vh auto;
+  }
+}
