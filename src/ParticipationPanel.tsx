@@ -11,6 +11,7 @@ import {
 import { displayDate, today, type Version } from "./records";
 import "./participation.css";
 type Props = {
+  mr?: boolean;
   tab: number;
   db?: SupabaseClient;
   sid?: string;
@@ -24,6 +25,7 @@ type Submit = (
 ) => (e: FormEvent<HTMLFormElement>) => Promise<void>;
 const format = new Intl.NumberFormat("en-IN");
 export default function ParticipationPanel({
+  mr = false,
   tab,
   db,
   sid,
@@ -90,10 +92,11 @@ export default function ParticipationPanel({
       <fieldset disabled={busy} key={refresh}>
         {tab === 3 && (
           <>
-            <h2>Developer proposals</h2>
+            <h2>{mr ? "विकासकांचे प्रस्ताव" : "Developer proposals"}</h2>
             <p>
-              Compare recorded terms against the cited version. Shaded rows
-              differ or have missing details. No score or ranking is assigned.
+              {mr
+                ? "नोंदवलेल्या अटी मूळ कागदपत्राशी तपासा. रंगीत ओळींमध्ये फरक आहे किंवा माहिती अपूर्ण आहे. कोणतेही गुणांकन केलेले नाही."
+                : "Compare recorded terms against the cited version. Shaded rows differ or have missing details. No score or ranking is assigned."}
             </p>
             {offers.length ? (
               <div
@@ -104,7 +107,7 @@ export default function ParticipationPanel({
                 <table>
                   <thead>
                     <tr>
-                      <th>Offer terms</th>
+                      <th>{mr ? "प्रस्तावातील अटी" : "Offer terms"}</th>
                       {offers.map((o) => (
                         <th key={o.id}>
                           {o.developer}
@@ -124,14 +127,25 @@ export default function ParticipationPanel({
                             : ""
                         }
                       >
-                        <th scope="row">{title}</th>
+                        <th scope="row">
+                          {mr
+                            ? {
+                                area: "अतिरिक्त चटई क्षेत्र (चौ. फूट)",
+                                rent: "मासिक पर्यायी भाडे (₹)",
+                                corpus: "प्रति सभासद निधी (₹)",
+                                shifting: "स्थलांतर खर्च (₹)",
+                                months: "बांधकाम (महिने)",
+                                guarantee: "बँक हमी",
+                              }[k]
+                            : title}
+                        </th>
                         {offers.map((o) => {
                           const val = o[k];
                           return (
                             <td key={o.id}>
                               {val == null ? (
                                 <span className="badge late">
-                                  Not specified
+                                  {mr ? "नमूद नाही" : "Not specified"}
                                 </span>
                               ) : typeof val === "string" ? (
                                 val
@@ -146,7 +160,7 @@ export default function ParticipationPanel({
                       </tr>
                     ))}
                     <tr>
-                      <th scope="row">Source version</th>
+                      <th scope="row">{mr ? "मूळ आवृत्ती" : "Source version"}</th>
                       {offers.map((o) => (
                         <td key={o.id}>
                           {link(docs.find((v) => v.id === o.source)) ??
@@ -216,7 +230,7 @@ export default function ParticipationPanel({
         )}
         {tab === 4 && (
           <>
-            <h2>Member questions</h2>
+            <h2>{mr ? "सभासदांचे प्रश्न" : "Member questions"}</h2>
             <p>
               {questions.filter((q) => !q.answer).length} unanswered in this
               view
@@ -236,7 +250,7 @@ export default function ParticipationPanel({
                   Initially private. The committee can share the question and
                   answer without your account ID. Omit personal details.
                 </p>
-                <button>Submit question</button>
+                <button>{mr ? "प्रश्न पाठवा" : "Submit question"}</button>
               </form>
             )}
             {questions.map((q) => (
@@ -300,7 +314,11 @@ export default function ParticipationPanel({
         )}
         {tab === 5 && (
           <>
-            <h2>Preliminary redevelopment decision</h2>
+            <h2>
+              {mr
+                ? "पुनर्विकासाचा प्राथमिक निर्णय"
+                : "Preliminary redevelopment decision"}
+            </h2>
             {staff && (
               <details>
                 <summary>Record a preliminary meeting</summary>
@@ -342,7 +360,7 @@ export default function ParticipationPanel({
                     ))}
                   </select>
                 </label>
-                <Overview meeting={meeting} />
+                <Overview meeting={meeting} mr={mr} />
                 {staff && (
                   <Register
                     key={meeting.id}
@@ -363,7 +381,7 @@ export default function ParticipationPanel({
     </section>
   );
 }
-function Overview({ meeting: m }: { meeting: Meeting }) {
+function Overview({ meeting: m, mr }: { meeting: Meeting; mr: boolean }) {
   return (
     <>
       <p>
@@ -373,7 +391,17 @@ function Overview({ meeting: m }: { meeting: Meeting }) {
       <div className="metrics">
         {checks(m).map((c) => (
           <article key={c.label}>
-            <small>{c.label}</small>
+            <small>
+              {mr
+                ? (
+                    {
+                      "Physical presence": "प्रत्यक्ष उपस्थिती",
+                      Quorum: "गणपूर्ती",
+                      Approvals: "मान्यता",
+                    } as Record<string, string>
+                  )[c.label]
+                : c.label}
+            </small>
             <h2>
               {c.count} / {c.goal}
             </h2>
@@ -382,7 +410,13 @@ function Overview({ meeting: m }: { meeting: Meeting }) {
                 "badge " + (c.status === "Count reached" ? "done" : "late")
               }
             >
-              {c.status}
+              {mr
+                ? c.status === "Count reached"
+                  ? "आवश्यक संख्या गाठली"
+                  : c.status === "Incomplete"
+                    ? "अपूर्ण"
+                    : "कमतरता"
+                : c.status}
             </span>
           </article>
         ))}
@@ -393,9 +427,11 @@ function Overview({ meeting: m }: { meeting: Meeting }) {
         of the total.
       </p>
       <article>
-        <small>Written consent documents</small>
+        <small>{mr ? "लेखी संमतीपत्रे" : "Written consent documents"}</small>
         <h2>
-          {m.consents} of {m.approved} on file
+          {mr
+            ? m.approved + " पैकी " + m.consents + " संमतीपत्रे प्राप्त"
+            : m.consents + " of " + m.approved + " on file"}
         </h2>
         <progress
           aria-label="Consent documents received"

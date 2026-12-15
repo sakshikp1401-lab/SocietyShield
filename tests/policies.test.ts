@@ -29,6 +29,13 @@ test("two societies, three roles, scoped inserts and protected audit history", a
         "utf8",
       ),
     );
+    await db.exec(`alter table auth.users add column email text, add column email_confirmed_at timestamptz;
+      insert into auth.users values('00000000-0000-4000-8000-000000000004','invite@example.org',now());
+      update auth.users set email='other@example.org',email_confirmed_at=now() where email is null`);
+    users.push("00000000-0000-4000-8000-000000000004");
+    await db.exec(
+      readFileSync("supabase/migrations/20261215000400_dashboard.sql", "utf8"),
+    );
     await db.exec("set role authenticated");
     const create = async (i: number) => {
       await as(i);
@@ -197,6 +204,82 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await as(2);
     expect((await view()).questions[0]).not.toHaveProperty("author");
     expect((await view()).questions).toHaveLength(2);
+    const desk = async (op: string, details: object = {}, society = a) =>
+      (
+        await db.query<{ result: any }>("select member_desk($1,$2,$3) result", [
+          society,
+          op,
+          JSON.stringify(details),
+        ])
+      ).rows[0].result;
+    const invite = {
+      full_name: "Demo Resident",
+      email: "Invite@Example.org",
+      role: "member",
+      building: a,
+      flat: "101",
+    };
+    await expect(desk("invite", invite)).rejects.toThrow(/Admin/);
+    await as(1);
+    await expect(desk("list")).rejects.toThrow(/Admin/);
+    await expect(desk("invite", invite, b)).rejects.toThrow();
+    await as(0);
+    await expect(
+      desk("invite", { ...invite, role: "admin" }),
+    ).rejects.toThrow();
+    const pending = (await desk("invite", invite)).pending[0];
+    await expect(desk("accept", pending)).rejects.toThrow(/unavailable/);
+    await desk("cancel", pending);
+    const replacement = (await desk("invite", invite)).pending[0];
+    await as(3);
+    await expect(desk("accept", pending)).rejects.toThrow(/unavailable/);
+    expect(await desk("inbox")).toHaveLength(1);
+    await desk("accept", replacement);
+    await expect(desk("accept", replacement)).rejects.toThrow(/unavailable/);
+    expect(await rows("select role from memberships")).toEqual([
+      { role: "member" },
+    ]);
+    const board = (
+      kind: string,
+      evidence: string | null,
+      parent: string | null = null,
+    ) =>
+      db.query<{ id: string }>(
+        "insert into board_entries(society_id,kind,title,body,evidence,parent) values($1,$2,'Test','Details',$3,$4) returning id",
+        [a, kind, evidence, parent],
+      );
+    await expect(board("Notice", null)).rejects.toThrow();
+    await as(1);
+    await expect(board("Contract", secret)).rejects.toThrow();
+    const promise = (await board("Contract", first)).rows[0].id;
+    await expect(board("Verified", null, promise)).rejects.toThrow();
+    await board("Verified", first, promise);
+    await board("Notice", null);
+    const shares = async (op: string, token: string | null = null) =>
+      (
+        await db.query<{ v: any }>("select status_links($1,$2,$3) v", [
+          a,
+          op,
+          token,
+        ])
+      ).rows[0].v;
+    const share = (await shares("create"))[0];
+    await as(2);
+    await expect(shares("create")).rejects.toThrow();
+    expect(await rows("select * from board_entries")).toHaveLength(3);
+    await db.exec("set role anon");
+    const snapshot = async () =>
+      (await db.query<{ v: any }>("select open_status($1) v", [share.id]))
+        .rows[0].v;
+    expect(Object.keys(await snapshot()).sort()).toEqual([
+      "complete",
+      "date",
+      "delayed",
+    ]);
+    await db.exec("set role authenticated");
+    await as(0);
+    await shares("revoke", share.id);
+    expect(await snapshot()).toBeNull();
     await db.exec("set role anon");
     await expect(view()).rejects.toThrow(/permission denied/);
     await expect(db.exec("select * from flats")).rejects.toThrow(
@@ -205,4 +288,4 @@ test("two societies, three roles, scoped inserts and protected audit history", a
   } finally {
     await db.close();
   }
-}, 60000);
+}, 150000);

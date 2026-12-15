@@ -1,4 +1,6 @@
 import Project from "./Project";
+import { Members, Inbox } from "./Members";
+import { PublicStatus } from "./Board";
 import { useState, useEffect, type FormEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { ShieldCheck, Building2, ArrowRight, Clock3 } from "lucide-react";
@@ -25,6 +27,8 @@ export default function App() {
     });
     return () => auth?.data.subscription.unsubscribe();
   }, []);
+  const token = new URLSearchParams(location.search).get("status");
+  if (token) return <PublicStatus db={db} token={token} />;
   async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!db) return;
@@ -188,6 +192,16 @@ function Workspace({ user }: { user: string }) {
   return (
     <section>
       <small>SOCIETY WORKSPACE</small>
+      {db && (
+        <Inbox
+          db={db}
+          join={(id) => {
+            setBlocks([]);
+            select(id);
+            refresh((v) => v + 1);
+          }}
+        />
+      )}
       <h2>{current?.societies.name ?? "Join or create a society"}</h2>
       <details>
         <summary>My account ID for joining a society</summary>
@@ -211,6 +225,15 @@ function Workspace({ user }: { user: string }) {
         </select>
       )}
       <p role="status">{msg}</p>
+      {db && current?.role === "admin" && (
+        <Members
+          key={sid}
+          db={db}
+          sid={sid}
+          name={current.societies.name}
+          blocks={blocks}
+        />
+      )}
       {current && db && (
         <Project key={sid} db={db} sid={sid} role={current.role} />
       )}
@@ -259,20 +282,22 @@ function Workspace({ user }: { user: string }) {
         </article>
         <article>
           {current?.role === "admin" && (
-            <form id="memberships" onSubmit={save}>
-              <h2>Grant access</h2>
-              <input
-                name="user_id"
-                required
-                placeholder="Existing account ID"
-                aria-label="Existing account ID"
-              />
-              <select name="role" aria-label="Role">
-                <option value="member">Member</option>
-                <option value="committee">Committee</option>
-              </select>
-              <button>Add member</button>
-            </form>
+            <details>
+              <summary>Add by existing account ID</summary>
+              <form id="memberships" onSubmit={save}>
+                <input
+                  name="user_id"
+                  required
+                  placeholder="Existing account ID"
+                  aria-label="Existing account ID"
+                />
+                <select name="role" aria-label="Role">
+                  <option value="member">Member</option>
+                  <option value="committee">Committee</option>
+                </select>
+                <button>Grant access by ID</button>
+              </form>
+            </details>
           )}
           <form id="societies" onSubmit={save}>
             <h2>New society</h2>

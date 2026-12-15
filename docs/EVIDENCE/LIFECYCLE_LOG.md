@@ -1,5 +1,9 @@
 # Lifecycle · 15 December 2026
 
+## Milestone 4 · 15 December 2026
+User request excerpt — “please creaete module 4 as well and also the society admin should be able to add the member”.
+Added administrator invitations bound to verified email, optional unit labels and a roster. Added commitment and progress records, evidence checks, notices, review flags, Marathi labels and redacted status exports. Applied the dashboard migration after a local policy test. Prepared static hosting configuration.
+
 ## Milestone 3 · 15 December 2026
 User request excerpt — “build the developer proposal comparison, member query portal, consent document tracker and meeting attendance and approval tracking.”
 Rechecked the original Maharashtra order on preliminary attendance, approvals and subsequent letters. Built the comparison, question workflow and preliminary register. Applied the participation migration to the verified project after the PostgreSQL suite passed. Added fictional source versions and expanded the preview regression test.

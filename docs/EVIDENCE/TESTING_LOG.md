@@ -16,3 +16,8 @@ Both Vitest tests passed and the production build passed. Expanded PostgreSQL ch
 
 ## Milestone 3 · 15 December 2026
 All four Vitest files and four tests passed after narrowing an ambiguous preview selector to the two-version minutes. Production build passed. Tests cover cross-society access, question publication, staff-only writes, evidence audience and consent restrictions, corrections and capacity, absent decisions, count rounding and the comparison preview. The staff form uses a mocked RPC. Hosted checks found RLS enabled and direct authenticated read and insert privileges absent for the four new tables. The signed-out participation request returned HTTP 401. Signed-in multi-account browser and mobile verification remain pending.
+
+## Milestone 4 · 15 December 2026
+Six tests in five files passed with two workers. TypeScript and Vite production build passed. The first simulated member form test clicked a disabled submit button while the roster loaded. It now waits for readiness. Embedded PostgreSQL checks included wrong-email rejection, cancelled and replayed invites, role restrictions, unit scope, private evidence rejection and snapshot revocation. Hosted SQL confirmed RLS on the three new tables, no anonymous direct reads and no direct invitation or link reads for ordinary authenticated clients. Anonymous inbox access returned 401.
+
+Headless Chrome opened all nine fictional preview tabs at 1366 and 390 CSS pixels with no page-level horizontal overflow. Repeated after navigation adjustments. Captured the English and Marathi dashboards under screenshots. Signed-in multi-account acceptance and real email delivery were not exercised.

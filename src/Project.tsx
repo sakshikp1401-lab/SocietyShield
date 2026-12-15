@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import ParticipationPanel from "./ParticipationPanel";
+import Board, { labels, stageMr } from "./Board";
+import { ChartNoAxesCombined, Megaphone, Share2 } from "lucide-react";
 import { sampleOffers } from "./participation";
 import { Columns3, MessagesSquare, ClipboardCheck } from "lucide-react";
 import {
@@ -33,6 +35,9 @@ const tabs = [
   "Compare offers",
   "Questions",
   "Meeting & consent",
+  "Promise vs Progress",
+  "Notices",
+  "Share",
 ];
 const icons = [
   ListChecks,
@@ -41,11 +46,15 @@ const icons = [
   Columns3,
   MessagesSquare,
   ClipboardCheck,
+  ChartNoAxesCombined,
+  Megaphone,
+  Share2,
 ];
 type Props = { db?: SupabaseClient; sid?: string; role?: string };
 export default function Project({ db, sid, role }: Props) {
   const staff = !!db && (role === "committee" || role === "admin");
   const [tab, change] = useState(0);
+  const [mr, language] = useState(false);
   const [docs, setDocs] = useState<Version[]>(
     db ? [] : [...sampleDocs, ...sampleOffers],
   );
@@ -204,13 +213,24 @@ export default function Project({ db, sid, role }: Props) {
     <section className="project">
       <div className="bar">
         <div>
-          <small>REDEVELOPMENT · DEVELOPER ROUTE</small>
-          <h2>{complete} of 8 stages complete</h2>
+          <small>
+            {mr ? "पुनर्विकास · विकासक पद्धत" : "REDEVELOPMENT · DEVELOPER ROUTE"}
+          </small>
+          <h2>
+            {mr
+              ? "८ पैकी " + complete + " टप्पे पूर्ण"
+              : complete + " of 8 stages complete"}
+          </h2>
           <progress max={8} value={complete} aria-label="Stages completed" />
         </div>
         <span>
-          {delays} delayed or overdue · {heads.length} documents
+          {mr
+            ? delays + " विलंबित टप्पे · " + heads.length + " कागदपत्रे"
+            : delays + " delayed or overdue · " + heads.length + " documents"}
         </span>
+        <button lang={mr ? "en" : "mr"} onClick={() => language(!mr)}>
+          {mr ? "English" : "मराठी"}
+        </button>
         {db && (
           <button
             disabled={busy}
@@ -239,14 +259,33 @@ export default function Project({ db, sid, role }: Props) {
               }}
             >
               <Icon size={18} />
-              {label}
+              {mr ? labels[label] : label}
             </button>
           );
         })}
       </nav>
       <div role="status">{busy ? "Working…" : msg}</div>
-      {tab >= 3 && (
+      {!busy && (
+        <Board
+          db={db}
+          sid={sid}
+          staff={staff}
+          docs={docs}
+          latest={latest}
+          tab={tab}
+          mr={mr}
+          go={(i) => {
+            change(i);
+            choose("");
+            say("");
+          }}
+          link={link}
+          reload={reload}
+        />
+      )}
+      {tab >= 3 && tab <= 5 && (
         <ParticipationPanel
+          mr={mr}
           key={tab + "-" + reload}
           tab={tab}
           db={db}
@@ -388,9 +427,9 @@ export default function Project({ db, sid, role }: Props) {
       {tab === 0 && (
         <>
           <p>
-            Dates are entered by the society. Page links open the Maharashtra
-            order of 30 September 2026. This tracker does not certify
-            compliance.
+            {mr
+              ? "तारखा सोसायटीने नोंदवल्या आहेत. दुवे ३० सप्टेंबर २०२६ च्या महाराष्ट्र शासन आदेशातील पानांकडे नेतात. ही माहिती कायदेशीर पूर्ततेचे प्रमाणपत्र नाही."
+              : "Dates are entered by the society. Page links open the Maharashtra order of 30 September 2026. This tracker does not certify compliance."}
           </p>
           {stages.map(([id, title, page], i) => {
             const u = latest[i],
@@ -401,19 +440,21 @@ export default function Project({ db, sid, role }: Props) {
                   {u?.actual ? <Check size={18} /> : i + 1}
                 </span>
                 <div>
-                  <b>{title}</b>{" "}
+                  <b>{mr ? stageMr[i] : title}</b>{" "}
                   <a
                     href={order + "#page=" + page}
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Order p. {page}
+                    {mr ? "आदेश पृ." : "Order p."} {page}
                   </a>
                   {u && (
                     <>
                       <p>
-                        Expected {displayDate(u.expected)}{" "}
-                        {u.actual && " · Completed " + displayDate(u.actual)}
+                        {mr ? "अपेक्षित" : "Expected"} {displayDate(u.expected)}{" "}
+                        {u.actual &&
+                          (mr ? " · पूर्ण " : " · Completed ") +
+                            displayDate(u.actual)}
                       </p>
                       <div>{u.note}</div>
                       {u.reason && <p className="reason">{u.reason}</p>}
@@ -432,7 +473,7 @@ export default function Project({ db, sid, role }: Props) {
                           : "")
                     }
                   >
-                    {s}
+                    {mr ? labels[s] : s}
                   </span>
                   {staff && (
                     <button
@@ -461,7 +502,7 @@ export default function Project({ db, sid, role }: Props) {
         <>
           <div className="bar">
             <input
-              placeholder="Search document titles"
+              placeholder={mr ? "कागदपत्र शोधा" : "Search document titles"}
               aria-label="Search document titles"
               value={search}
               onChange={(e) => filter(e.target.value)}
@@ -471,7 +512,7 @@ export default function Project({ db, sid, role }: Props) {
               value={category}
               onChange={(e) => select(e.target.value)}
             >
-              <option value="">All categories</option>
+              <option value="">{mr ? "सर्व प्रकार" : "All categories"}</option>
               {categories.map((c) => (
                 <option key={c}>{c}</option>
               ))}
@@ -485,7 +526,13 @@ export default function Project({ db, sid, role }: Props) {
             <article key={v.id}>
               <small>
                 {v.category} ·{" "}
-                {v.restricted ? "Committee and admin" : "All members"}
+                {v.restricted
+                  ? mr
+                    ? "समिती व प्रशासक"
+                    : "Committee and admin"
+                  : mr
+                    ? "सर्व सभासद"
+                    : "All members"}
               </small>
               <h2>{v.title}</h2>
               {link(v)}
@@ -493,7 +540,9 @@ export default function Project({ db, sid, role }: Props) {
                 {displayDate(v.created_at)} · {v.note}
               </p>
               <details>
-                <summary>Version history ({v.revision})</summary>
+                <summary>
+                  {mr ? "आवृत्ती इतिहास" : "Version history"} ({v.revision})
+                </summary>
                 {docs
                   .filter((d) => d.document_id === v.document_id)
                   .map((d) => (
@@ -548,7 +597,8 @@ export default function Project({ db, sid, role }: Props) {
                 ) : (
                   <>
                     <b>
-                      Document published {item.restricted ? "· Staff only" : ""}
+                      {mr ? "कागदपत्र प्रकाशित" : "Document published"}{" "}
+                      {item.restricted ? "· Staff only" : ""}
                     </b>
                     {link(item)}
                   </>

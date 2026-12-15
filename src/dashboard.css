@@ -1,0 +1,221 @@
+body:has(.project) {
+  background: #f2f6f5;
+}
+body:has(.project) main {
+  margin: 34px auto 80px;
+  width: min(94%, 1200px);
+}
+body:has(.project) h1 {
+  font-size: clamp(30px, 4vw, 46px);
+}
+.project .bar {
+  background: linear-gradient(112deg, #0b343d, #096553);
+  padding: 28px;
+  border-radius: 22px;
+  box-shadow: 0 12px 28px #07332e14;
+}
+.project .bar button {
+  border: 1px solid #ffffff70;
+  background: #ffffff12;
+}
+.project .bar progress {
+  accent-color: #91eac4;
+}
+.project nav {
+  border: 0;
+  gap: 6px;
+}
+.project nav button {
+  padding: 10px 12px;
+  font-size: 15px;
+}
+.project nav button[aria-pressed="true"] {
+  background: #103e42;
+  color: white;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.tiles button {
+  display: grid;
+  text-align: left;
+  background: white;
+  border: 1px solid #d6e3df;
+  color: #3a5e5a;
+  padding: 18px;
+  font-size: 15px;
+  border-radius: 16px;
+}
+.tiles button:hover {
+  border-color: #09806d;
+  filter: none;
+  box-shadow: 0 8px 15px #1837330d;
+}
+.tiles b {
+  font-size: 32px;
+  color: #123d43;
+  line-height: 1.15;
+}
+.alerts,
+.actions,
+.roster summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.alerts {
+  margin: 18px 0;
+  padding: 16px;
+  background: #fff8eb;
+  border: 1px solid #f5e1bf;
+  border-radius: 14px;
+}
+.alerts small,
+.alerts svg,
+.alerts button {
+  color: #844009;
+}
+.alerts button {
+  font-size: 14px;
+  background: #ffebc9;
+  padding: 6px 12px;
+}
+.roster,
+.board details {
+  padding: 18px;
+  border-radius: 16px;
+  background: white;
+  border: 1px solid #c5dcd4;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.roster summary,
+.board summary,
+.board h3,
+.roster h3 {
+  font-weight: 650;
+  color: #096553;
+}
+.person,
+.steps {
+  border-top: 1px solid #dce8e4;
+  padding: 16px 0;
+  margin-top: 16px;
+}
+.steps > div {
+  margin-top: 18px;
+  padding-left: 16px;
+  border-left: 3px solid #48aa94;
+}
+.actions {
+  margin: 12px 0;
+}
+.actions a {
+  color: #075a4c;
+  text-decoration: underline;
+}
+.tiles label {
+  min-width: 0;
+}
+.project .entry {
+  border-radius: 12px;
+  margin: 5px 0;
+}
+@media (max-width: 800px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tiles button {
+    padding: 12px;
+  }
+  .project .bar {
+    padding: 18px;
+  }
+  .project nav button {
+    font-size: 14px;
+    padding: 9px;
+  }
+  .alerts {
+    gap: 6px;
+  }
+  .alerts small {
+    width: 100%;
+  }
+  .roster .tiles {
+    grid-template-columns: 1fr;
+  }
+  .project .entry {
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+  .project .entry > div:last-child {
+    grid-column: 2;
+  }
+}
+@media (max-width: 420px) {
+  .project nav {
+    gap: 4px;
+  }
+  .project nav button {
+    font-size: 13px;
+    padding: 9px 7px;
+  }
+  .project .bar h2 {
+    font-size: 23px;
+  }
+  header strong {
+    font-size: 17px;
+  }
+  header button {
+    padding: 9px;
+  }
+}
+.project .bar progress::-webkit-progress-bar {
+  background: #507178;
+  border-radius: 10px;
+}
+.project .bar progress::-webkit-progress-value {
+  background: #83ecd0;
+  border-radius: 10px;
+}
+.project .bar progress {
+  appearance: none;
+  border: 0;
+  border-radius: 10px;
+}
+.project .alerts button {
+  padding: 7px 9px;
+}
+.project .alerts {
+  gap: 8px;
+}
+@media (min-width: 1180px) {
+  section.project nav button {
+    padding: 10px 8px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  section.project nav {
+    justify-content: space-between;
+    gap: 2px;
+  }
+}
+@media (max-width: 600px) {
+  section.project nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  section.project nav button {
+    padding: 6px 2px;
+    font-size: 13px;
+    justify-content: center;
+    min-height: 42px;
+    line-height: 1.25;
+  }
+  section.project .bar {
+    padding: 17px;
+  }
+}

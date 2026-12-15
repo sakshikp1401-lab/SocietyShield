@@ -1,5 +1,19 @@
 # SocietyShield
 
+## Milestone 4 · Dashboard and member access
+
+Sign in as the society administrator. Expand **Add member** above the dashboard. Enter the name and email, choose Member or Committee and optionally assign an existing flat. Save, then use Copy invitation or Open email draft. No mail is sent automatically. The recipient signs in with the matching verified email and selects Accept invitation within seven days. Pending invitations can be cancelled. The optional flat is an administrative label, not a legal ownership record. Existing account IDs remain supported under workspace setup. Access removal is pending.
+
+Open the sample society for fictional data. The Marathi switch covers dashboard and redevelopment navigation, timeline labels, key comparison and meeting labels, notices, sharing and progress headings. Some explanations and staff forms remain English. User text and original evidence are preserved.
+
+- Review delayed stages, missing files, unspecified guarantees, visible unanswered questions and overdue commitments without verification. Counts reflect the viewer's access. Refresh for changes.
+- Admins and committee can publish basic notices, record promises and contracts, and add dated progress entries. Contracts and entries marked Verified require a member-readable document version. Staff are responsible for checking independent evidence. The app does not authenticate the contents.
+- Share prepares a date and stage counts for copying or WhatsApp. Staff can publish a seven-day read-only snapshot and revoke its link. Anyone with the link can see those counts. Copied text cannot be withdrawn. No names, register rows, files or free-form notes are shared.
+
+### Hosting checklist
+
+Use Node 24 with the committed lockfile. The Vercel configuration builds dist and sets privacy headers. Configure VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in the hosting environment. Never upload local credentials. Confirm migrations in the target project and configure the exact HTTPS origin as the Supabase Auth site URL and allowed redirect. Verify sign-in, member acceptance and link revocation in separate browser profiles before distributing links. Localhost links only work locally. Use fictional data for the competition.
+
 ## Milestone 3 · Member participation
 
 In the fictional preview, compare the three offers. Cedar Habitat has an explicitly zero shifting allowance and an unspecified guarantee. Open the linked source version, then find the unanswered guarantee question. Meeting & consent shows 53 recorded approvals and 47 written letters. Preview data is read-only.
@@ -33,7 +47,7 @@ For a local instance start Docker and run `npx supabase start` from the reposito
 
 Copy .env.example to .env.local and fill VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY with the project URL and public browser key. Restart Vite. Never use service credentials. Open the sign-in link on the same device (local mail is available through the mail viewer printed at startup).
 
-Create a fictional workspace. Add a building and flat. In a second browser sign in with another email, expand My account ID and share the ID privately with the administrator. The admin grants member or committee access. Refresh the second browser. Check that the second account cannot see admin forms. Use only test accounts. Invitations, removal, society verification, flat assignments and different committee workflows are pending.
+Create a fictional workspace and add a building and flat. Follow the Add member instructions above. Sign in with the invited address in a separate browser profile. Check that the member cannot see admin forms. Use only test accounts. Membership removal and society verification are pending.
 
 ## Implementation
 React uses Supabase Auth and database RLS. The creation function creates the society and admin together. Composite keys bind flats to buildings within one society. Members can read unit labels and their own membership. Admins can read the roster and insert history. Application roles cannot modify recorded history. Database owners remain trusted.
