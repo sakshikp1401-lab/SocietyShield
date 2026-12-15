@@ -3,3 +3,4 @@
 2. User instruction excerpt — “Approved. Let's start Milestone 1 and set up the SocietyShield project, GitHub repository, Supabase and Codex evidence pack.”
 3. Created local planning commit 1cc5e64. Added a React workspace, Supabase SQL migration, policy and interface tests and CI definition.
 4. npm registry access failed inside the sandbox. Retried with network permission. Docker was unavailable, so the policy suite runs embedded PostgreSQL with a simulated Auth schema.
+5. Published the public repository, created a Supabase project in Mumbai and applied the foundation migration. Aligned Vite with the hosted Auth redirect on port 3000 after inspecting the configuration difference.

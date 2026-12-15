@@ -11,7 +11,7 @@ npm run build
 npm run dev
 ```
 
-Open http://localhost:5173 and choose Explore a sample society. No credentials are needed. Sample counts are illustrative. No legal decisions are calculated.
+Open http://localhost:3000 and choose Explore a sample society. No credentials are needed. Sample counts are illustrative. No legal decisions are calculated.
 
 ## Connect a fresh Supabase project
 For a local instance start Docker and run `npx supabase start` from the repository root. Use the API URL and publishable key reported locally. For hosted development use an empty test project and apply supabase/migrations/20261215000100_foundation.sql once through the SQL editor, or use `npx supabase login`, `npx supabase link --project-ref YOUR_REF` and `npx supabase db push` instead. Allow the exact development origin in Auth redirect settings. Enable email magic links and signups.
