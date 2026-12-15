@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "demo": "node scripts/build-demo.mjs",
     "dev": "vite --port 3000 --strictPort",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",

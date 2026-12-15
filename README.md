@@ -1,5 +1,17 @@
 # SocietyShield
 
+**[Open the competition demo](https://sakshikp1401-lab.github.io/SocietyShield/)** · [Offline HTML](https://github.com/sakshikp1401-lab/SocietyShield/releases/download/v0.5.0/SocietyShield-demo.html) · [Judge walkthrough](docs/SUBMISSION.md) · [Codex evidence](docs/EVIDENCE/README.md)
+
+## Milestone 5 · Competition release
+
+Start with a missing bank guarantee and follow it through the member question, minutes, progress report and meeting register. Use the slider to explore attendance scenarios without changing the recorded decisions. The public and offline builds use fictional data only. Sign-in and edits are available in the separate full application described below.
+
+### Reproduce the judge release
+
+Use Node 24. Run `npm ci`, `npm test`, `npm run build` and `npm run demo`. Open `release/index.html` directly. The release build uses a separate entry point, disables environment-file loading and embeds the application and styles in one HTML file. Do not publish the workspace or its environment files.
+
+For the optional browser smoke test, use Chrome and make playwright-core available to Node, then run `node scripts/check-demo.cjs`. Pass the deployed URL as the first argument to repeat against Pages. Set CAPTURE_DEMO=1 to capture fictional screenshots during the local check. GitHub Actions rebuilds and deploys the demo from main after verification.
+
 ## Milestone 4 · Dashboard and member access
 
 Sign in as the society administrator. Expand **Add member** above the dashboard. Enter the name and email, choose Member or Committee and optionally assign an existing flat. Save, then use Copy invitation or Open email draft. No mail is sent automatically. The recipient signs in with the matching verified email and selects Accept invitation within seven days. Pending invitations can be cancelled. The optional flat is an administrative label, not a legal ownership record. Existing account IDs remain supported under workspace setup. Access removal is pending.

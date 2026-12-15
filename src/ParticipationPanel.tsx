@@ -11,6 +11,7 @@ import {
 import { displayDate, today, type Version } from "./records";
 import "./participation.css";
 type Props = {
+  simulate?: boolean;
   mr?: boolean;
   tab: number;
   db?: SupabaseClient;
@@ -25,6 +26,7 @@ type Submit = (
 ) => (e: FormEvent<HTMLFormElement>) => Promise<void>;
 const format = new Intl.NumberFormat("en-IN");
 export default function ParticipationPanel({
+  simulate = false,
   mr = false,
   tab,
   db,
@@ -360,7 +362,11 @@ export default function ParticipationPanel({
                     ))}
                   </select>
                 </label>
-                <Overview meeting={meeting} mr={mr} />
+                {simulate ? (
+                  <Simulation m={meeting} mr={mr} />
+                ) : (
+                  <Overview meeting={meeting} mr={mr} />
+                )}
                 {staff && (
                   <Register
                     key={meeting.id}
@@ -379,6 +385,38 @@ export default function ParticipationPanel({
         )}
       </fieldset>
     </section>
+  );
+}
+function Simulation({ m, mr }: { m: Meeting; mr: boolean }) {
+  const [physical, set] = useState(m.physical);
+  const total = m.physical + m.video;
+  return (
+    <>
+      <div className="simulate">
+        <small>
+          {mr ? "काल्पनिक उदाहरण · जतन होत नाही" : "WHAT IF · SIMULATION ONLY"}
+        </small>
+        <label>
+          {mr ? "प्रत्यक्ष उपस्थिती" : "Physical attendance"} · {physical} / {total}
+          <input
+            type="range"
+            min="0"
+            max={total}
+            value={physical}
+            onChange={(e) => set(Number(e.target.value))}
+          />
+        </label>
+        <p>
+          {mr
+            ? "एकूण उपस्थिती कायम ठेवून प्रत्यक्ष उपस्थिती ५० करा."
+            : "Try 50 in person. The rest attend by eligible video. Total attendance and recorded decisions stay fixed."}
+        </p>
+        <button onClick={() => set(m.physical)}>
+          {mr ? "मूळ आकडे" : "Reset example"}
+        </button>
+      </div>
+      <Overview meeting={{ ...m, physical, video: total - physical }} mr={mr} />
+    </>
   );
 }
 function Overview({ meeting: m, mr }: { meeting: Meeting; mr: boolean }) {

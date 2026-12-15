@@ -1,5 +1,8 @@
 # Lifecycle · 15 December 2026
 
+## Milestone 5 · 15 December 2026
+User request — “Now add module 5 as well”. The preceding milestone defined this as competition release preparation. Enabled workflow-based Pages on the project repository. Separated the read-only judge entry from Supabase and created a single-file offline build. The guided story links the guarantee issue to the question, minutes and progress report. A local slider demonstrates how attendance counts change independently. Added release notes, judge instructions and a Chrome test script.
+
 ## Milestone 4 · 15 December 2026
 User request excerpt — “please creaete module 4 as well and also the society admin should be able to add the member”.
 Added administrator invitations bound to verified email, optional unit labels and a roster. Added commitment and progress records, evidence checks, notices, review flags, Marathi labels and redacted status exports. Applied the dashboard migration after a local policy test. Prepared static hosting configuration.

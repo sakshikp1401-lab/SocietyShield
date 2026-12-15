@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import ParticipationPanel from "./ParticipationPanel";
+import Tour, { route } from "./Tour";
 import Board, { labels, stageMr } from "./Board";
 import { ChartNoAxesCombined, Megaphone, Share2 } from "lucide-react";
 import { sampleOffers } from "./participation";
@@ -50,10 +51,26 @@ const icons = [
   Megaphone,
   Share2,
 ];
-type Props = { db?: SupabaseClient; sid?: string; role?: string };
-export default function Project({ db, sid, role }: Props) {
+type Props = {
+  db?: SupabaseClient;
+  sid?: string;
+  role?: string;
+  guided?: boolean;
+};
+export default function Project({ db, sid, role, guided = false }: Props) {
   const staff = !!db && (role === "committee" || role === "admin");
-  const [tab, change] = useState(0);
+  const [tab, change] = useState(guided ? route[0].tab : 0);
+  const [step, setStep] = useState(guided ? 0 : -1);
+  function move(index: number) {
+    setStep(index);
+    change(route[index]?.tab ?? 0);
+    say("");
+    requestAnimationFrame(() =>
+      document
+        .querySelector(index < 0 ? ".project" : ".tour")
+        ?.scrollIntoView({ block: "start" }),
+    );
+  }
   const [mr, language] = useState(false);
   const [docs, setDocs] = useState<Version[]>(
     db ? [] : [...sampleDocs, ...sampleOffers],
@@ -231,6 +248,11 @@ export default function Project({ db, sid, role }: Props) {
         <button lang={mr ? "en" : "mr"} onClick={() => language(!mr)}>
           {mr ? "English" : "मराठी"}
         </button>
+        {guided && step < 0 && (
+          <button onClick={() => move(0)}>
+            {mr ? "फेरफटका" : "Start tour"}
+          </button>
+        )}
         {db && (
           <button
             disabled={busy}
@@ -254,6 +276,7 @@ export default function Project({ db, sid, role }: Props) {
               aria-pressed={tab === i}
               onClick={() => {
                 change(i);
+                setStep(-1);
                 choose("");
                 say("");
               }}
@@ -264,6 +287,7 @@ export default function Project({ db, sid, role }: Props) {
           );
         })}
       </nav>
+      {guided && step >= 0 && <Tour index={step} mr={mr} move={move} />}
       <div role="status">{busy ? "Working…" : msg}</div>
       {!busy && (
         <Board
@@ -285,6 +309,7 @@ export default function Project({ db, sid, role }: Props) {
       )}
       {tab >= 3 && tab <= 5 && (
         <ParticipationPanel
+          simulate={guided}
           mr={mr}
           key={tab + "-" + reload}
           tab={tab}

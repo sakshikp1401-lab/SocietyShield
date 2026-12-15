@@ -1,0 +1,84 @@
+header a,
+.tour {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header a {
+  color: #096553;
+  font-weight: 600;
+}
+body:has(.project) main {
+  margin-top: 24px;
+}
+body:has(.project) h1 {
+  margin: 8px 0;
+}
+.intro {
+  max-width: none;
+  margin: 6px 0;
+}
+.project {
+  margin-top: 18px;
+}
+.tour {
+  border-left: 4px solid #098869;
+  background: #e2f3eb;
+  border-radius: 12px;
+  justify-content: space-between;
+  padding: 18px 22px;
+  scroll-margin: 18px;
+}
+.tour h3 {
+  margin: 6px 0;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.tour p {
+  max-width: 70ch;
+  margin: 0;
+  font-size: 15px;
+}
+.tour button {
+  padding: 10px 14px;
+}
+.tour .actions {
+  flex-shrink: 0;
+}
+.simulate {
+  display: block;
+  margin: 14px 0;
+  padding: 16px;
+  background: #e2f3eb;
+  border-radius: 14px;
+}
+.simulate input {
+  padding: 0;
+  accent-color: #086d5c;
+}
+@media (max-width: 760px) {
+  .tour {
+    display: block;
+    padding: 14px;
+  }
+  .tour .actions {
+    margin-bottom: 0;
+  }
+  .tour button {
+    font-size: 14px;
+    padding: 9px;
+  }
+  .tour p {
+    font-size: 14px;
+  }
+  header a {
+    font-size: 12px;
+  }
+  .project .bar {
+    gap: 8px;
+  }
+  .tour h3 {
+    font-size: 18px;
+  }
+}
