@@ -10,7 +10,7 @@ test("fictional preview is labelled and separate from sign-in", () => {
   expect(screen.getByText("Delayed")).toBeTruthy();
   expect(screen.getByText(/Tender review minutes · v1/)).toBeTruthy();
   fireEvent.click(screen.getByText("Document vault"));
-  fireEvent.click(screen.getByText(/Version history/));
+  fireEvent.click(screen.getByText("Version history (2)"));
   expect(screen.getByText(/Tender review minutes · v1/)).toBeTruthy();
   expect(screen.getAllByText(/Tender review minutes · v2/)).toHaveLength(2);
   fireEvent.change(screen.getByLabelText("Filter category"), {
@@ -18,7 +18,15 @@ test("fictional preview is labelled and separate from sign-in", () => {
   });
   expect(screen.getByText(/No matching/)).toBeTruthy();
   fireEvent.click(screen.getByText("Activity log"));
-  expect(screen.getAllByText("Document published")).toHaveLength(2);
+  expect(screen.getAllByText("Document published")).toHaveLength(5);
+  fireEvent.click(screen.getByText("Compare offers"));
+  expect(screen.getByText("Not specified")).toBeTruthy();
+  expect(screen.getByText("₹0")).toBeTruthy();
+  fireEvent.click(screen.getByText("Questions"));
+  expect(screen.getByText(/What bank guarantee/)).toBeTruthy();
+  fireEvent.click(screen.getByText("Meeting & consent"));
+  expect(screen.getByText(/47 of 53/)).toBeTruthy();
+  expect(screen.queryByText("Save entry")).toBeNull();
   expect(screen.queryByText("Upload new version")).toBeNull();
   fireEvent.click(screen.getByText("Exit preview"));
   expect(screen.getByText("Member access")).toBeTruthy();

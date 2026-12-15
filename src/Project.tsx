@@ -1,5 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import ParticipationPanel from "./ParticipationPanel";
+import { sampleOffers } from "./participation";
+import { Columns3, MessagesSquare, ClipboardCheck } from "lucide-react";
 import {
   Check,
   Clock3,
@@ -23,13 +26,29 @@ import {
 
 const order =
   "https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202609301657141847.pdf";
-const tabs = ["Timeline", "Document vault", "Activity log"];
-const icons = [ListChecks, FileText, History];
+const tabs = [
+  "Timeline",
+  "Document vault",
+  "Activity log",
+  "Compare offers",
+  "Questions",
+  "Meeting & consent",
+];
+const icons = [
+  ListChecks,
+  FileText,
+  History,
+  Columns3,
+  MessagesSquare,
+  ClipboardCheck,
+];
 type Props = { db?: SupabaseClient; sid?: string; role?: string };
 export default function Project({ db, sid, role }: Props) {
   const staff = !!db && (role === "committee" || role === "admin");
   const [tab, change] = useState(0);
-  const [docs, setDocs] = useState<Version[]>(db ? [] : sampleDocs);
+  const [docs, setDocs] = useState<Version[]>(
+    db ? [] : [...sampleDocs, ...sampleOffers],
+  );
   const [events, setEvents] = useState<Update[]>(db ? [] : sampleUpdates);
   const [busy, working] = useState(!!db);
   const [reload, refresh] = useState(0);
@@ -226,6 +245,17 @@ export default function Project({ db, sid, role }: Props) {
         })}
       </nav>
       <div role="status">{busy ? "Working…" : msg}</div>
+      {tab >= 3 && (
+        <ParticipationPanel
+          key={tab + "-" + reload}
+          tab={tab}
+          db={db}
+          sid={sid}
+          staff={staff}
+          docs={docs}
+          link={link}
+        />
+      )}
       {edit && staff && (
         <article>
           <h2>

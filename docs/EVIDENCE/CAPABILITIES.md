@@ -1,3 +1,4 @@
 # Capabilities used
+Milestone 3 used government document lookup, role-based database function design, PostgreSQL integration tests, React forms, preview fixtures, threshold tests, hosted permission checks and debugging a formerly unique document selector.
 Specification review, public government order lookup, architecture planning, terminal environment checks, Git operations, TypeScript and SQL authoring, test design and documentation. No user records were imported.
 Milestone 2 used source review, React component development, transactional SQL, role simulation, UI tests and scoped Supabase CLI migration and permission checks.

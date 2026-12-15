@@ -13,3 +13,6 @@ Still to verify separately — hosted Auth and PostgREST integration, email deli
 
 ## Milestone 2 · 15 December 2026
 Both Vitest tests passed and the production build passed. Expanded PostgreSQL checks cover rejected stale revisions, rollback of invalid content, audience inheritance, two-society isolation, read-only member permissions, pinned evidence and delay reasons. The jsdom preview test exercises timeline, document filtering, history and activity. Live SQL inspection confirmed RLS on both new public tables and no authenticated direct read or update on private PDF data. Hosted browser upload and email flow remain unverified.
+
+## Milestone 3 · 15 December 2026
+All four Vitest files and four tests passed after narrowing an ambiguous preview selector to the two-version minutes. Production build passed. Tests cover cross-society access, question publication, staff-only writes, evidence audience and consent restrictions, corrections and capacity, absent decisions, count rounding and the comparison preview. The staff form uses a mocked RPC. Hosted checks found RLS enabled and direct authenticated read and insert privileges absent for the four new tables. The signed-out participation request returned HTTP 401. Signed-in multi-account browser and mobile verification remain pending.

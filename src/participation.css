@@ -1,0 +1,123 @@
+.participation fieldset {
+  min-width: 0;
+}
+.participation .sheet {
+  overflow: auto;
+  border-radius: 16px;
+  border: 1px solid #cbdeda;
+  background: white;
+}
+.participation table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.participation td,
+.participation th {
+  padding: 16px;
+  vertical-align: top;
+  text-align: left;
+  border-bottom: 1px solid #dbe5df;
+  min-width: 175px;
+  max-width: 275px;
+}
+.participation th:first-child {
+  position: sticky;
+  left: 0;
+  background: #edf5f2;
+  min-width: 145px;
+  width: 22%;
+  border-right: 1px solid #dbe5df;
+}
+.participation thead th,
+.participation thead th:first-child {
+  background: #123d43;
+  color: white;
+}
+.participation thead div {
+  font-weight: 400;
+  font-size: 14px;
+  color: #b8e7db;
+}
+.participation .diff {
+  background: #f5fbf9;
+}
+.participation h3 {
+  font-weight: 650;
+  font-size: 21px;
+  margin: 10px 0;
+}
+.participation details {
+  margin: 20px 0;
+  background: white;
+  border-radius: 14px;
+  padding: 18px;
+  border: 1px solid #d8e4de;
+}
+.participation summary {
+  font-weight: 650;
+  color: #086550;
+}
+.participation textarea {
+  display: block;
+  width: 100%;
+  min-height: 92px;
+  border: 1px solid #a3bbb3;
+  background: white;
+  border-radius: 9px;
+  padding: 12px;
+  margin: 10px 0;
+}
+.participation input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+.participation label {
+  display: block;
+  min-width: 0;
+}
+.participation .pairs,
+.participation .metrics {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.participation .metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.participation .metrics article {
+  margin: 0;
+  padding: 20px;
+}
+.participation .registerLine {
+  padding: 14px 0;
+  border-top: 1px solid #d8e4de;
+  margin-top: 14px;
+}
+@media (max-width: 690px) {
+  .participation .pairs,
+  .participation .metrics {
+    grid-template-columns: 1fr;
+  }
+  .participation .metrics article {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 14px;
+  }
+  .participation .metrics h2 {
+    margin: 0;
+    font-size: 22px;
+  }
+  .participation td,
+  .participation th {
+    padding: 10px;
+    min-width: 145px;
+  }
+  .participation th:first-child {
+    min-width: 100px;
+    font-size: 14px;
+  }
+}

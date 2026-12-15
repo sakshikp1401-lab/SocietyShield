@@ -1,0 +1,546 @@
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  checks,
+  example,
+  fields,
+  type Participation,
+  type Meeting,
+  type Entry,
+} from "./participation";
+import { displayDate, today, type Version } from "./records";
+import "./participation.css";
+type Props = {
+  tab: number;
+  db?: SupabaseClient;
+  sid?: string;
+  staff: boolean;
+  docs: Version[];
+  link: (v?: Version) => ReactNode;
+};
+type Submit = (
+  action: string,
+  id?: string,
+) => (e: FormEvent<HTMLFormElement>) => Promise<void>;
+const format = new Intl.NumberFormat("en-IN");
+export default function ParticipationPanel({
+  tab,
+  db,
+  sid,
+  staff,
+  docs,
+  link,
+}: Props) {
+  const [data, set] = useState<Participation | null>(db ? null : example);
+  const [busy, wait] = useState(false);
+  const [msg, say] = useState("");
+  const [refresh, bump] = useState(0);
+  const [selected, select] = useState("");
+  useEffect(() => {
+    if (!db) return;
+    let live = true;
+    db.rpc("participation", { sid }).then(({ error, data }) => {
+      if (!live) return;
+      if (error) {
+        set(null);
+        say("Could not load records. Refresh to retry.");
+      } else set(data);
+      wait(false);
+    });
+    return () => {
+      live = false;
+    };
+  }, [db, sid, refresh]);
+  const submit: Submit = (action, id) => async (e) => {
+    e.preventDefault();
+    if (!db || busy) return;
+    wait(true);
+    say("");
+    const input = { ...Object.fromEntries(new FormData(e.currentTarget)), id };
+    try {
+      const { error } = await db.rpc("record_participation", {
+        sid,
+        action,
+        input,
+      });
+      if (error)
+        throw Error(
+          error.code === "23505"
+            ? "This date or consent document is already recorded."
+            : error.code === "23514"
+              ? "Check the values, attendance, decision and evidence."
+              : error.message,
+        );
+      if (action === "meeting") select("");
+      say("Saved.");
+      bump((x) => x + 1);
+    } catch (err) {
+      say(err instanceof Error ? err.message : "Unable to save");
+      wait(false);
+    }
+  };
+  const notice = <div role="status">{busy ? "Saving…" : msg}</div>;
+  if (!data) return msg ? notice : <p>Loading records…</p>;
+  const { offers, questions, meetings, reviewers, entries } = data;
+  const meeting = meetings.find((m) => m.id === selected) ?? meetings[0];
+  const sources = docs.filter((d) => !d.restricted);
+  return (
+    <section className="participation">
+      {notice}
+      <fieldset disabled={busy} key={refresh}>
+        {tab === 3 && (
+          <>
+            <h2>Developer proposals</h2>
+            <p>
+              Compare recorded terms against the cited version. Shaded rows
+              differ or have missing details. No score or ranking is assigned.
+            </p>
+            {offers.length ? (
+              <div
+                className="sheet"
+                tabIndex={0}
+                aria-label="Scrollable developer comparison"
+              >
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Offer terms</th>
+                      {offers.map((o) => (
+                        <th key={o.id}>
+                          {o.developer}
+                          <div>{displayDate(o.created_at)}</div>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {fields.map(([k, title]) => (
+                      <tr
+                        key={k}
+                        className={
+                          offers.some((o) => o[k] === null) ||
+                          new Set(offers.map((o) => o[k])).size > 1
+                            ? "diff"
+                            : ""
+                        }
+                      >
+                        <th scope="row">{title}</th>
+                        {offers.map((o) => {
+                          const val = o[k];
+                          return (
+                            <td key={o.id}>
+                              {val == null ? (
+                                <span className="badge late">
+                                  Not specified
+                                </span>
+                              ) : typeof val === "string" ? (
+                                val
+                              ) : (
+                                (["rent", "corpus", "shifting"].includes(k)
+                                  ? "₹"
+                                  : "") + format.format(val)
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                    <tr>
+                      <th scope="row">Source version</th>
+                      {offers.map((o) => (
+                        <td key={o.id}>
+                          {link(docs.find((v) => v.id === o.source)) ??
+                            "Refresh vault"}
+                        </td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p>No proposals published.</p>
+            )}
+            {staff && (
+              <details>
+                <summary>Publish a proposal</summary>
+                {!sources.length ? (
+                  <p>Add a member-visible PDF in Document vault first.</p>
+                ) : (
+                  <form onSubmit={submit("offer")}>
+                    <label>
+                      Developer name
+                      <input required name="developer" maxLength={100} />
+                    </label>
+                    <label>
+                      Member-visible source
+                      <select required name="source" defaultValue="">
+                        <option value="">Choose a version</option>
+                        {sources.map((v) => (
+                          <option value={v.id} key={v.id}>
+                            {v.title} · v{v.revision}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <p>
+                      Leave unspecified terms blank. Enter zero only when
+                      explicitly offered.
+                    </p>
+                    <div className="pairs">
+                      {fields.map(([k, label]) => (
+                        <label key={k}>
+                          {label}
+                          <input
+                            name={k}
+                            type={k === "guarantee" ? "text" : "number"}
+                            step={k === "area" ? ".01" : "1"}
+                            min={k === "months" ? 1 : 0}
+                            max={
+                              k === "months"
+                                ? 1200
+                                : k === "area"
+                                  ? 99999999
+                                  : 999999999999
+                            }
+                            maxLength={300}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                    <button>Publish for members</button>
+                  </form>
+                )}
+              </details>
+            )}
+          </>
+        )}
+        {tab === 4 && (
+          <>
+            <h2>Member questions</h2>
+            <p>
+              {questions.filter((q) => !q.answer).length} unanswered in this
+              view
+            </p>
+            {db && (
+              <form onSubmit={submit("ask")}>
+                <label>
+                  Ask the committee
+                  <textarea
+                    required
+                    maxLength={1000}
+                    name="question"
+                    placeholder="Which proposal or decision needs clarification?"
+                  />
+                </label>
+                <p>
+                  Initially private. The committee can share the question and
+                  answer without your account ID. Omit personal details.
+                </p>
+                <button>Submit question</button>
+              </form>
+            )}
+            {questions.map((q) => (
+              <article key={q.id}>
+                <small>
+                  {displayDate(q.created_at)} ·{" "}
+                  {q.published
+                    ? "Shared with members"
+                    : q.answer
+                      ? "Private response"
+                      : q.assigned
+                        ? "Assigned"
+                        : "Awaiting response"}
+                </small>
+                <h3>{q.question}</h3>
+                {q.answer && <p>{q.answer}</p>}
+                {staff && (
+                  <details>
+                    <summary>Assign or respond</summary>
+                    <form onSubmit={submit("reply", q.id)}>
+                      <label>
+                        Reviewer
+                        <select
+                          required
+                          name="assigned"
+                          defaultValue={q.assigned ?? ""}
+                        >
+                          <option value="">Choose a reviewer</option>
+                          {reviewers.map((r) => (
+                            <option key={r.id} value={r.id}>
+                              {r.role} · {r.id}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Response
+                        <textarea
+                          name="answer"
+                          defaultValue={q.answer ?? ""}
+                          maxLength={1500}
+                        />
+                      </label>
+                      <label>
+                        <input
+                          type="checkbox"
+                          name="publish"
+                          value="yes"
+                          defaultChecked={q.published}
+                        />{" "}
+                        I reviewed both texts and approve sharing them with all
+                        society members.
+                      </label>
+                      <button>Save assignment or response</button>
+                    </form>
+                  </details>
+                )}
+              </article>
+            ))}
+          </>
+        )}
+        {tab === 5 && (
+          <>
+            <h2>Preliminary redevelopment decision</h2>
+            {staff && (
+              <details>
+                <summary>Record a preliminary meeting</summary>
+                <form onSubmit={submit("meeting")}>
+                  <label>
+                    Meeting date
+                    <input name="held" required type="date" max={today()} />
+                  </label>
+                  <label>
+                    Total society membership on this date
+                    <input
+                      name="total"
+                      type="number"
+                      required
+                      min={1}
+                      max={1000000}
+                    />
+                  </label>
+                  <p>
+                    Use the official membership count. The date and count are
+                    fixed after saving.
+                  </p>
+                  <button>Create meeting register</button>
+                </form>
+              </details>
+            )}
+            {meeting ? (
+              <>
+                <label>
+                  Meeting
+                  <select
+                    value={meeting.id}
+                    onChange={(e) => select(e.target.value)}
+                  >
+                    {meetings.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {displayDate(m.held)} · {m.total} members
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <Overview meeting={meeting} />
+                {staff && (
+                  <Register
+                    key={meeting.id}
+                    meeting={meeting}
+                    entries={entries.filter((e) => e.meeting === meeting.id)}
+                    docs={docs.filter((d) => d.restricted)}
+                    link={link}
+                    submit={submit}
+                  />
+                )}
+              </>
+            ) : (
+              <p>No meetings recorded.</p>
+            )}
+          </>
+        )}
+      </fieldset>
+    </section>
+  );
+}
+function Overview({ meeting: m }: { meeting: Meeting }) {
+  return (
+    <>
+      <p>
+        {m.recorded} of {m.total} entries recorded · {m.physical} in person ·{" "}
+        {m.video} eligible by video · {m.unknown} attendee decisions unknown
+      </p>
+      <div className="metrics">
+        {checks(m).map((c) => (
+          <article key={c.label}>
+            <small>{c.label}</small>
+            <h2>
+              {c.count} / {c.goal}
+            </h2>
+            <span
+              className={
+                "badge " + (c.status === "Count reached" ? "done" : "late")
+              }
+            >
+              {c.status}
+            </span>
+          </article>
+        ))}
+      </div>
+      <p>
+        Each card shows the recorded count against the minimum. Quorum uses two
+        thirds of total membership. Physical presence and approvals each use 51%
+        of the total.
+      </p>
+      <article>
+        <small>Written consent documents</small>
+        <h2>
+          {m.consents} of {m.approved} on file
+        </h2>
+        <progress
+          aria-label="Consent documents received"
+          value={m.consents}
+          max={m.approved || 1}
+        />
+        <p>
+          {m.approved - m.consents} approving members without a linked file.
+          Letters do not add approvals.
+        </p>
+      </article>
+      <p>
+        For tracking existing records only. Verify video eligibility and meeting
+        procedure independently. These counts do not certify a resolution.{" "}
+        <a
+          target="_blank"
+          rel="noreferrer"
+          href="https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202609301657141847.pdf#page=3"
+        >
+          Order pp. 3–4
+        </a>
+      </p>
+    </>
+  );
+}
+function Register({
+  meeting,
+  entries,
+  docs,
+  link,
+  submit,
+}: {
+  meeting: Meeting;
+  entries: Entry[];
+  docs: Version[];
+  link: Props["link"];
+  submit: Submit;
+}) {
+  const [code, set] = useState("");
+  const [attendance, attend] = useState("Physical");
+  const [decision, decide] = useState("Unrecorded");
+  const current = entries.find((e) => e.code === code);
+  function edit(e?: Entry) {
+    set(e?.code ?? "");
+    attend(e?.attendance ?? "Physical");
+    decide(e?.decision ?? "Unrecorded");
+  }
+  return (
+    <article>
+      <small>Restricted register · Staff only</small>
+      <h3>{code ? "Correct " + code : "Record attendance"}</h3>
+      <p>
+        Use one stable society register code per person. Only record video
+        attendance after verifying eligibility. Link individual written letters
+        from the restricted vault after the decision.
+      </p>
+      <form
+        key={code}
+        onSubmit={(e) => {
+          const value = String(
+            new FormData(e.currentTarget).get("code"),
+          ).toUpperCase();
+          if (!code && entries.some((x) => x.code === value)) {
+            e.preventDefault();
+            alert("Use Edit on the existing entry.");
+            return;
+          }
+          void submit("entry", meeting.id)(e);
+        }}
+      >
+        <label>
+          Member code
+          <input
+            name="code"
+            pattern="[A-Za-z0-9\-]{1,32}"
+            required
+            readOnly={!!code}
+            defaultValue={code}
+          />
+        </label>
+        <label>
+          Attendance
+          <select
+            name="attendance"
+            value={attendance}
+            onChange={(e) => {
+              attend(e.target.value);
+              decide("Unrecorded");
+            }}
+          >
+            {["Physical", "Eligible video", "Absent"].map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Decision
+          <select
+            name="decision"
+            value={decision}
+            onChange={(e) => decide(e.target.value)}
+          >
+            <option>Unrecorded</option>
+            {attendance !== "Absent" && (
+              <>
+                <option>Approved</option>
+                <option>Against</option>
+                <option>Abstained</option>
+              </>
+            )}
+          </select>
+        </label>
+        {decision === "Approved" && (
+          <label>
+            Written consent
+            <select name="consent" defaultValue={current?.consent ?? ""}>
+              <option value="">Pending</option>
+              {docs.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.title} · v{v.revision}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <button>Save entry</button>
+        {code && (
+          <button type="button" className="paper" onClick={() => edit()}>
+            Cancel correction
+          </button>
+        )}
+      </form>
+      {entries.map((e) => (
+        <div className="registerLine" key={e.code}>
+          <b>{e.code}</b> {e.attendance} · {e.decision}{" "}
+          {e.consent
+            ? link(docs.find((v) => v.id === e.consent))
+            : e.decision === "Approved"
+              ? " · Consent pending"
+              : ""}
+          <button className="paper" onClick={() => edit(e)}>
+            Edit {e.code}
+          </button>
+        </div>
+      ))}
+    </article>
+  );
+}

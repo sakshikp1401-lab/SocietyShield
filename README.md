@@ -1,4 +1,19 @@
 # SocietyShield
+
+## Milestone 3 · Member participation
+
+In the fictional preview, compare the three offers. Cedar Habitat has an explicitly zero shifting allowance and an unspecified guarantee. Open the linked source version, then find the unanswered guarantee question. Meeting & consent shows 53 recorded approvals and 47 written letters. Preview data is read-only.
+
+For the signed-in pilot use fictional records only.
+
+1. Staff add a member-visible proposal PDF in Document vault. In Compare offers publish the terms from that version. Use one column per proposal, including any later revisions. Leave missing terms blank. Staff enter amounts in rupees and additional area in square feet. The comparison does not score offers.
+2. Members ask questions privately. Admins and committee can assign a staff reviewer and answer. Publishing shares the full text of both question and answer without account IDs. Review the text for personal information before sharing. Private replies are visible to the author and staff. Use Refresh to retrieve changes.
+3. For the preliminary redevelopment decision only, record one meeting per date with a fixed total membership. Staff enter one consistent register code per member, including absentees. Codes are manual identifiers independent of app accounts. Edit an entry to correct the record. Reconcile codes with the original register to avoid duplicate people. Avoid concurrent edits to the same entry.
+4. Staff verify eligibility for video attendance outside the app. Absent members have no decision. Record decisions already taken at the meeting. After the decision, use a separate restricted PDF for each approving member's written consent. Edit the entry to link it. Each version can be linked once per meeting. Members see aggregate counts only. Small groups can still reveal information through inference.
+
+The preliminary count checks follow [pages 3–4 of the 30 September 2026 Maharashtra order](https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202609301657141847.pdf#page=3). Quorum rounds two thirds of total membership up to a whole member. Physical attendance and approvals each round 51% of that total up. Missing entries remain incomplete when a threshold has not been reached. This records proceedings and supports review. It does not hold votes or establish legal validity.
+
+The participation migration creates four private tables. Two scoped database functions enforce membership, staff actions and disclosure. Raw records are unavailable to authenticated clients through table grants. Changes append snapshots to the existing admin audit log. The member activity feed remains limited to visible document and stage events.
 Redevelopment transparency for Maharashtra cooperative housing societies. Milestone 2 adds one timeline per society, versioned evidence and member activity. Only the unsigned sample is fictional and read-only.
 
 ## Run the preview
