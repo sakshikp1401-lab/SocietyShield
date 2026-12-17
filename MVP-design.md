@@ -2,6 +2,8 @@
 
 ## Milestone 6 · 17 December 2026
 
+Supabase Auth handles email confirmation, password login and recovery. The SDK persists and refreshes sessions in the same browser. Recovery links return to the application and open the password editor. Existing members can set a password in an active session. PostgreSQL membership policies continue to control society access. Custom SMTP belongs in hosted Auth settings only.
+
 The static competition demo and authenticated application use distinct entry points on the same Pages site. Only the app receives public Supabase configuration. Auth callbacks, invitation text and snapshot URLs follow the Vite deployment base. The language preference is local to the browser.
 
 Wings reuse the existing buildings table. The admin-only setup_wings transaction inserts all requested wings and flats together. Membership acceptance links the invited unit, and assign_unit moves an active member to another existing flat in the same society. The member_units table references scoped memberships and flats. Row policies restrict assignment reads to the subject and society administrator. Committee privileges alone do not permit assignment. Audit triggers record changes. Existing invitations retain their original unit as historical context.

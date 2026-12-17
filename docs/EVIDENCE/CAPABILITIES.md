@@ -5,3 +5,6 @@ Milestone 4 included Marathi UI copy, mobile layout work, database authorisation
 Milestone 3 used government document lookup, role-based database function design, PostgreSQL integration tests, React forms, preview fixtures, threshold tests, hosted permission checks and debugging a formerly unique document selector.
 Specification review, public government order lookup, architecture planning, terminal environment checks, Git operations, TypeScript and SQL authoring, test design and documentation. No user records were imported.
 Milestone 2 used source review, React component development, transactional SQL, role simulation, UI tests and scoped Supabase CLI migration and permission checks.
+## 17 December 2026 · Member login
+
+Email and password registration, verification resend, password sign-in and recovery are available in the connected app. The fictional demo requires no account. Resident delivery depends on a verified SMTP sender.

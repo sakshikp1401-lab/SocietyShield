@@ -27,3 +27,7 @@ Seven tests in six files passed. The full production build passed after restorin
 
 ## Milestone 6 · 17 December 2026
 The public app and standalone demo compiled. The first translation pass incorrectly wrapped a TypeScript type and was corrected. The existing tour test exceeded five seconds under local load, so its timeout was increased without changing assertions. The full suite then passed ten tests in seven files. Coverage includes two societies and all three roles, duplicate layout rollback, mixed wing preview, selecting Lotus 102 for an active account or invitation, assignment privacy, acceptance, reassignment and Hindi navigation. Database integration tests use simulated Auth identities. The hosted migration was applied after checking its target. Hosted checks confirmed member_units RLS, no direct client insert and no anonymous read or setup execution. External email delivery was not tested.
+
+## 17 December 2026 - Password accounts
+
+All 13 tests in eight suites passed with npm test -- --maxWorkers=2 after correcting the resend confirmation. Mock Auth checks cover registration, mismatch, incorrect credentials, verification resend, recovery and password updates. Existing database permission checks passed. npm run build passed with a 526.70 kB chunk warning. SMTP sender verification, real inbox delivery and end-to-end authenticated session restoration remain untested.

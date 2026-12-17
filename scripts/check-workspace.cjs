@@ -14,7 +14,13 @@ const target =
       const click = (name) =>
         page.getByRole("button", { name, exact: true }).click();
       await page.goto(target);
-      await page.getByText("Send sign-in link", { exact: true }).waitFor();
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      await button("Create account").click();
+      await page.locator('input[name="confirm"]').waitFor();
+      await button("Sign in").click();
+      await button("Forgot or need to set a password?").click();
+      await button("Send password link").waitFor();
+      await button("Sign in").click();
       await click("Try wing & flat setup");
       await page.getByLabel("Number of wings").fill("2");
       await page.getByLabel("Wing names").selectOption("custom");

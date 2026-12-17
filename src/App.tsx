@@ -1,5 +1,6 @@
+import { AuthPanel } from "./AuthPanel";
 import { Wings } from "./Wings";
-import { tr, hindi, Language, useLanguage, workspaceUrl } from "./language";
+import { tr, hindi, Language, useLanguage } from "./language";
 import Project from "./Project";
 import { Members, Inbox } from "./Members";
 import { PublicStatus } from "./Board";
@@ -9,7 +10,18 @@ import { ShieldCheck, Building2, ArrowRight, Clock3 } from "lucide-react";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-const db = url && key ? createClient(url, key) : null;
+const recovering =
+  new URLSearchParams(location.hash.slice(1)).get("type") === "recovery";
+const db =
+  url && key
+    ? createClient(url, key, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+        },
+      })
+    : null;
 type Society = {
   society_id: string;
   role: string;
@@ -18,16 +30,25 @@ type Society = {
 type Block = { id: string; name: string; flats: { number: string }[] };
 
 export default function App() {
-  useLanguage();
   const [user, setUser] = useState("");
   const [trySetup, showSetup] = useState(false);
   const [demo, setDemo] = useState(false);
-  const [msg, setMsg] = useState("");
+  const [ready, setReady] = useState(!db);
+  const lang = useLanguage();
+  const [change, setChange] = useState(recovering);
+  const changeLabel =
+    lang === "hi"
+      ? "पासवर्ड सेट करें"
+      : lang === "mr"
+        ? "पासवर्ड सेट करा"
+        : "Set password";
   useEffect(() => {
-    const auth = db?.auth.onAuthStateChange((_, s) => {
+    const auth = db?.auth.onAuthStateChange((event, s) => {
       setUser(s?.user.id ?? "");
-      setMsg("");
-      setDemo(false);
+      setReady(true);
+      if (!s) setChange(false);
+      if (event === "PASSWORD_RECOVERY") setChange(true);
+      if (s) setDemo(false);
     });
     return () => auth?.data.subscription.unsubscribe();
   }, []);
@@ -39,23 +60,6 @@ export default function App() {
         <PublicStatus db={db} token={token} />
       </>
     );
-  async function login(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!db) return;
-    setMsg(tr("Sending…"));
-    try {
-      const { error } = await db.auth.signInWithOtp({
-        email: String(new FormData(e.currentTarget).get("email")).trim(),
-        options: { emailRedirectTo: workspaceUrl() },
-      });
-      setMsg(
-        error?.message ??
-          tr("Open the sign-in link in your email on this device."),
-      );
-    } catch {
-      setMsg("Connection failed. Try again.");
-    }
-  }
   return (
     <>
       <header>
@@ -64,7 +68,12 @@ export default function App() {
         </strong>
         {!demo && !user && <Language />}
         {user ? (
-          <button onClick={() => db?.auth.signOut()}>{tr("Sign out")}</button>
+          <>
+            <button onClick={() => setChange(!change)}>
+              {change ? tr("Cancel") : changeLabel}
+            </button>
+            <button onClick={() => db?.auth.signOut()}>{tr("Sign out")}</button>
+          </>
         ) : demo ? (
           <button onClick={() => setDemo(false)}>{tr("Exit preview")}</button>
         ) : (
@@ -73,7 +82,14 @@ export default function App() {
       </header>
       <main>
         {user ? (
-          <Workspace key={user} user={user} />
+          change && db ? (
+            <article>
+              <h2>{changeLabel}</h2>
+              <AuthPanel client={db} done={() => setChange(false)} />
+            </article>
+          ) : (
+            <Workspace key={user} user={user} />
+          )
         ) : demo ? (
           <Preview />
         ) : (
@@ -105,21 +121,11 @@ export default function App() {
                 <Building2 />
                 <h2>{tr("Member access")}</h2>
                 {db ? (
-                  <form onSubmit={login}>
-                    <label>
-                      {tr("Email address")}
-                      <input
-                        type="email"
-                        name="email"
-                        placeholder="you@example.com"
-                        required
-                      />
-                    </label>
-                    <button>
-                      {tr("Send sign-in link")} <ArrowRight size={18} />
-                    </button>
-                    <p role="status">{msg}</p>
-                  </form>
+                  ready ? (
+                    <AuthPanel client={db} />
+                  ) : (
+                    <p role="status">…</p>
+                  )
                 ) : (
                   <>
                     <p>
