@@ -1,3 +1,11 @@
+import {
+  tr,
+  hindi,
+  hiStages,
+  Language,
+  useLanguage,
+  workspaceUrl,
+} from "./language";
 import { useEffect, useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import ParticipationPanel from "./ParticipationPanel";
@@ -71,7 +79,8 @@ export default function Project({ db, sid, role, guided = false }: Props) {
         ?.scrollIntoView({ block: "start" }),
     );
   }
-  const [mr, language] = useState(false);
+  const locale = useLanguage();
+  const mr = locale === "mr";
   const [docs, setDocs] = useState<Version[]>(
     db ? [] : [...sampleDocs, ...sampleOffers],
   );
@@ -231,26 +240,35 @@ export default function Project({ db, sid, role, guided = false }: Props) {
       <div className="bar">
         <div>
           <small>
-            {mr ? "पुनर्विकास · विकासक पद्धत" : "REDEVELOPMENT · DEVELOPER ROUTE"}
+            {mr
+              ? "पुनर्विकास · विकासक पद्धत"
+              : tr("REDEVELOPMENT · DEVELOPER ROUTE")}
           </small>
           <h2>
             {mr
               ? "८ पैकी " + complete + " टप्पे पूर्ण"
-              : complete + " of 8 stages complete"}
+              : hindi()
+                ? "8 में से " + complete + " चरण पूरे"
+                : complete + " of 8 stages complete"}
           </h2>
           <progress max={8} value={complete} aria-label="Stages completed" />
         </div>
         <span>
           {mr
             ? delays + " विलंबित टप्पे · " + heads.length + " कागदपत्रे"
-            : delays + " delayed or overdue · " + heads.length + " documents"}
+            : hindi()
+              ? delays + " विलंबित चरण · " + heads.length + " दस्तावेज़"
+              : hindi()
+                ? delays + " विलंबित चरण · " + heads.length + " दस्तावेज़"
+                : delays +
+                  " delayed or overdue · " +
+                  heads.length +
+                  " documents"}
         </span>
-        <button lang={mr ? "en" : "mr"} onClick={() => language(!mr)}>
-          {mr ? "English" : "मराठी"}
-        </button>
+        {(guided || !db) && <Language />}
         {guided && step < 0 && (
           <button onClick={() => move(0)}>
-            {mr ? "फेरफटका" : "Start tour"}
+            {mr ? "फेरफटका" : tr("Start tour")}
           </button>
         )}
         {db && (
@@ -282,7 +300,7 @@ export default function Project({ db, sid, role, guided = false }: Props) {
               }}
             >
               <Icon size={18} />
-              {mr ? labels[label] : label}
+              {mr ? labels[label] : tr(label)}
             </button>
           );
         })}
@@ -333,20 +351,22 @@ export default function Project({ db, sid, role, guided = false }: Props) {
             {tab === 0 ? (
               <>
                 <label>
-                  Status
+                  {tr("Status")}
                   <select
                     value={state}
                     onChange={(e) => progress(e.target.value)}
                   >
                     {["Planned", "In progress", "Delayed", "Completed"].map(
                       (s) => (
-                        <option key={s}>{s}</option>
+                        <option value={s} key={s}>
+                          {tr(s)}
+                        </option>
                       ),
                     )}
                   </select>
                 </label>
                 <label>
-                  Expected date
+                  {tr("Expected date")}
                   <input
                     type="date"
                     name="due"
@@ -356,7 +376,7 @@ export default function Project({ db, sid, role, guided = false }: Props) {
                 </label>
                 {state === "Completed" && (
                   <label>
-                    Actual completion
+                    {tr("Actual completion")}
                     <input
                       type="date"
                       name="finished"
@@ -376,12 +396,12 @@ export default function Project({ db, sid, role, guided = false }: Props) {
                   />
                 </label>
                 <label>
-                  Supporting version
+                  {tr("Supporting version")}
                   <select
                     name="attachment"
                     defaultValue={prior?.evidence ?? ""}
                   >
-                    <option value="">No attachment</option>
+                    <option value="">{tr("No attachment")}</option>
                     {docs
                       .filter((v) => !v.restricted)
                       .map((v) => (
@@ -397,11 +417,11 @@ export default function Project({ db, sid, role, guided = false }: Props) {
                 {!active && (
                   <>
                     <label>
-                      Title
+                      {tr("Title")}
                       <input name="label" maxLength={120} required />
                     </label>
                     <label>
-                      Category
+                      {tr("Category")}
                       <select name="kind">
                         {categories.map((c) => (
                           <option key={c}>{c}</option>
@@ -409,10 +429,14 @@ export default function Project({ db, sid, role, guided = false }: Props) {
                       </select>
                     </label>
                     <label>
-                      Access
+                      {tr("Access")}
                       <select name="audience">
-                        <option value="staff">Admin and committee only</option>
-                        <option value="members">All society members</option>
+                        <option value="staff">
+                          {tr("Admin and committee only")}
+                        </option>
+                        <option value="members">
+                          {tr("All society members")}
+                        </option>
                       </select>
                     </label>
                   </>
@@ -429,7 +453,7 @@ export default function Project({ db, sid, role, guided = false }: Props) {
               </>
             )}
             <label>
-              Update summary
+              {tr("Update summary")}
               <input name="summary" required maxLength={500} />
             </label>
             <p>
@@ -441,9 +465,9 @@ export default function Project({ db, sid, role, guided = false }: Props) {
               History is retained.
             </p>
             <div className="flex gap-3">
-              <button disabled={busy}>Publish</button>
+              <button disabled={busy}>{tr("Publish")}</button>
               <button type="button" className="link" onClick={() => choose("")}>
-                Cancel
+                {tr("Cancel")}
               </button>
             </div>
           </form>
@@ -454,7 +478,9 @@ export default function Project({ db, sid, role, guided = false }: Props) {
           <p>
             {mr
               ? "तारखा सोसायटीने नोंदवल्या आहेत. दुवे ३० सप्टेंबर २०२६ च्या महाराष्ट्र शासन आदेशातील पानांकडे नेतात. ही माहिती कायदेशीर पूर्ततेचे प्रमाणपत्र नाही."
-              : "Dates are entered by the society. Page links open the Maharashtra order of 30 September 2026. This tracker does not certify compliance."}
+              : hindi()
+                ? "तिथियाँ सोसायटी ने दर्ज की हैं। ये लिंक 30 सितंबर 2026 के महाराष्ट्र शासन आदेश के हैं। यह कानूनी अनुपालन का प्रमाण नहीं है।"
+                : "Dates are entered by the society. Page links open the Maharashtra order of 30 September 2026. This tracker does not certify compliance."}
           </p>
           {stages.map(([id, title, page], i) => {
             const u = latest[i],
@@ -465,18 +491,19 @@ export default function Project({ db, sid, role, guided = false }: Props) {
                   {u?.actual ? <Check size={18} /> : i + 1}
                 </span>
                 <div>
-                  <b>{mr ? stageMr[i] : title}</b>{" "}
+                  <b>{mr ? stageMr[i] : hindi() ? hiStages[i] : title}</b>{" "}
                   <a
                     href={order + "#page=" + page}
                     target="_blank"
                     rel="noreferrer"
                   >
-                    {mr ? "आदेश पृ." : "Order p."} {page}
+                    {mr ? "आदेश पृ." : tr("Order p.")} {page}
                   </a>
                   {u && (
                     <>
                       <p>
-                        {mr ? "अपेक्षित" : "Expected"} {displayDate(u.expected)}{" "}
+                        {mr ? "अपेक्षित" : tr("Expected")}{" "}
+                        {displayDate(u.expected)}{" "}
                         {u.actual &&
                           (mr ? " · पूर्ण " : " · Completed ") +
                             displayDate(u.actual)}
@@ -498,7 +525,7 @@ export default function Project({ db, sid, role, guided = false }: Props) {
                           : "")
                     }
                   >
-                    {mr ? labels[s] : s}
+                    {mr ? labels[s] : tr(s)}
                   </span>
                   {staff && (
                     <button
@@ -514,7 +541,7 @@ export default function Project({ db, sid, role, guided = false }: Props) {
                         );
                       }}
                     >
-                      Update
+                      {tr("Update")}
                     </button>
                   )}
                 </div>
@@ -527,7 +554,7 @@ export default function Project({ db, sid, role, guided = false }: Props) {
         <>
           <div className="bar">
             <input
-              placeholder={mr ? "कागदपत्र शोधा" : "Search document titles"}
+              placeholder={mr ? "कागदपत्र शोधा" : tr("Search document titles")}
               aria-label="Search document titles"
               value={search}
               onChange={(e) => filter(e.target.value)}
@@ -537,16 +564,20 @@ export default function Project({ db, sid, role, guided = false }: Props) {
               value={category}
               onChange={(e) => select(e.target.value)}
             >
-              <option value="">{mr ? "सर्व प्रकार" : "All categories"}</option>
+              <option value="">
+                {mr ? "सर्व प्रकार" : tr("All categories")}
+              </option>
               {categories.map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>
             {staff && (
-              <button onClick={() => choose("new")}>Add document</button>
+              <button onClick={() => choose("new")}>
+                {tr("Add document")}
+              </button>
             )}
           </div>
-          {!visible.length && !busy && <p>No matching documents.</p>}
+          {!visible.length && !busy && <p>{tr("No matching documents.")}</p>}
           {visible.map((v) => (
             <article key={v.id}>
               <small>
@@ -554,10 +585,10 @@ export default function Project({ db, sid, role, guided = false }: Props) {
                 {v.restricted
                   ? mr
                     ? "समिती व प्रशासक"
-                    : "Committee and admin"
+                    : tr("Committee and admin")
                   : mr
                     ? "सर्व सभासद"
-                    : "All members"}
+                    : tr("All members")}
               </small>
               <h2>{v.title}</h2>
               {link(v)}
@@ -566,7 +597,7 @@ export default function Project({ db, sid, role, guided = false }: Props) {
               </p>
               <details>
                 <summary>
-                  {mr ? "आवृत्ती इतिहास" : "Version history"} ({v.revision})
+                  {mr ? "आवृत्ती इतिहास" : tr("Version history")} ({v.revision})
                 </summary>
                 {docs
                   .filter((d) => d.document_id === v.document_id)
@@ -585,7 +616,7 @@ export default function Project({ db, sid, role, guided = false }: Props) {
                     document.querySelector(".project")?.scrollIntoView();
                   }}
                 >
-                  Upload new version
+                  {tr("Upload new version")}
                 </button>
               )}
             </article>
@@ -594,7 +625,7 @@ export default function Project({ db, sid, role, guided = false }: Props) {
       )}
       {tab === 2 && (
         <>
-          {!log.length && !busy && <p>No updates yet.</p>}
+          {!log.length && !busy && <p>{tr("No updates yet.")}</p>}
           {log.map((item) => (
             <div className="entry" key={item.id}>
               <Clock3 size={20} />
@@ -622,7 +653,7 @@ export default function Project({ db, sid, role, guided = false }: Props) {
                 ) : (
                   <>
                     <b>
-                      {mr ? "कागदपत्र प्रकाशित" : "Document published"}{" "}
+                      {mr ? "कागदपत्र प्रकाशित" : tr("Document published")}{" "}
                       {item.restricted ? "· Staff only" : ""}
                     </b>
                     {link(item)}

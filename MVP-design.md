@@ -1,5 +1,11 @@
 # SocietyShield | Competition MVP
 
+## Milestone 6 · 17 December 2026
+
+The static competition demo and authenticated application use distinct entry points on the same Pages site. Only the app receives public Supabase configuration. Auth callbacks, invitation text and snapshot URLs follow the Vite deployment base. The language preference is local to the browser.
+
+Wings reuse the existing buildings table. The admin-only setup_wings transaction inserts all requested wings and flats together. Membership acceptance links the invited unit, and assign_unit moves an active member to another existing flat in the same society. The member_units table references scoped memberships and flats. Row policies restrict assignment reads to the subject and society administrator. Committee privileges alone do not permit assignment. Audit triggers record changes. Existing invitations retain their original unit as historical context.
+
 Revised 15 December 2026 for GeeksforGeeks Build with Codex. This section supersedes the original plan below. Personal submission target is 2 January 2027 IST. Official cutoff time and rules remain unverified. Planning only.
 
 ## Proposed delivery calendar (IST)

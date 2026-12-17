@@ -1,3 +1,5 @@
+import { Wings } from "./Wings";
+import { tr, hindi, Language, useLanguage, workspaceUrl } from "./language";
 import Project from "./Project";
 import { Members, Inbox } from "./Members";
 import { PublicStatus } from "./Board";
@@ -16,7 +18,9 @@ type Society = {
 type Block = { id: string; name: string; flats: { number: string }[] };
 
 export default function App() {
+  useLanguage();
   const [user, setUser] = useState("");
+  const [trySetup, showSetup] = useState(false);
   const [demo, setDemo] = useState(false);
   const [msg, setMsg] = useState("");
   useEffect(() => {
@@ -28,18 +32,25 @@ export default function App() {
     return () => auth?.data.subscription.unsubscribe();
   }, []);
   const token = new URLSearchParams(location.search).get("status");
-  if (token) return <PublicStatus db={db} token={token} />;
+  if (token)
+    return (
+      <>
+        <Language />
+        <PublicStatus db={db} token={token} />
+      </>
+    );
   async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!db) return;
-    setMsg("Sending…");
+    setMsg(tr("Sending…"));
     try {
       const { error } = await db.auth.signInWithOtp({
         email: String(new FormData(e.currentTarget).get("email")).trim(),
-        options: { emailRedirectTo: location.origin },
+        options: { emailRedirectTo: workspaceUrl() },
       });
       setMsg(
-        error?.message ?? "Open the sign-in link in your email on this device.",
+        error?.message ??
+          tr("Open the sign-in link in your email on this device."),
       );
     } catch {
       setMsg("Connection failed. Try again.");
@@ -51,10 +62,11 @@ export default function App() {
         <strong>
           <ShieldCheck size={30} /> SocietyShield
         </strong>
+        {!demo && !user && <Language />}
         {user ? (
-          <button onClick={() => db?.auth.signOut()}>Sign out</button>
+          <button onClick={() => db?.auth.signOut()}>{tr("Sign out")}</button>
         ) : demo ? (
-          <button onClick={() => setDemo(false)}>Exit preview</button>
+          <button onClick={() => setDemo(false)}>{tr("Exit preview")}</button>
         ) : (
           <span>Maharashtra · India</span>
         )}
@@ -65,54 +77,64 @@ export default function App() {
         ) : demo ? (
           <Preview />
         ) : (
-          <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] items-center">
-            <section>
-              <small>REDEVELOPMENT WORKSPACE</small>
-              <h1>
-                Follow every decision.
-                <br />
-                <em>See the evidence.</em>
-              </h1>
-              <p>
-                A shared record of your housing society’s redevelopment, from
-                the first proposal to possession.
-              </p>
-              <button className="link" onClick={() => setDemo(true)}>
-                Explore a sample society <ArrowRight size={18} />
-              </button>
-            </section>
-            <article>
-              <Building2 />
-              <h2>Member access</h2>
-              {db ? (
-                <form onSubmit={login}>
-                  <label>
-                    Email address
-                    <input
-                      type="email"
-                      name="email"
-                      placeholder="you@example.com"
-                      required
-                    />
-                  </label>
-                  <button>
-                    Send sign-in link <ArrowRight size={18} />
-                  </button>
-                  <p role="status">{msg}</p>
-                </form>
-              ) : (
-                <>
-                  <p>
-                    Sign-in needs a Supabase connection. You can still explore
-                    the fictional workspace.
-                  </p>
-                  <button onClick={() => setDemo(true)}>
-                    Open preview <ArrowRight size={18} />
-                  </button>
-                </>
-              )}
-            </article>
-          </div>
+          <>
+            <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] items-center">
+              <section>
+                <small>{tr("REDEVELOPMENT WORKSPACE")}</small>
+                <h1>
+                  {tr("Follow every decision.")}
+                  <br />
+                  <em>{tr("See the evidence.")}</em>
+                </h1>
+                <p>
+                  {hindi()
+                    ? "पहले प्रस्ताव से कब्ज़े तक अपनी सोसायटी के पुनर्विकास की जानकारी एक जगह देखें।"
+                    : "A shared record of your housing society’s redevelopment, from the first proposal to possession."}
+                </p>
+                <button className="link" onClick={() => setDemo(true)}>
+                  {tr("Explore a sample society")} <ArrowRight size={18} />
+                </button>
+                <button
+                  aria-expanded={trySetup}
+                  onClick={() => showSetup(!trySetup)}
+                >
+                  {hindi() ? "विंग और फ्लैट बनाकर देखें" : "Try wing & flat setup"}
+                </button>
+              </section>
+              <article>
+                <Building2 />
+                <h2>{tr("Member access")}</h2>
+                {db ? (
+                  <form onSubmit={login}>
+                    <label>
+                      {tr("Email address")}
+                      <input
+                        type="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        required
+                      />
+                    </label>
+                    <button>
+                      {tr("Send sign-in link")} <ArrowRight size={18} />
+                    </button>
+                    <p role="status">{msg}</p>
+                  </form>
+                ) : (
+                  <>
+                    <p>
+                      Sign-in needs a Supabase connection. You can still explore
+                      the fictional workspace.
+                    </p>
+                    <button onClick={() => setDemo(true)}>
+                      {tr("Open preview")} <ArrowRight size={18} />
+                    </button>
+                  </>
+                )}
+              </article>
+            </div>
+            {trySetup && <Wings existing={[]} />}
+          </>
         )}
       </main>
     </>
@@ -131,6 +153,7 @@ function Workspace({ user }: { user: string }) {
   const [list, setList] = useState<Society[]>([]);
   const [sid, select] = useState("");
   const [blocks, setBlocks] = useState<Block[]>([]);
+  const [myFlat, setMyFlat] = useState("");
   const [msg, status] = useState("");
   const [version, refresh] = useState(0);
   const current = list.find((s) => s.society_id === sid);
@@ -155,11 +178,52 @@ function Workspace({ user }: { user: string }) {
       }
       const r = await db
         .from("buildings")
-        .select("id,name,flats(number)")
+        .select("id,name")
         .eq("society_id", sid)
         .order("name");
+      const byWing = new Map<string, { number: string }[]>();
+      const own = await db
+        .from("member_units")
+        .select("building_id,flat")
+        .eq("society_id", sid)
+        .eq("user_id", user)
+        .maybeSingle();
+      if (!alive) return;
+      const ownWing = r.data?.find((b) => b.id === own.data?.building_id);
+      setMyFlat(ownWing ? ownWing.name + " · " + own.data?.flat : "");
+      for (let i = 0; !r.error && alive; i += 500) {
+        const page = await db
+          .from("flats")
+          .select("building_id,number")
+          .eq("society_id", sid)
+          .order("building_id")
+          .order("number")
+          .range(i, i + 499);
+        if (!alive) return;
+        if (page.error) {
+          status(page.error.message);
+          return;
+        }
+        for (const flat of page.data) {
+          const group = byWing.get(flat.building_id) ?? [];
+          group.push({ number: flat.number });
+          byWing.set(flat.building_id, group);
+        }
+        if (page.data.length < 500) break;
+      }
       if (alive) {
-        setBlocks(r.data ?? []);
+        setBlocks(
+          (r.data ?? []).map((b) => ({
+            ...b,
+            flats: (byWing.get(b.id) ?? []).sort((a, b) =>
+              a.number
+                .replace(/^G/, "0")
+                .localeCompare(b.number.replace(/^G/, "0"), "en", {
+                  numeric: true,
+                }),
+            ),
+          })),
+        );
         if (r.error) status(r.error.message);
       }
     }
@@ -191,7 +255,8 @@ function Workspace({ user }: { user: string }) {
   }
   return (
     <section>
-      <small>SOCIETY WORKSPACE</small>
+      <small>{tr("SOCIETY WORKSPACE")}</small>
+      <Language />
       {db && (
         <Inbox
           db={db}
@@ -202,7 +267,12 @@ function Workspace({ user }: { user: string }) {
           }}
         />
       )}
-      <h2>{current?.societies.name ?? "Join or create a society"}</h2>
+      <h2>{current?.societies.name ?? tr("Join or create a society")}</h2>
+      {current && myFlat && (
+        <p>
+          {hindi() ? "मेरा फ्लैट" : "My flat"} · {myFlat}
+        </p>
+      )}
       <details>
         <summary>My account ID for joining a society</summary>
         {user}
@@ -215,6 +285,7 @@ function Workspace({ user }: { user: string }) {
             setBlocks([]);
             status("");
             select(e.target.value);
+            setMyFlat("");
           }}
         >
           {list.map((s) => (
@@ -227,6 +298,7 @@ function Workspace({ user }: { user: string }) {
       <p role="status">{msg}</p>
       {db && current?.role === "admin" && (
         <Members
+          reload={() => refresh((v) => v + 1)}
           key={sid}
           db={db}
           sid={sid}
@@ -239,7 +311,7 @@ function Workspace({ user }: { user: string }) {
       )}
       <div className="grid gap-4 md:grid-cols-2">
         <article>
-          <h2>Buildings and flats</h2>
+          <h2>{tr("Buildings and flats")}</h2>
           {blocks.map((b) => (
             <p key={b.id}>
               <b>{b.name}</b> ·{" "}
@@ -254,9 +326,9 @@ function Workspace({ user }: { user: string }) {
                   name="name"
                   required
                   maxLength={80}
-                  placeholder="Building or wing"
+                  placeholder={tr("Building or wing")}
                 />
-                <button>Add building</button>
+                <button>{tr("Add building")}</button>
               </form>
               {blocks.length > 0 && (
                 <form id="flats" onSubmit={save}>
@@ -270,11 +342,11 @@ function Workspace({ user }: { user: string }) {
                   <input
                     name="number"
                     aria-label="Flat"
-                    placeholder="Flat number"
+                    placeholder={tr("Flat number")}
                     required
                     maxLength={20}
                   />
-                  <button>Add flat</button>
+                  <button>{tr("Add flat")}</button>
                 </form>
               )}
             </>
@@ -292,24 +364,29 @@ function Workspace({ user }: { user: string }) {
                   aria-label="Existing account ID"
                 />
                 <select name="role" aria-label="Role">
-                  <option value="member">Member</option>
-                  <option value="committee">Committee</option>
+                  <option value="member">{tr("Member")}</option>
+                  <option value="committee">{tr("Committee")}</option>
                 </select>
                 <button>Grant access by ID</button>
               </form>
             </details>
           )}
           <form id="societies" onSubmit={save}>
-            <h2>New society</h2>
+            <h2>{tr("New society")}</h2>
+            <p>
+              {hindi()
+                ? "सोसायटी बनाने के बाद विंग और फ्लैट की सूची तैयार करें।"
+                : "Next, choose wing names and floor layouts to generate your flats."}
+            </p>
             <input
               name="title"
               required
               minLength={2}
               maxLength={120}
-              placeholder="Society name"
+              placeholder={tr("Society name")}
               aria-label="Society name"
             />
-            <button>Create workspace</button>
+            <button>{tr("Create workspace")}</button>
           </form>
         </article>
       </div>

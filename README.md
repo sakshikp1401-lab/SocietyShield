@@ -1,5 +1,22 @@
 # SocietyShield
 
+**[Open the society workspace](https://sakshikp1401-lab.github.io/SocietyShield/app/)** · [Try the fictional tour](https://sakshikp1401-lab.github.io/SocietyShield/)
+
+## Milestone 6 · Wings, flat assignment and Hindi
+
+Select **Try wing & flat setup** on the sign-in page for a local preview without saving. In a signed-in workspace the wizard opens for the administrator when there are no wings. The same tool can add more wings later.
+
+1. Choose the wing count. Use A, B, C or enter custom names. Clear **Same layout for every wing** to enter different layouts.
+2. Enter floor count, flats per floor and the first residential floor number. Starting at 0 produces G01, G02 and so on. Starting at 1 produces 101, 102, then 201, 202. Each wing has a constant number of flats per floor. Use manual entry for unusual numbers.
+3. Review the full preview before saving. Each batch supports 52 wings, 150 floors per wing, 99 flats per floor and 5,000 total flats. A duplicate name cancels the entire batch. Existing wings remain unchanged.
+4. Select a wing and flat in **Flat directory**. Choose an existing member and click **Assign**, or invite a new member with the flat preselected. One person has one current flat per society. Several people may share a flat. A new assignment replaces that person's previous assignment in this society. These records do not establish ownership.
+
+Select **हिन्दी** to switch languages. The browser remembers the selection when storage is available. Key screens and labels are translated. Evidence, entered records, some guidance, staff forms and server messages retain their original language.
+
+The public demo runs without backend access. The separate app under /SocietyShield/app/ uses the VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY GitHub Actions variables. Configure the exact app URL including the trailing slash and http://localhost:3000/ as allowed Auth redirects. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) before inviting people outside the Supabase project team. Invitations are shared manually. No mail credentials belong in client variables. Keep test data fictional.
+
+The browser check `node scripts/check-workspace.cjs` requires Chrome and playwright-core. It checks the public form, mixed layout preview and Hindi at two viewport widths without sending mail.
+
 **[Open the competition demo](https://sakshikp1401-lab.github.io/SocietyShield/)** · [Offline HTML](https://github.com/sakshikp1401-lab/SocietyShield/releases/download/v0.5.0/SocietyShield-demo.html) · [Judge walkthrough](docs/SUBMISSION.md) · [Codex evidence](docs/EVIDENCE/README.md)
 
 ## Milestone 5 · Competition release

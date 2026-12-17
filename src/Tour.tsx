@@ -1,3 +1,11 @@
+import {
+  tr,
+  hindi,
+  hiStages,
+  Language,
+  useLanguage,
+  workspaceUrl,
+} from "./language";
 import { ArrowRight, ArrowLeft, RotateCcw } from "lucide-react";
 export const route = [
   {
@@ -53,14 +61,42 @@ export default function Tour({
   const step = route[index];
   const last = index === route.length - 1;
   return (
-    <aside className="tour" aria-label="Guided tour" lang={mr ? "mr" : "en"}>
+    <aside
+      className="tour"
+      aria-label="Guided tour"
+      lang={mr ? "mr" : hindi() ? "hi" : "en"}
+    >
       <div aria-live="polite">
         <small>
-          {mr ? "मार्गदर्शित फेरफटका" : "GUIDED TOUR"} · {index + 1} /{" "}
+          {mr ? "मार्गदर्शित फेरफटका" : tr("GUIDED TOUR")} · {index + 1} /{" "}
           {route.length}
         </small>
-        <h3>{mr ? step.mr : step.heading}</h3>
-        <p>{mr ? step.hint : step.detail}</p>
+        <h3>
+          {mr
+            ? step.mr
+            : hindi()
+              ? [
+                  "किस प्रस्ताव में जानकारी अधूरी है?",
+                  "अनुत्तरित प्रश्न देखें",
+                  "कार्यवृत्त में क्या बदला?",
+                  "क्या बैंक गारंटी मिली?",
+                  "53 स्वीकृतियाँ, 47 सहमति पत्र",
+                ][index]
+              : step.heading}
+        </h3>
+        <p>
+          {mr
+            ? step.hint
+            : hindi()
+              ? [
+                  "सीडर ने स्थानांतरण भत्ता ₹0 बताया है लेकिन बैंक गारंटी का उल्लेख नहीं है। मूल प्रस्ताव देखें।",
+                  "सदस्य ने बैंक गारंटी के बारे में पूछा है। उत्तर अभी बाकी है।",
+                  "दोनों संस्करण खोलें। दूसरे संस्करण में स्पष्टीकरण की माँग दर्ज है।",
+                  "अनुरोध का रिकॉर्ड है लेकिन स्वतंत्र सत्यापन अभी बाकी है।",
+                  "छह सहमति पत्र बाकी हैं। नीचे प्रत्यक्ष उपस्थिति बदलकर देखें।",
+                ][index]
+              : step.detail}
+        </p>
       </div>
       <div className="actions">
         {index > 0 && (
@@ -69,19 +105,19 @@ export default function Tour({
           </button>
         )}
         <button onClick={() => move(last ? -1 : index + 1)}>
-          {last ? (mr ? "कालरेषा" : "See timeline") : mr ? "पुढे" : "Next"}
+          {last ? (mr ? "कालरेषा" : tr("See timeline")) : mr ? "पुढे" : tr("Next")}
           <ArrowRight size={16} />
         </button>
         <button className="link" onClick={() => move(last ? 0 : -1)}>
           {last ? (
             <>
               <RotateCcw size={15} />
-              {mr ? "पुन्हा" : "Restart"}
+              {mr ? "पुन्हा" : tr("Restart")}
             </>
           ) : mr ? (
             "बंद करा"
           ) : (
-            "Exit tour"
+            tr("Exit tour")
           )}
         </button>
       </div>

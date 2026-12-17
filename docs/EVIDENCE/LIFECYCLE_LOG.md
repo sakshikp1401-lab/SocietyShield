@@ -1,5 +1,9 @@
 # Lifecycle · 15 December 2026
 
+## Milestone 6 · 17 December 2026
+
+The user requested public authenticated access and Hindi, then a setup wizard for shared or different wing layouts and member assignment. Added an unsigned preview, transactional generation, scoped assignments, language selection, deployment under /SocietyShield/app/ and path-aware Auth redirects. Checked the target project and limited the hosted settings change to the site URL and redirect list.
+
 ## Milestone 5 · 15 December 2026
 User request — “Now add module 5 as well”. The preceding milestone defined this as competition release preparation. Enabled workflow-based Pages on the project repository. Separated the read-only judge entry from Supabase and created a single-file offline build. The guided story links the guarantee issue to the question, minutes and progress report. A local slider demonstrates how attendance counts change independently. Added release notes, judge instructions and a Chrome test script.
 

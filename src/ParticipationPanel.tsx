@@ -1,3 +1,11 @@
+import {
+  tr,
+  hindi,
+  hiStages,
+  Language,
+  useLanguage,
+  workspaceUrl,
+} from "./language";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -94,11 +102,13 @@ export default function ParticipationPanel({
       <fieldset disabled={busy} key={refresh}>
         {tab === 3 && (
           <>
-            <h2>{mr ? "विकासकांचे प्रस्ताव" : "Developer proposals"}</h2>
+            <h2>{mr ? "विकासकांचे प्रस्ताव" : tr("Developer proposals")}</h2>
             <p>
               {mr
                 ? "नोंदवलेल्या अटी मूळ कागदपत्राशी तपासा. रंगीत ओळींमध्ये फरक आहे किंवा माहिती अपूर्ण आहे. कोणतेही गुणांकन केलेले नाही."
-                : "Compare recorded terms against the cited version. Shaded rows differ or have missing details. No score or ranking is assigned."}
+                : hindi()
+                  ? "हर प्रस्ताव की शर्तें मूल दस्तावेज़ से मिलाएँ। रंगीन पंक्तियों में अंतर या अधूरी जानकारी है। कोई रैंकिंग नहीं दी गई है।"
+                  : "Compare recorded terms against the cited version. Shaded rows differ or have missing details. No score or ranking is assigned."}
             </p>
             {offers.length ? (
               <div
@@ -109,7 +119,7 @@ export default function ParticipationPanel({
                 <table>
                   <thead>
                     <tr>
-                      <th>{mr ? "प्रस्तावातील अटी" : "Offer terms"}</th>
+                      <th>{mr ? "प्रस्तावातील अटी" : tr("Offer terms")}</th>
                       {offers.map((o) => (
                         <th key={o.id}>
                           {o.developer}
@@ -139,7 +149,7 @@ export default function ParticipationPanel({
                                 months: "बांधकाम (महिने)",
                                 guarantee: "बँक हमी",
                               }[k]
-                            : title}
+                            : tr(title)}
                         </th>
                         {offers.map((o) => {
                           const val = o[k];
@@ -147,7 +157,7 @@ export default function ParticipationPanel({
                             <td key={o.id}>
                               {val == null ? (
                                 <span className="badge late">
-                                  {mr ? "नमूद नाही" : "Not specified"}
+                                  {mr ? "नमूद नाही" : tr("Not specified")}
                                 </span>
                               ) : typeof val === "string" ? (
                                 val
@@ -162,7 +172,9 @@ export default function ParticipationPanel({
                       </tr>
                     ))}
                     <tr>
-                      <th scope="row">{mr ? "मूळ आवृत्ती" : "Source version"}</th>
+                      <th scope="row">
+                        {mr ? "मूळ आवृत्ती" : tr("Source version")}
+                      </th>
                       {offers.map((o) => (
                         <td key={o.id}>
                           {link(docs.find((v) => v.id === o.source)) ??
@@ -178,19 +190,19 @@ export default function ParticipationPanel({
             )}
             {staff && (
               <details>
-                <summary>Publish a proposal</summary>
+                <summary>{tr("Publish a proposal")}</summary>
                 {!sources.length ? (
                   <p>Add a member-visible PDF in Document vault first.</p>
                 ) : (
                   <form onSubmit={submit("offer")}>
                     <label>
-                      Developer name
+                      {tr("Developer name")}
                       <input required name="developer" maxLength={100} />
                     </label>
                     <label>
                       Member-visible source
                       <select required name="source" defaultValue="">
-                        <option value="">Choose a version</option>
+                        <option value="">{tr("Choose a version")}</option>
                         {sources.map((v) => (
                           <option value={v.id} key={v.id}>
                             {v.title} · v{v.revision}
@@ -223,7 +235,7 @@ export default function ParticipationPanel({
                         </label>
                       ))}
                     </div>
-                    <button>Publish for members</button>
+                    <button>{tr("Publish for members")}</button>
                   </form>
                 )}
               </details>
@@ -232,7 +244,7 @@ export default function ParticipationPanel({
         )}
         {tab === 4 && (
           <>
-            <h2>{mr ? "सभासदांचे प्रश्न" : "Member questions"}</h2>
+            <h2>{mr ? "सभासदांचे प्रश्न" : tr("Member questions")}</h2>
             <p>
               {questions.filter((q) => !q.answer).length} unanswered in this
               view
@@ -240,7 +252,7 @@ export default function ParticipationPanel({
             {db && (
               <form onSubmit={submit("ask")}>
                 <label>
-                  Ask the committee
+                  {tr("Ask the committee")}
                   <textarea
                     required
                     maxLength={1000}
@@ -252,7 +264,7 @@ export default function ParticipationPanel({
                   Initially private. The committee can share the question and
                   answer without your account ID. Omit personal details.
                 </p>
-                <button>{mr ? "प्रश्न पाठवा" : "Submit question"}</button>
+                <button>{mr ? "प्रश्न पाठवा" : tr("Submit question")}</button>
               </form>
             )}
             {questions.map((q) => (
@@ -260,27 +272,27 @@ export default function ParticipationPanel({
                 <small>
                   {displayDate(q.created_at)} ·{" "}
                   {q.published
-                    ? "Shared with members"
+                    ? tr("Shared with members")
                     : q.answer
-                      ? "Private response"
+                      ? tr("Private response")
                       : q.assigned
-                        ? "Assigned"
-                        : "Awaiting response"}
+                        ? tr("Assigned")
+                        : tr("Awaiting response")}
                 </small>
                 <h3>{q.question}</h3>
                 {q.answer && <p>{q.answer}</p>}
                 {staff && (
                   <details>
-                    <summary>Assign or respond</summary>
+                    <summary>{tr("Assign or respond")}</summary>
                     <form onSubmit={submit("reply", q.id)}>
                       <label>
-                        Reviewer
+                        {tr("Reviewer")}
                         <select
                           required
                           name="assigned"
                           defaultValue={q.assigned ?? ""}
                         >
-                          <option value="">Choose a reviewer</option>
+                          <option value="">{tr("Choose a reviewer")}</option>
                           {reviewers.map((r) => (
                             <option key={r.id} value={r.id}>
                               {r.role} · {r.id}
@@ -289,7 +301,7 @@ export default function ParticipationPanel({
                         </select>
                       </label>
                       <label>
-                        Response
+                        {tr("Response")}
                         <textarea
                           name="answer"
                           defaultValue={q.answer ?? ""}
@@ -306,7 +318,7 @@ export default function ParticipationPanel({
                         I reviewed both texts and approve sharing them with all
                         society members.
                       </label>
-                      <button>Save assignment or response</button>
+                      <button>{tr("Save assignment or response")}</button>
                     </form>
                   </details>
                 )}
@@ -319,14 +331,14 @@ export default function ParticipationPanel({
             <h2>
               {mr
                 ? "पुनर्विकासाचा प्राथमिक निर्णय"
-                : "Preliminary redevelopment decision"}
+                : tr("Preliminary redevelopment decision")}
             </h2>
             {staff && (
               <details>
-                <summary>Record a preliminary meeting</summary>
+                <summary>{tr("Record a preliminary meeting")}</summary>
                 <form onSubmit={submit("meeting")}>
                   <label>
-                    Meeting date
+                    {tr("Meeting date")}
                     <input name="held" required type="date" max={today()} />
                   </label>
                   <label>
@@ -343,14 +355,14 @@ export default function ParticipationPanel({
                     Use the official membership count. The date and count are
                     fixed after saving.
                   </p>
-                  <button>Create meeting register</button>
+                  <button>{tr("Create meeting register")}</button>
                 </form>
               </details>
             )}
             {meeting ? (
               <>
                 <label>
-                  Meeting
+                  {tr("Meeting")}
                   <select
                     value={meeting.id}
                     onChange={(e) => select(e.target.value)}
@@ -379,7 +391,7 @@ export default function ParticipationPanel({
                 )}
               </>
             ) : (
-              <p>No meetings recorded.</p>
+              <p>{tr("No meetings recorded.")}</p>
             )}
           </>
         )}
@@ -394,10 +406,13 @@ function Simulation({ m, mr }: { m: Meeting; mr: boolean }) {
     <>
       <div className="simulate">
         <small>
-          {mr ? "काल्पनिक उदाहरण · जतन होत नाही" : "WHAT IF · SIMULATION ONLY"}
+          {mr
+            ? "काल्पनिक उदाहरण · जतन होत नाही"
+            : tr("WHAT IF · SIMULATION ONLY")}
         </small>
         <label>
-          {mr ? "प्रत्यक्ष उपस्थिती" : "Physical attendance"} · {physical} / {total}
+          {mr ? "प्रत्यक्ष उपस्थिती" : tr("Physical attendance")} · {physical} /{" "}
+          {total}
           <input
             type="range"
             min="0"
@@ -412,7 +427,7 @@ function Simulation({ m, mr }: { m: Meeting; mr: boolean }) {
             : "Try 50 in person. The rest attend by eligible video. Total attendance and recorded decisions stay fixed."}
         </p>
         <button onClick={() => set(m.physical)}>
-          {mr ? "मूळ आकडे" : "Reset example"}
+          {mr ? "मूळ आकडे" : tr("Reset example")}
         </button>
       </div>
       <Overview meeting={{ ...m, physical, video: total - physical }} mr={mr} />
@@ -438,7 +453,7 @@ function Overview({ meeting: m, mr }: { meeting: Meeting; mr: boolean }) {
                       Approvals: "मान्यता",
                     } as Record<string, string>
                   )[c.label]
-                : c.label}
+                : tr(c.label)}
             </small>
             <h2>
               {c.count} / {c.goal}
@@ -454,7 +469,7 @@ function Overview({ meeting: m, mr }: { meeting: Meeting; mr: boolean }) {
                   : c.status === "Incomplete"
                     ? "अपूर्ण"
                     : "कमतरता"
-                : c.status}
+                : tr(c.status)}
             </span>
           </article>
         ))}
@@ -465,11 +480,13 @@ function Overview({ meeting: m, mr }: { meeting: Meeting; mr: boolean }) {
         of the total.
       </p>
       <article>
-        <small>{mr ? "लेखी संमतीपत्रे" : "Written consent documents"}</small>
+        <small>{mr ? "लेखी संमतीपत्रे" : tr("Written consent documents")}</small>
         <h2>
           {mr
             ? m.approved + " पैकी " + m.consents + " संमतीपत्रे प्राप्त"
-            : m.consents + " of " + m.approved + " on file"}
+            : hindi()
+              ? m.approved + " में से " + m.consents + " सहमति पत्र प्राप्त"
+              : m.consents + " of " + m.approved + " on file"}
         </h2>
         <progress
           aria-label="Consent documents received"
@@ -520,7 +537,7 @@ function Register({
   return (
     <article>
       <small>Restricted register · Staff only</small>
-      <h3>{code ? "Correct " + code : "Record attendance"}</h3>
+      <h3>{code ? "Correct " + code : tr("Record attendance")}</h3>
       <p>
         Use one stable society register code per person. Only record video
         attendance after verifying eligibility. Link individual written letters
@@ -541,7 +558,7 @@ function Register({
         }}
       >
         <label>
-          Member code
+          {tr("Member code")}
           <input
             name="code"
             pattern="[A-Za-z0-9\-]{1,32}"
@@ -551,7 +568,7 @@ function Register({
           />
         </label>
         <label>
-          Attendance
+          {tr("Attendance")}
           <select
             name="attendance"
             value={attendance}
@@ -566,7 +583,7 @@ function Register({
           </select>
         </label>
         <label>
-          Decision
+          {tr("Decision")}
           <select
             name="decision"
             value={decision}
@@ -584,7 +601,7 @@ function Register({
         </label>
         {decision === "Approved" && (
           <label>
-            Written consent
+            {tr("Written consent")}
             <select name="consent" defaultValue={current?.consent ?? ""}>
               <option value="">Pending</option>
               {docs.map((v) => (
@@ -595,7 +612,7 @@ function Register({
             </select>
           </label>
         )}
-        <button>Save entry</button>
+        <button>{tr("Save entry")}</button>
         {code && (
           <button type="button" className="paper" onClick={() => edit()}>
             Cancel correction

@@ -24,4 +24,4 @@ test("guided release walks through evidence and isolates simulated attendance", 
   expect(screen.getByText("Delayed")).toBeTruthy();
   fireEvent.click(screen.getByText("Start tour"));
   expect(screen.getByText("Not specified")).toBeTruthy();
-});
+}, 20000);

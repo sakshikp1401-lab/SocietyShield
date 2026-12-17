@@ -36,6 +36,9 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await db.exec(
       readFileSync("supabase/migrations/20261215000400_dashboard.sql", "utf8"),
     );
+    await db.exec(
+      readFileSync("supabase/migrations/20261217000100_wing_setup.sql", "utf8"),
+    );
     await db.exec("set role authenticated");
     const create = async (i: number) => {
       await as(i);
@@ -235,6 +238,44 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await expect(desk("accept", pending)).rejects.toThrow(/unavailable/);
     expect(await desk("inbox")).toHaveLength(1);
     await desk("accept", replacement);
+    expect(await rows("select flat from member_units")).toEqual([
+      { flat: "101" },
+    ]);
+    const build = (sid: string, wings: object[]) =>
+      db.query("select setup_wings($1,$2) count", [sid, JSON.stringify(wings)]);
+    const west = { name: "West", start: 1, floors: 3, perFloor: 4 };
+    const north = { name: "North", start: 0, floors: 2, perFloor: 2 };
+    await expect(build(a, [north])).rejects.toThrow(/Admin/);
+    await as(1);
+    await expect(build(a, [north])).rejects.toThrow(/Admin/);
+    await as(0);
+    await expect(build(b, [west])).rejects.toThrow(/Admin/);
+    await expect(build(a, [north, west])).rejects.toThrow(/already exists/);
+    expect(
+      await rows("select * from buildings where name='North'"),
+    ).toHaveLength(0);
+    await expect(build(a, [{ ...north, perFloor: 0 }])).rejects.toThrow();
+    expect((await build(a, [north, { ...west, name: "A" }])).rows).toEqual([
+      { count: 16 },
+    ]);
+    const wing = (
+      await db.query<{ id: string }>(
+        "select id from buildings where name='North'",
+      )
+    ).rows[0].id;
+    const assign = (id: string) =>
+      db.query("select assign_unit($1,$2,$3,'G02')", [a, id, wing]);
+    await expect(
+      assign("00000000-0000-4000-8000-000000000009"),
+    ).rejects.toThrow();
+    await assign(users[3]);
+    await as(2);
+    await expect(assign(users[3])).rejects.toThrow(/Admin/);
+    expect(await rows("select * from member_units")).toHaveLength(0);
+    await as(3);
+    expect(await rows("select flat from member_units")).toEqual([
+      { flat: "G02" },
+    ]);
     await expect(desk("accept", replacement)).rejects.toThrow(/unavailable/);
     expect(await rows("select role from memberships")).toEqual([
       { role: "member" },

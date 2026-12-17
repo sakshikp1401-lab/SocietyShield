@@ -1,4 +1,5 @@
 # Capabilities used
+Milestone 6 used React form design, Hindi interface translation, versioned PostgreSQL routines, access-control tests, deployment configuration and browser regression testing.
 Milestone 5 used release engineering, standalone Vite bundling, interactive scenario design, test debugging, browser automation and GitHub Pages configuration.
 Milestone 4 included Marathi UI copy, mobile layout work, database authorisation, a simulated invitation workflow, hosted access checks and deployment configuration.
 Milestone 3 used government document lookup, role-based database function design, PostgreSQL integration tests, React forms, preview fixtures, threshold tests, hosted permission checks and debugging a formerly unique document selector.

@@ -1,3 +1,11 @@
+import {
+  tr,
+  hindi,
+  hiStages,
+  Language,
+  useLanguage,
+  workspaceUrl,
+} from "./language";
 import { useState, useEffect, type ReactNode, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AlertCircle, Copy, Share2 } from "lucide-react";
@@ -90,6 +98,15 @@ const sample: Item[] = [
   },
 ];
 export function summary(s: Snapshot, mr: boolean) {
+  if (hindi())
+    return (
+      "सोसायटीशील्ड · पुनर्विकास · " +
+      displayDate(s.date) +
+      " · 8 में से " +
+      s.complete +
+      " चरण पूरे · विलंबित चरण " +
+      s.delayed
+    );
   return mr
     ? "सोसायटीशील्ड · पुनर्विकास · " +
         displayDate(s.date) +
@@ -131,7 +148,7 @@ export function PublicStatus({
               ? "Loading…"
               : "Link unavailable or expired"}
         </h2>
-        {snapshot && <p>{summary(snapshot, true)}</p>}
+        {snapshot && !hindi() && <p>{summary(snapshot, true)}</p>}
       </article>
     </main>
   );
@@ -169,8 +186,8 @@ export default function Board({
   const [kind, choose] = useState("Promise");
   const [busy, wait] = useState(false);
   const [revision, bump] = useState(0);
-  const t = (en: string, ma: string) => (mr ? ma : en);
-  const label = (s: string) => (mr ? labels[s] || s : s);
+  const t = (en: string, ma: string) => (mr ? ma : tr(en));
+  const label = (s: string) => (mr ? labels[s] || s : tr(s));
   useEffect(() => {
     if (!db) return;
     let alive = true;
@@ -260,17 +277,15 @@ export default function Board({
     const form = e.currentTarget;
     const f = Object.fromEntries(new FormData(form));
     wait(true);
-    const { error } = await db
-      .from("board_entries")
-      .insert({
-        society_id: sid,
-        kind: tab === 7 ? "Notice" : kind,
-        title: f.title,
-        body: f.body,
-        parent: f.parent || null,
-        evidence: f.evidence || null,
-        due: f.due || null,
-      });
+    const { error } = await db.from("board_entries").insert({
+      society_id: sid,
+      kind: tab === 7 ? "Notice" : kind,
+      title: f.title,
+      body: f.body,
+      parent: f.parent || null,
+      evidence: f.evidence || null,
+      due: f.due || null,
+    });
     wait(false);
     if (error) return say(error.message);
     form.reset();
@@ -281,7 +296,7 @@ export default function Board({
   const progress = ["Reported", "Verified"].includes(kind) && tab === 6;
   const evidence = (i: Item) => link(docs.find((v) => v.id === i.evidence));
   return (
-    <section className="board" lang={mr ? "mr" : "en"}>
+    <section className="board" lang={mr ? "mr" : hindi() ? "hi" : "en"}>
       {msg && <p role="status">{msg}</p>}
       {tab === 0 && (
         <>
@@ -331,16 +346,20 @@ export default function Board({
       )}
       {(tab === 6 || tab === 7) && (
         <>
-          <h2>{label(tab === 6 ? "Promise vs Progress" : "Notices")}</h2>
+          <h2>
+            {label(tab === 6 ? tr("Promise vs Progress") : tr("Notices"))}
+          </h2>
           {staff && (
             <details>
               <summary>
-                {tab === 7 ? "Publish notice" : "Record commitment or progress"}
+                {tab === 7
+                  ? tr("Publish notice")
+                  : tr("Record commitment or progress")}
               </summary>
               <form onSubmit={save}>
                 {tab === 6 && (
                   <label>
-                    Record type
+                    {tr("Record type")}
                     <select
                       value={kind}
                       onChange={(e) => choose(e.target.value)}
@@ -359,9 +378,9 @@ export default function Board({
                 )}
                 {progress && (
                   <label>
-                    Related commitment
+                    {tr("Related commitment")}
                     <select name="parent" required>
-                      <option value="">Select commitment</option>
+                      <option value="">{tr("Select commitment")}</option>
                       {goals.map((g) => (
                         <option key={g.id} value={g.id}>
                           {g.title} · {displayDate(g.created_at)}
@@ -371,16 +390,16 @@ export default function Board({
                   </label>
                 )}
                 <label>
-                  Title
+                  {tr("Title")}
                   <input name="title" required maxLength={120} />
                 </label>
                 <label>
-                  Details
+                  {tr("Details")}
                   <input name="body" required maxLength={1000} />
                 </label>
                 {!progress && tab === 6 && (
                   <label>
-                    Target date
+                    {tr("Target date")}
                     <input type="date" name="due" />
                   </label>
                 )}
@@ -392,7 +411,7 @@ export default function Board({
                       tab === 6 && ["Verified", "Contract"].includes(kind)
                     }
                   >
-                    <option value="">Select version</option>
+                    <option value="">{tr("Select version")}</option>
                     {docs
                       .filter((d) => !d.restricted)
                       .map((d) => (
@@ -407,7 +426,7 @@ export default function Board({
                   cite the signed third-party report. SocietyShield does not
                   verify it.
                 </p>
-                <button disabled={busy}>Publish</button>
+                <button disabled={busy}>{tr("Publish")}</button>
               </form>
             </details>
           )}
@@ -490,12 +509,12 @@ export default function Board({
               {displayDate(l.expires_at)}
               <div className="actions">
                 <button
-                  onClick={() => copy(location.origin + "/?status=" + l.id)}
+                  onClick={() => copy(workspaceUrl() + "?status=" + l.id)}
                 >
-                  Copy link
+                  {tr("Copy link")}
                 </button>
                 <button disabled={busy} onClick={() => share("revoke", l.id)}>
-                  Revoke
+                  {tr("Revoke")}
                 </button>
               </div>
             </div>
