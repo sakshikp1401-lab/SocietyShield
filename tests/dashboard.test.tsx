@@ -27,7 +27,10 @@ test("invite uses the chosen flat and verified-email acceptance", async () => {
         : { members: [], pending: op === "invite" ? [member] : [] },
     error: null,
   }));
-  const db = { rpc } as unknown as SupabaseClient;
+  const invoke = vi
+    .fn()
+    .mockResolvedValue({ data: { sent: true }, error: null });
+  const db = { rpc, functions: { invoke } } as unknown as SupabaseClient;
   render(
     <Members
       db={db}
@@ -66,6 +69,13 @@ test("invite uses the chosen flat and verified-email acceptance", async () => {
       },
     }),
   );
+  expect(await screen.findByText("Invitation email sent.")).toBeTruthy();
+  expect(invoke).toHaveBeenCalledWith("send-invitation", {
+    body: { sid: "S", id: "inv" },
+  });
+  invoke.mockResolvedValueOnce({ error: true });
+  fireEvent.click(screen.getByText("Resend invitation"));
+  expect(await screen.findByText(/Email not confirmed/)).toBeTruthy();
   const join = vi.fn();
   render(<Inbox db={db} join={join} />);
   fireEvent.click(await screen.findByText("Accept invitation"));

@@ -1,3 +1,4 @@
+import { Entry } from "./Entry";
 import { AuthPanel } from "./AuthPanel";
 import { Wings } from "./Wings";
 import { tr, hindi, Language, useLanguage } from "./language";
@@ -88,7 +89,11 @@ export default function App() {
               <AuthPanel client={db} done={() => setChange(false)} />
             </article>
           ) : (
-            <Workspace key={user} user={user} />
+            db && (
+              <Entry key={user} client={db}>
+                {(sid) => <Workspace user={user} initial={sid} />}
+              </Entry>
+            )
           )
         ) : demo ? (
           <Preview />
@@ -155,9 +160,9 @@ function Preview() {
     </section>
   );
 }
-function Workspace({ user }: { user: string }) {
+function Workspace({ user, initial }: { user: string; initial: string }) {
   const [list, setList] = useState<Society[]>([]);
-  const [sid, select] = useState("");
+  const [sid, select] = useState(initial);
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [myFlat, setMyFlat] = useState("");
   const [msg, status] = useState("");

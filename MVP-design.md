@@ -2,6 +2,8 @@
 
 ## Milestone 6 · 17 December 2026
 
+After member_desk saves an invitation, the browser sends only its ID and society ID to send-invitation. The function uses the caller JWT to fetch an admin-authorized recipient with a one-minute cooldown. Supabase Auth sends an invite or an existing-account sign-in link. The service credential stays in the function. The Auth callback creates a session for password setup. The app waits for enter_workspace before loading the workspace. PostgreSQL blocks acceptance without a verified matching address and password. Acceptance and unit linking share one transaction. A single pending invitation can be matched without a link ID. Multiple unmatched invitations require a choice.
+
 Supabase Auth handles email confirmation, password login and recovery. The SDK persists and refreshes sessions in the same browser. Recovery links return to the application and open the password editor. Existing members can set a password in an active session. PostgreSQL membership policies continue to control society access. Custom SMTP belongs in hosted Auth settings only.
 
 The static competition demo and authenticated application use distinct entry points on the same Pages site. Only the app receives public Supabase configuration. Auth callbacks, invitation text and snapshot URLs follow the Vite deployment base. The language preference is local to the browser.

@@ -39,6 +39,13 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await db.exec(
       readFileSync("supabase/migrations/20261217000100_wing_setup.sql", "utf8"),
     );
+    await db.exec("alter table auth.users add column encrypted_password text");
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/20261217000200_invitation_entry.sql",
+        "utf8",
+      ),
+    );
     await db.exec("set role authenticated");
     const create = async (i: number) => {
       await as(i);
@@ -237,7 +244,32 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await as(3);
     await expect(desk("accept", pending)).rejects.toThrow(/unavailable/);
     expect(await desk("inbox")).toHaveLength(1);
-    await desk("accept", replacement);
+    const send = (sid: string, id: string) =>
+      db.query("select invite_recipient($1,$2) recipient", [sid, id]);
+    const enter = (id: string | null) =>
+      db.query("select enter_workspace($1) result", [id]);
+    await expect(send(a, replacement.id)).rejects.toThrow(/Admin/);
+    await expect(desk("accept", replacement)).rejects.toThrow(/password/);
+    expect((await enter(null)).rows).toEqual([{ result: { password: true } }]);
+    expect(await rows("select * from memberships")).toEqual([]);
+    await as(0);
+    await expect(send(a, pending.id)).rejects.toThrow(/unavailable/);
+    expect((await send(a, replacement.id)).rows).toEqual([
+      { recipient: "invite@example.org" },
+    ]);
+    await expect(send(a, replacement.id)).rejects.toThrow(/minute/);
+    await as(1);
+    await expect(send(b, replacement.id)).rejects.toThrow(/unavailable/);
+    expect((await enter(replacement.id)).rows).toEqual([{ result: {} }]);
+    await as(3);
+    await db.exec(
+      "reset role; update auth.users set encrypted_password='fictional' where email='invite@example.org'; set role authenticated",
+    );
+    expect((await enter(pending.id)).rows).toEqual([{ result: {} }]);
+    expect((await enter(replacement.id)).rows).toEqual([
+      { result: { society: a } },
+    ]);
+    expect((await enter(replacement.id)).rows).toEqual([{ result: {} }]);
     expect(await rows("select flat from member_units")).toEqual([
       { flat: "101" },
     ]);

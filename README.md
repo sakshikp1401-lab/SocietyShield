@@ -13,7 +13,7 @@ Select **Try wing & flat setup** on the sign-in page for a local preview without
 
 Select **हिन्दी** to switch languages. The browser remembers the selection when storage is available. Key screens and labels are translated. Evidence, entered records, some guidance, staff forms and server messages retain their original language.
 
-The public demo runs without backend access. The separate app under /SocietyShield/app/ uses the VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY GitHub Actions variables. Configure the exact app URL including the trailing slash and http://localhost:3000/ as allowed Auth redirects. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) before inviting people outside the Supabase project team. Invitations are shared manually. No mail credentials belong in client variables. Keep test data fictional.
+The public demo runs without backend access. The separate app under /SocietyShield/app/ uses the VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY GitHub Actions variables. Configure the exact app URL including the trailing slash and http://localhost:3000/ as allowed Auth redirects. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) before inviting people outside the Supabase project team. Deploy send-invitation with JWT verification enabled. Configure the function redirect for the deployed app. No mail credentials belong in client variables. Keep test data fictional.
 
 The browser check `node scripts/check-workspace.cjs` requires Chrome and playwright-core. It checks the public form, mixed layout preview and Hindi at two viewport widths without sending mail.
 
@@ -31,7 +31,7 @@ For the optional browser smoke test, use Chrome and make playwright-core availab
 
 ## Milestone 4 · Dashboard and member access
 
-Sign in as the society administrator. Expand **Add member** above the dashboard. Enter the name and email, choose Member or Committee and optionally assign an existing flat. Save, then use Copy invitation or Open email draft. No mail is sent automatically. The recipient signs in with the matching verified email and selects Accept invitation within seven days. Pending invitations can be cancelled. The optional flat is an administrative label, not a legal ownership record. Existing account IDs remain supported under workspace setup. Access removal is pending.
+As the administrator, select a flat, open Add member, enter the invited email and name, choose the role and save. The app requests an email automatically. New users follow the email link and save their password to enter the assigned society. Existing password users keep their password. The invitation lasts seven days. Email links may expire sooner. Resend after a minute or use Copy invitation. If several invitations are pending and no specific link identifies one, choose the society in the inbox.
 
 Open the sample society for fictional data. The Marathi switch covers dashboard and redevelopment navigation, timeline labels, key comparison and meeting labels, notices, sharing and progress headings. Some explanations and staff forms remain English. User text and original evidence are preserved.
 

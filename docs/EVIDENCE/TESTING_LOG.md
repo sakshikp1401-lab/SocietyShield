@@ -31,3 +31,14 @@ The public app and standalone demo compiled. The first translation pass incorrec
 ## 17 December 2026 - Password accounts
 
 All 13 tests in eight suites passed with npm test -- --maxWorkers=2 after correcting the resend confirmation. Mock Auth checks cover registration, mismatch, incorrect credentials, verification resend, recovery and password updates. Existing database permission checks passed. npm run build passed with a 526.70 kB chunk warning. SMTP sender verification, real inbox delivery and end-to-end authenticated session restoration remain untested.
+
+## 17 December 2026 - Live authentication after SMTP setup
+
+Verified the deployed app targets the linked Supabase project and email confirmation is required. The live SDK test created a fresh test identity without a session. Password sign-in returned email_not_confirmed before verification. The tester confirmed inbox delivery, automatic sign-in via the link and persistence after refresh. The SDK then verified the same confirmed identity, restored its session in another client, cleared the local session, signed in again with the password and requested recovery successfully.
+
+All 13 tests passed across eight suites. The build succeeded with a chunk size warning. Deployed form navigation passed at 1366 and 390 pixels. Scope was one Gmail inbox. No society invitations or membership changes were made.
+The tester confirmed that the reset email arrived, the new password was saved and sign-in succeeded after signing out using the new password.
+
+## 17 December 2026 - Flat invitations
+
+All 14 tests across nine suites passed. Coverage includes cross-society denial, cancellation, cooldown, missing password, an unsuccessful password save, automatic entry and flat assignment. Production build passed with a 528.40 kB chunk warning. Verified the hosted target and deployed only the invitation migration and send-invitation function with JWT checks enabled. Live preflight succeeded and unauthenticated POST returned 401. Sending and password setup were simulated for these tests.

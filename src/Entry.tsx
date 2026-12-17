@@ -1,0 +1,81 @@
+import { useEffect, useState, type ReactNode } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { AuthPanel } from "./AuthPanel";
+import { useLanguage } from "./language";
+
+export function Entry({
+  client,
+  children,
+}: {
+  client: SupabaseClient;
+  children: (sid: string) => ReactNode;
+}) {
+  const [attempt, retry] = useState(0);
+  const [state, set] = useState<"checking" | "password" | "error" | "ready">(
+    "checking",
+  );
+  const [sid, select] = useState("");
+  const lang = useLanguage();
+  function check() {
+    set("checking");
+    retry((n) => n + 1);
+  }
+  useEffect(() => {
+    let active = true;
+    const url = new URL(location.href);
+    const id = url.searchParams.get("invite");
+    async function enter() {
+      try {
+        const { data, error } = await client.rpc("enter_workspace", {
+          invitation_id:
+            id && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)
+              ? id
+              : null,
+        });
+        if (!active) return;
+        if (error) {
+          set("error");
+          return;
+        }
+        if (data?.password) {
+          set("password");
+          return;
+        }
+        if (id && data?.society) {
+          url.searchParams.delete("invite");
+          history.replaceState(null, "", url.pathname + url.search);
+        }
+        select(data?.society ?? "");
+        set("ready");
+      } catch {
+        if (active) set("error");
+      }
+    }
+    void enter();
+    return () => {
+      active = false;
+    };
+  }, [attempt, client]);
+  if (state === "password")
+    return (
+      <article>
+        <h2>
+          {lang === "hi"
+            ? "पहले अपना पासवर्ड सेट करें"
+            : lang === "mr"
+              ? "आधी तुमचा पासवर्ड सेट करा"
+              : "Set your password to join"}
+        </h2>
+        <AuthPanel client={client} done={check} />
+      </article>
+    );
+  if (state === "error")
+    return (
+      <article>
+        <p role="alert">Unable to check your invitations.</p>
+        <button onClick={check}>Try again</button>
+      </article>
+    );
+  if (state === "checking") return <p role="status">…</p>;
+  return children(sid);
+}

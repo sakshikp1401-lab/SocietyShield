@@ -105,6 +105,22 @@ export function Members({
       flat: f.number,
     })),
   );
+  async function send(id: string) {
+    wait(true);
+    try {
+      const { data, error } = await db.functions.invoke("send-invitation", {
+        body: { sid, id },
+      });
+      if (error || !data?.sent) throw new Error();
+      say("Invitation email sent.");
+    } catch {
+      say(
+        "Email not confirmed. Invitation saved. Retry after a minute or copy the invitation.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
   async function action(op: string, details: object = {}) {
     wait(true);
     const { data, error } = await db.rpc("member_desk", { sid, op, details });
@@ -118,13 +134,14 @@ export function Members({
       return false;
     }
     set(data);
-    say(
-      op === "invite"
-        ? "Invitation ready. Share the sign-in instructions below."
-        : op === "cancel"
-          ? "Invitation cancelled."
-          : "",
-    );
+    if (op === "invite") {
+      const address = String((details as { email: string }).email)
+        .trim()
+        .toLowerCase();
+      const pending = (data as Desk).pending.find((p) => p.email === address);
+      if (pending) await send(pending.id);
+      else say("Check the pending invitations list.");
+    } else say(op === "cancel" ? "Invitation cancelled." : "");
     return true;
   }
   useEffect(() => {
@@ -328,8 +345,8 @@ export function Members({
             </label>
           </div>
           <p>
-            Invitations last seven days. The recipient signs in with this email
-            to accept. No email is sent automatically.
+            We email the invitation automatically. New members set a password
+            before joining. Invitations expire after seven days.
           </p>
           <button disabled={busy}>{tr("Add member")}</button>
         </form>
@@ -340,7 +357,9 @@ export function Members({
             name +
             " on SocietyShield. Sign in with your invited email at " +
             workspaceUrl() +
-            " and select Accept invitation before " +
+            "?invite=" +
+            p.id +
+            " before " +
             new Date(p.expires).toLocaleString("en-IN", {
               timeZone: "Asia/Kolkata",
             }) +
@@ -355,6 +374,9 @@ export function Members({
                 <>
                   <p>Pending · expires {displayDate(p.expires)}</p>
                   <div className="actions">
+                    <button disabled={busy} onClick={() => send(p.id)}>
+                      Resend invitation
+                    </button>
                     <button
                       onClick={() =>
                         navigator.clipboard.writeText(text).then(
