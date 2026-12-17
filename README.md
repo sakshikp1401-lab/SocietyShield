@@ -4,6 +4,8 @@
 
 ## Milestone 6 · Wings, flat assignment and Hindi
 
+To register, select Create account and enter your email. Open the verification link and set your password before entering the workspace. Existing accounts with passwords continue to use Sign in.
+
 Select **Try wing & flat setup** on the sign-in page for a local preview without saving. In a signed-in workspace the wizard opens for the administrator when there are no wings. The same tool can add more wings later.
 
 1. Choose the wing count. Use A, B, C or enter custom names. Clear **Same layout for every wing** to enter different layouts.

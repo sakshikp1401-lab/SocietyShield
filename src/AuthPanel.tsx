@@ -23,7 +23,7 @@ export function AuthPanel({
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const creating = mode === "register" || mode === "change";
+  const creating = mode === "change";
   function switchMode(next: Mode) {
     setMode(next);
     setMessage("");
@@ -60,7 +60,10 @@ export function AuthPanel({
       const { error } = resend
         ? await auth.resend({ type: "signup", email: address, options })
         : mode === "register"
-          ? await auth.signUp({ email: address, password, options })
+          ? await auth.signInWithOtp({
+              email: address,
+              options: { ...options, shouldCreateUser: true },
+            })
           : mode === "reset"
             ? await auth.resetPasswordForEmail(address, {
                 redirectTo: workspaceUrl(),
@@ -94,7 +97,7 @@ export function AuthPanel({
                 "खाते असल्यास पासवर्ड सेट करण्यासाठी ईमेल तपासा.",
               )
             : t(
-                "Check your email to verify your account. Already registered? Sign in or set a password.",
+                "Check your email to verify your address and set your password.",
                 "ईमेल से खाता सत्यापित करें। पहले से खाता है तो लॉग इन करें या पासवर्ड सेट करें।",
                 "ईमेलद्वारे खाते सत्यापित करा. आधीच खाते असल्यास लॉग इन करा किंवा पासवर्ड सेट करा.",
               ),
@@ -113,7 +116,7 @@ export function AuthPanel({
       {mode === "register" && (
         <p>
           {t(
-            "Verify your email once. Stay signed in on this device.",
+            "Enter your email. Open the link to set your password before accessing a society.",
             "एक बार ईमेल सत्यापित करें। इस डिवाइस पर लॉग इन रहें।",
             "एकदा ईमेल सत्यापित करा. या डिव्हाइसवर लॉग इन राहा.",
           )}
@@ -141,7 +144,7 @@ export function AuthPanel({
           />
         </label>
       )}
-      {mode !== "reset" && (
+      {mode !== "reset" && mode !== "register" && (
         <label>
           {creating
             ? t(

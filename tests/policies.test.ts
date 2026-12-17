@@ -46,7 +46,30 @@ test("two societies, three roles, scoped inserts and protected audit history", a
         "utf8",
       ),
     );
-    await db.exec("set role authenticated");
+    await db.exec(
+      "update auth.users set encrypted_password='existing' where email='other@example.org'",
+    );
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/20261217000300_password_first.sql",
+        "utf8",
+      ),
+    );
+    await db.exec(
+      "insert into auth.users values ('00000000-0000-4000-8000-000000000005','fresh@example.org',now(),'generated'); set role authenticated;set request.uid='00000000-0000-4000-8000-000000000005'",
+    );
+    await expect(db.query("select create_society('Blocked')")).rejects.toThrow(
+      /password/,
+    );
+    expect(await rows("select enter_workspace(null) result")).toEqual([
+      { result: { password: true } },
+    ]);
+    await db.exec(
+      "reset role;update auth.users set encrypted_password='changed' where email='fresh@example.org';set role authenticated",
+    );
+    expect(await rows("select enter_workspace(null) result")).toEqual([
+      { result: {} },
+    ]);
     const create = async (i: number) => {
       await as(i);
       return (

@@ -16,7 +16,7 @@ const target =
       await page.goto(target);
       const button = (name) => page.getByRole("button", { name, exact: true });
       await button("Create account").click();
-      await page.locator('input[name="confirm"]').waitFor();
+      assert.equal(await page.locator('input[type="password"]').count(), 0);
       await button("Sign in").click();
       await button("Forgot or need to set a password?").click();
       await button("Send password link").waitFor();

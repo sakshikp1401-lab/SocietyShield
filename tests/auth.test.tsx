@@ -22,7 +22,7 @@ function fill(name: string, value = password) {
 function setup(done?: () => void) {
   const ok = () => vi.fn().mockResolvedValue({ error: null });
   const auth = {
-    signUp: ok(),
+    signInWithOtp: ok(),
     signInWithPassword: ok(),
     resetPasswordForEmail: ok(),
     updateUser: ok(),
@@ -37,17 +37,12 @@ test("verify once then use password", async () => {
   const auth = setup();
   click("Create account");
   fill("email", email);
-  fill("password");
-  fill("confirm", "wrong");
-  click("Create account");
-  expect(auth.signUp).not.toHaveBeenCalled();
-  fill("confirm");
+  expect(document.querySelector('input[type="password"]')).toBeNull();
   click("Create account");
   await screen.findByText(/Check your email to verify/);
-  expect(auth.signUp).toHaveBeenCalledWith({
+  expect(auth.signInWithOtp).toHaveBeenCalledWith({
     email,
-    password,
-    options: { emailRedirectTo: workspaceUrl() },
+    options: { emailRedirectTo: workspaceUrl(), shouldCreateUser: true },
   });
   expect(auth.signInWithPassword).not.toHaveBeenCalled();
   fill("password");

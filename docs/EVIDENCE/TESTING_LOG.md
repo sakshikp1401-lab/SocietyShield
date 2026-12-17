@@ -42,3 +42,7 @@ The tester confirmed that the reset email arrived, the new password was saved an
 ## 17 December 2026 - Flat invitations
 
 All 14 tests across nine suites passed. Coverage includes cross-society denial, cancellation, cooldown, missing password, an unsuccessful password save, automatic entry and flat assignment. Production build passed with a 528.40 kB chunk warning. Verified the hosted target and deployed only the invitation migration and send-invitation function with JWT checks enabled. Live preflight succeeded and unauthenticated POST returned 401. Sending and password setup were simulated for these tests.
+
+## 17 December 2026 - Password-first registration
+
+With approval, a fictional live administrator created a society and a flat invitation. Supabase accepted the mail request. The tester confirmed the admin email arrived but reported no resident email. Membership remained pending. The original admin was provisioned with a temporary password. Revised registration to request email only and require a password update after verification. All 14 tests and build passed (528.52 kB chunk warning). Checked the target and applied the password-first migration. Full live resident onboarding remains unconfirmed.

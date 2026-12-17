@@ -70,9 +70,6 @@ export default function App() {
         {!demo && !user && <Language />}
         {user ? (
           <>
-            <button onClick={() => setChange(!change)}>
-              {change ? tr("Cancel") : changeLabel}
-            </button>
             <button onClick={() => db?.auth.signOut()}>{tr("Sign out")}</button>
           </>
         ) : demo ? (
@@ -87,11 +84,21 @@ export default function App() {
             <article>
               <h2>{changeLabel}</h2>
               <AuthPanel client={db} done={() => setChange(false)} />
+              {!recovering && (
+                <button onClick={() => setChange(false)}>{tr("Cancel")}</button>
+              )}
             </article>
           ) : (
             db && (
               <Entry key={user} client={db}>
-                {(sid) => <Workspace user={user} initial={sid} />}
+                {(sid) => (
+                  <>
+                    <button className="link" onClick={() => setChange(true)}>
+                      {changeLabel}
+                    </button>
+                    <Workspace user={user} initial={sid} />
+                  </>
+                )}
               </Entry>
             )
           )
