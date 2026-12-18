@@ -21,6 +21,7 @@ jobs:
       - run: npm test
       - name: Build authenticated workspace
         env:
+          VITE_GOOGLE_MAPS_KEY: ${{ vars.VITE_GOOGLE_MAPS_KEY }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
@@ -28,7 +29,11 @@ jobs:
           [[ "$VITE_SUPABASE_PUBLISHABLE_KEY" == sb_publishable_* ]]
           npm run build -- --base=/SocietyShield/app/
       - run: npm run demo
-      - run: cp -R dist release/app
+      - run: |
+          mkdir release/demo
+          mv release/index.html release/demo/index.html
+          cp -R dist release/app
+          cp dist/index.html release/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: release

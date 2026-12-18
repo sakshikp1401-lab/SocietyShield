@@ -18,7 +18,10 @@ test("invite hides workspace until password save and server acceptance", async (
     .fn()
     .mockResolvedValueOnce({ error: { message: "Not saved" } })
     .mockResolvedValueOnce({ error: null });
-  const client = { rpc, auth: { updateUser } } as unknown as SupabaseClient;
+  const client = {
+    rpc,
+    auth: { updateUser, signOut: vi.fn().mockResolvedValue({ error: null }) },
+  } as unknown as SupabaseClient;
   render(<Entry client={client}>{(sid) => <p>Workspace {sid}</p>}</Entry>);
   await screen.findByText("Set your password to join");
   expect(screen.queryByText(/Workspace/)).toBeNull();
@@ -29,6 +32,11 @@ test("invite hides workspace until password save and server acceptance", async (
   expect(rpc).toHaveBeenCalledTimes(1);
   expect(screen.queryByText(/Workspace/)).toBeNull();
   fireEvent.click(screen.getByText("Save password"));
+  await vi.waitFor(() =>
+    expect(client.auth.signOut).toHaveBeenCalledWith({ scope: "local" }),
+  );
+  cleanup();
+  render(<Entry client={client}>{(sid) => <p>Workspace {sid}</p>}</Entry>);
   await screen.findByText("Workspace Garden");
   expect(rpc).toHaveBeenLastCalledWith("enter_workspace", {
     invitation_id: id,

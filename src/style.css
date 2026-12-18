@@ -247,3 +247,32 @@ summary {
     margin: 6vh auto;
   }
 }
+
+.welcomeHero {
+  background: linear-gradient(130deg, #eef7e9, #bde5d9);
+  border-radius: 28px;
+  overflow: hidden;
+}
+.welcomeHero svg {
+  display: block;
+}
+.welcomeHero a {
+  font-weight: 650;
+}
+input[type="checkbox"] {
+  width: auto;
+  margin-right: 8px;
+}
+button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+summary {
+  font-weight: 600;
+  color: #075647;
+  margin: 12px 0;
+}
+article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

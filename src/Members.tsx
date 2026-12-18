@@ -1,3 +1,4 @@
+import { Tenure, Resident, type Profile } from "./Services";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useState, useEffect, type FormEvent } from "react";
 import { UserPlus } from "lucide-react";
@@ -14,7 +15,11 @@ type Person = {
   expires: string;
   sid: string;
 };
-type Desk = { members: Person[]; pending: Person[] };
+type Desk = {
+  profiles?: Record<string, Profile>;
+  members: Person[];
+  pending: Person[];
+};
 export function Inbox({
   db,
   join,
@@ -69,6 +74,7 @@ export function Members({
 }) {
   const [desk, set] = useState<Desk>({ pending: [], members: [] });
   const [msg, say] = useState("");
+  const [role, setRole] = useState("member");
   const [busy, wait] = useState(false);
   const formRef = useRef<HTMLDetailsElement>(null);
   const [selected, pick] = useState("");
@@ -168,6 +174,7 @@ export function Members({
     });
     if (!error) {
       await loadUnits();
+      await action("list");
       reload?.();
       person("");
     }
@@ -319,11 +326,16 @@ export function Members({
             </label>
             <label>
               {tr("Role")}
-              <select name="role">
+              <select
+                name="role"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+              >
                 <option value="member">{tr("Member")}</option>
                 <option value="committee">{tr("Committee")}</option>
               </select>
             </label>
+            <Tenure role={role} />
             <label>
               {tr("Flat (optional)")}
               <select
@@ -423,6 +435,19 @@ export function Members({
           <div className="person" key={p.id}>
             {p.name || "Account " + p.id.slice(0, 8)} · {p.role}{" "}
             {unitOf(p.id) || p.unit}
+            {reload && (
+              <Resident
+                db={db}
+                sid={sid}
+                user={p.id}
+                profile={desk.profiles?.[p.id]}
+                role={p.role}
+                reload={() => {
+                  void action("list");
+                  reload();
+                }}
+              />
+            )}
           </div>
         ))}
       </details>

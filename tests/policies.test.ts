@@ -83,6 +83,14 @@ test("two societies, three roles, scoped inserts and protected audit history", a
  insert into flats values ('${a}','${a}','101')`);
     expect(await rows("select * from societies")).toHaveLength(1);
     expect(await rows("select * from activity")).toHaveLength(6);
+    await db.exec("reset role");
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/20261218000100_society_services.sql",
+        "utf8",
+      ),
+    );
+    await db.exec("set role authenticated");
     const publish = async (
       sid: string,
       restricted: boolean,
@@ -375,6 +383,49 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await db.exec("set role authenticated");
     await as(0);
     await shares("revoke", share.id);
+    const basic = (
+      await db.query<{ s: string }>(
+        "select register_society('Garden','Test Road, Pune',false) s",
+      )
+    ).rows[0].s;
+    await expect(db.query("select participation($1)", [basic])).rejects.toThrow(
+      /not active/,
+    );
+    await db.query(
+      "insert into service_requests(society_id,service) values($1,'water')",
+      [basic],
+    );
+    await db.query("select set_residency($1,$2,'owner',true,null)", [
+      a,
+      users[3],
+    ]);
+    const tenant = () =>
+      db.query("select tenant_invite($1,'Guest','guest@example.org') id", [a]);
+    await as(2);
+    await expect(tenant()).rejects.toThrow(/permission/);
+    await expect(
+      db.query("select set_residency($1,$2,'owner',true,null)", [a, users[3]]),
+    ).rejects.toThrow(/Admin/);
+    await as(3);
+    const tid = (await tenant()).rows[0].id as string;
+    await send(a, tid);
+    await expect(
+      db.query(
+        "insert into service_requests(society_id,service) values($1,'water')",
+        [a],
+      ),
+    ).rejects.toThrow();
+    await as(0);
+    const residentEntry = (await desk("list")).pending.find(
+      (p: { id: string }) => p.id === tid,
+    );
+    expect(residentEntry.unit).toBe("North · G02");
+    expect(residentEntry.role).toBe("member");
+    await db.query("select set_residency($1,$2,'owner',false,null)", [
+      a,
+      users[3],
+    ]);
+    await expect(send(a, tid)).rejects.toThrow(/unavailable/);
     expect(await snapshot()).toBeNull();
     await db.exec("set role anon");
     await expect(view()).rejects.toThrow(/permission denied/);

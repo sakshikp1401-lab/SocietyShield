@@ -1,5 +1,11 @@
 # SocietyShield | Competition MVP
 
+## Society services · 18 December 2026
+
+Pages serves the React homepage at the root, the account flow at /app/ and the standalone tour at /demo/. Saving the first password ends the local setup session. On the next sign-in enter_workspace resolves invitations before the register or join choice. A new registration atomically stores the confirmed address and creates the administrator membership.
+
+Society roles control permissions independently of the residency record. Admins mark rental eligibility. Tenant invitations inherit the current unit and member role server-side. A sponsorship check protects delivery and acceptance. PostgreSQL limits redevelopment RPCs, stages and non-notice board entries to active societies. Documents and notices remain available to all societies. Service requests persist for operator review. Google search is optional. MSEB and water notices are staff-entered.
+
 ## Milestone 6 · 17 December 2026
 
 Registration starts with email only. Supabase creates a session when the user opens the link. A private pending record tracks new accounts until a password change. The app shows only password setup and sign-out during onboarding. PostgreSQL also enforces this before society creation or invitation acceptance.

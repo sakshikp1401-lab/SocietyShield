@@ -64,6 +64,7 @@ test("invite uses the chosen flat and verified-email acceptance", async () => {
         full_name: member.name,
         email: member.email,
         role: "member",
+        occupancy: "owner",
         building: "B",
         flat: "101",
       },

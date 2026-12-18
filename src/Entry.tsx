@@ -66,7 +66,14 @@ export function Entry({
               ? "आधी तुमचा पासवर्ड सेट करा"
               : "Set your password to join"}
         </h2>
-        <AuthPanel client={client} done={check} />
+        <p>After saving, sign in with your email and new password.</p>
+        <AuthPanel
+          client={client}
+          done={async () => {
+            const result = await client.auth.signOut({ scope: "local" });
+            if (result.error) set("error");
+          }}
+        />
       </article>
     );
   if (state === "error")

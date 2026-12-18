@@ -1,0 +1,348 @@
+import { useEffect, useState } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { Droplets, Zap, Megaphone } from "lucide-react";
+type Notice = { id: string; title: string; body: string; created_at: string };
+export type Profile = {
+  occupancy: string;
+  rented: boolean;
+  position_title: string | null;
+};
+type Scope = { db: SupabaseClient; sid: string; user: string };
+export function Tenure({ role, profile }: { role: string; profile?: Profile }) {
+  const [owner, setOwner] = useState(profile?.occupancy !== "tenant");
+  return (
+    <>
+      {role === "committee" && (
+        <label>
+          Committee position
+          <input
+            required
+            name="position_title"
+            maxLength={60}
+            defaultValue={profile?.position_title ?? ""}
+            placeholder="Secretary, Treasurer…"
+          />
+        </label>
+      )}
+      <label>
+        Occupancy
+        <select
+          name="occupancy"
+          value={owner ? "owner" : "tenant"}
+          onChange={(e) => setOwner(e.target.value === "owner")}
+        >
+          <option value="owner">Owner</option>
+          <option value="tenant">Tenant</option>
+        </select>
+      </label>
+      {owner && (
+        <label>
+          <input
+            type="checkbox"
+            name="rented"
+            value="true"
+            defaultChecked={profile?.rented}
+          />{" "}
+          Flat is rented out · allow tenant invitations
+        </label>
+      )}
+    </>
+  );
+}
+function useProfile({ db, sid, user }: Scope) {
+  const [profile, set] = useState<Profile>();
+  const [version, bump] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void db
+      .from("residency")
+      .select("occupancy,rented,position_title")
+      .eq("society_id", sid)
+      .eq("user_id", user)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (active) set(data ?? undefined);
+      });
+    return () => {
+      active = false;
+    };
+  }, [sid, user, version, db]);
+  return { profile, refresh: () => bump((n) => n + 1) };
+}
+export function Resident(
+  props: Scope & { role: string; profile?: Profile; reload: () => void },
+) {
+  const { profile } = props;
+  const [msg, say] = useState("");
+  return (
+    <details>
+      <summary>
+        {profile
+          ? [
+              profile.occupancy,
+              profile.position_title,
+              profile.rented ? "Rented" : "",
+            ]
+              .filter(Boolean)
+              .join(" · ") + " · Edit"
+          : "Set occupancy"}
+      </summary>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          const { error } = await props.db.rpc("set_residency", {
+            sid: props.sid,
+            person: props.user,
+            tenure: data.get("occupancy"),
+            leased: data.has("rented"),
+            office: data.get("position_title"),
+          });
+          say(error?.message ?? "Saved");
+          if (!error) {
+            props.reload();
+          }
+        }}
+      >
+        <Tenure
+          key={JSON.stringify(profile)}
+          role={props.role}
+          profile={profile}
+        />
+        <button>Save occupancy</button>
+        <p role="status">{msg}</p>
+      </form>
+    </details>
+  );
+}
+export function Services(
+  props: Scope & {
+    admin: boolean;
+    staff: boolean;
+    active: boolean;
+    water: boolean;
+    flat: string;
+  },
+) {
+  const { db, sid, admin, staff, active, water } = props;
+  const { profile } = useProfile(props);
+  const [items, set] = useState<Notice[]>([]),
+    [requested, requests] = useState<string[]>([]),
+    [msg, say] = useState(""),
+    [busy, wait] = useState(false),
+    [tenant, remember] = useState("");
+  async function load() {
+    const { data, error } = await db
+      .from("board_entries")
+      .select("id,title,body,created_at")
+      .eq("society_id", sid)
+      .eq("kind", "Notice")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (error) say(error.message);
+    else set(data ?? []);
+    if (admin) {
+      const r = await db
+        .from("service_requests")
+        .select("service")
+        .eq("society_id", sid);
+      requests((r.data ?? []).map((v) => v.service));
+    }
+  }
+  useEffect(() => {
+    void load();
+    const timer = setInterval(() => {
+      if (!document.hidden) void load();
+    }, 60000);
+    return () => clearInterval(timer);
+  }, [sid]);
+  async function request(service: string) {
+    const r = await db
+      .from("service_requests")
+      .insert({ society_id: sid, service });
+    say(r.error?.message ?? "Request recorded for SocietyShield review.");
+    await load();
+  }
+  async function send(id: string) {
+    wait(true);
+    try {
+      const r = await db.functions.invoke("send-invitation", {
+        body: { sid, id },
+      });
+      say(
+        r.data?.sent
+          ? "Tenant invitation sent."
+          : "Invitation saved. Retry in one minute.",
+      );
+      remember(r.data?.sent ? "" : id);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <div className="my-5 grid gap-4 md:grid-cols-[1.4fr_1fr]">
+      <article>
+        <small>
+          <Megaphone /> SOCIETY UPDATES
+        </small>
+        <h2>Announcements</h2>
+        {staff && (
+          <details>
+            <summary>Post an update</summary>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const f = e.currentTarget,
+                  d = new FormData(f);
+                wait(true);
+                const { error } = await db.from("board_entries").insert({
+                  society_id: sid,
+                  kind: "Notice",
+                  title: String(d.get("category")) + d.get("title"),
+                  body: d.get("body"),
+                });
+                say(error?.message ?? "Published");
+                if (!error) {
+                  f.reset();
+                  await load();
+                }
+                wait(false);
+              }}
+            >
+              <label>
+                Category
+                <select name="category">
+                  <option value="">General</option>
+                  <option value="Water · ">Water supply</option>
+                  <option value="MSEB · ">MSEB electricity</option>
+                </select>
+              </label>
+              <input
+                name="title"
+                required
+                maxLength={105}
+                aria-label="Subject"
+                placeholder="Subject"
+              />
+              <input
+                name="body"
+                required
+                maxLength={1000}
+                aria-label="Announcement"
+                placeholder="Details and timings"
+              />
+              <button disabled={busy}>Publish announcement</button>
+            </form>
+          </details>
+        )}
+        <div aria-live="polite">
+          {!items.length && <p>No announcements yet.</p>}
+          {items.map((n) => (
+            <section className="border-t border-teal-100 py-4 mt-4" key={n.id}>
+              <strong>
+                {n.title.startsWith("Water · ") ? (
+                  <Droplets />
+                ) : n.title.startsWith("MSEB · ") ? (
+                  <Zap />
+                ) : null}
+                {n.title}
+              </strong>
+              <p>{n.body}</p>
+              <time className="text-sm">
+                {new Date(n.created_at).toLocaleString("en-IN", {
+                  timeZone: "Asia/Kolkata",
+                })}{" "}
+                IST
+              </time>
+            </section>
+          ))}
+        </div>
+      </article>
+      <article>
+        <small>MY SOCIETY</small>
+        {profile && (
+          <p>
+            {[props.flat, profile.occupancy, profile.position_title]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        )}
+        {profile?.rented && (
+          <details>
+            <summary>Invite my tenant · {props.flat}</summary>
+            {tenant ? (
+              <button onClick={() => send(tenant)} disabled={busy}>
+                Retry email
+              </button>
+            ) : (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const f = e.currentTarget,
+                    d = new FormData(f);
+                  wait(true);
+                  const r = await db.rpc("tenant_invite", {
+                    sid,
+                    person_name: d.get("person"),
+                    address: d.get("email"),
+                  });
+                  if (r.error) {
+                    say(r.error.message);
+                    wait(false);
+                    return;
+                  }
+                  f.reset();
+                  await send(r.data);
+                }}
+              >
+                <label>
+                  Tenant name
+                  <input name="person" required maxLength={100} />
+                </label>
+                <label>
+                  Tenant email
+                  <input type="email" name="email" required />
+                </label>
+                <button disabled={busy}>Invite tenant</button>
+              </form>
+            )}
+          </details>
+        )}
+        <h2>Redevelopment</h2>
+        {active ? (
+          <p>Active · See completed and remaining stages below.</p>
+        ) : (
+          <p>This society hasn’t activated redevelopment.</p>
+        )}
+        {admin && !active && (
+          <button
+            disabled={requested.includes("redevelopment")}
+            onClick={() => request("redevelopment")}
+          >
+            {requested.includes("redevelopment")
+              ? "Activation requested"
+              : "Request redevelopment access"}
+          </button>
+        )}
+        <h2>Utility updates</h2>
+        <p>
+          Water and MSEB announcements are posted by society staff.{" "}
+          {water
+            ? "Sensor service enabled."
+            : "Automatic water monitoring requires a sensor installation."}
+        </p>
+        {admin && !water && (
+          <button
+            disabled={requested.includes("water")}
+            onClick={() => request("water")}
+          >
+            {requested.includes("water")
+              ? "Water service requested"
+              : "Request water sensors"}
+          </button>
+        )}
+        <p role="status">{msg}</p>
+      </article>
+    </div>
+  );
+}

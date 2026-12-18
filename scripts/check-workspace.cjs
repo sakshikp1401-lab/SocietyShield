@@ -13,6 +13,17 @@ const target =
       page.on("pageerror", (e) => errors.push(e.message));
       const click = (name) =>
         page.getByRole("button", { name, exact: true }).click();
+      if (target.includes("github.io")) {
+        await page.goto(new URL("../", target).href);
+        await page.getByRole("link", { name: "Join SocietyShield" }).click();
+        await page.locator('input[name="email"]').waitFor();
+        assert.equal(await page.locator('input[type="password"]').count(), 0);
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+      }
       await page.goto(target);
       const button = (name) => page.getByRole("button", { name, exact: true });
       await button("Create account").click();

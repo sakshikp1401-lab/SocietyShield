@@ -19,7 +19,13 @@ export function AuthPanel({
     reset: t("Send password link", "पासवर्ड लिंक भेजें", "पासवर्ड लिंक पाठवा"),
     change: t("Save password", "पासवर्ड सहेजें", "पासवर्ड जतन करा"),
   };
-  const [mode, setMode] = useState<Mode>(done ? "change" : "login");
+  const [mode, setMode] = useState<Mode>(
+    done
+      ? "change"
+      : new URLSearchParams(location.search).has("join")
+        ? "register"
+        : "login",
+  );
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");

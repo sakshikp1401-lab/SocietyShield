@@ -1,6 +1,16 @@
 # SocietyShield
 
-**[Open the society workspace](https://sakshikp1401-lab.github.io/SocietyShield/app/)** · [Try the fictional tour](https://sakshikp1401-lab.github.io/SocietyShield/)
+**[Open the society workspace](https://sakshikp1401-lab.github.io/SocietyShield/app/)** · [Try the fictional tour](https://sakshikp1401-lab.github.io/SocietyShield/demo/)
+
+## Society services · 18 December 2026
+
+[Homepage](https://sakshikp1401-lab.github.io/SocietyShield/) · [Email registration](https://sakshikp1401-lab.github.io/SocietyShield/app/?join=1)
+
+Open the verification link, save a password and sign in again. A matching invitation opens the assigned society. Otherwise choose Register your society or Join a society. Join uses invitations to the verified address. Registration requires a confirmed address and gives the creator admin access. For autocomplete, configure the website-restricted Maps JavaScript and Places API (New) browser key in the GitHub Actions variable VITE_GOOGLE_MAPS_KEY and rebuild. Without it, search Maps separately and confirm the address manually.
+
+Admin staff can assign flats and record owner or tenant status, a committee position and rental permission. An owner with a rented flat can invite a tenant only to that flat. Reassigning the owner or disabling rental permission cancels outstanding tenant invitations. Accepted tenants retain membership until separately managed. These records do not verify legal ownership.
+
+All societies have announcements, documents and history. Admin and committee members can post general, water and MSEB notices. The board refreshes every minute while visible. Utility posts are manual. Sensor installation, telemetry, device notifications and utility-provider integration are pending. SocietyShield operators can review service_requests in Supabase, verify the society and update the corresponding societies.redevelopment or sensor_water flag with privileged access. Reload the workspace to see changes. Existing workspaces retain redevelopment. A new registration can declare an ongoing project.
 
 ## Milestone 6 · Wings, flat assignment and Hindi
 
@@ -15,11 +25,11 @@ Select **Try wing & flat setup** on the sign-in page for a local preview without
 
 Select **हिन्दी** to switch languages. The browser remembers the selection when storage is available. Key screens and labels are translated. Evidence, entered records, some guidance, staff forms and server messages retain their original language.
 
-The public demo runs without backend access. The separate app under /SocietyShield/app/ uses the VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY GitHub Actions variables. Configure the exact app URL including the trailing slash and http://localhost:3000/ as allowed Auth redirects. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) before inviting people outside the Supabase project team. Deploy send-invitation with JWT verification enabled. Configure the function redirect for the deployed app. No mail credentials belong in client variables. Keep test data fictional.
+The public demo at /demo/ runs without backend access. The separate app under /SocietyShield/app/ uses the VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY GitHub Actions variables. Configure the exact app URL including the trailing slash and http://localhost:3000/ as allowed Auth redirects. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) before inviting people outside the Supabase project team. Deploy send-invitation with JWT verification enabled. Configure the function redirect for the deployed app. No mail credentials belong in client variables. Keep test data fictional.
 
 The browser check `node scripts/check-workspace.cjs` requires Chrome and playwright-core. It checks the public form, mixed layout preview and Hindi at two viewport widths without sending mail.
 
-**[Open the competition demo](https://sakshikp1401-lab.github.io/SocietyShield/)** · [Offline HTML](https://github.com/sakshikp1401-lab/SocietyShield/releases/download/v0.5.0/SocietyShield-demo.html) · [Judge walkthrough](docs/SUBMISSION.md) · [Codex evidence](docs/EVIDENCE/README.md)
+**[Open the competition demo](https://sakshikp1401-lab.github.io/SocietyShield/demo/)** · [Offline HTML](https://github.com/sakshikp1401-lab/SocietyShield/releases/download/v0.5.0/SocietyShield-demo.html) · [Judge walkthrough](docs/SUBMISSION.md) · [Codex evidence](docs/EVIDENCE/README.md)
 
 ## Milestone 5 · Competition release
 

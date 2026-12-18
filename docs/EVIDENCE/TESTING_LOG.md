@@ -46,3 +46,7 @@ All 14 tests across nine suites passed. Coverage includes cross-society denial, 
 ## 17 December 2026 - Password-first registration
 
 With approval, a fictional live administrator created a society and a flat invitation. Supabase accepted the mail request. The tester confirmed the admin email arrived but reported no resident email. Membership remained pending. The original admin was provisioned with a temporary password. Revised registration to request email only and require a password update after verification. All 14 tests and build passed (528.52 kB chunk warning). Checked the target and applied the password-first migration. Full live resident onboarding remains unconfirmed.
+
+## 18 December 2026 - Society services
+
+All 18 tests across 10 suites passed after correcting the directory profile load and SQL delimiter. Tested two societies and three roles, denied service activation, tenant invitation scope and cancellation, address reconfirmation, signup and default records. Production build passed with a 541.75 kB bundle warning and the offline demo compiled. Verified the target and deployed only the services migration. No Google Places variable was configured. No utility integrations or live email deliveries were tested.

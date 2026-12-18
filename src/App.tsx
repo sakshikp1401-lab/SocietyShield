@@ -1,3 +1,6 @@
+import { Services } from "./Services";
+import { Register } from "./Places";
+import { Home } from "./Home";
 import { Entry } from "./Entry";
 import { AuthPanel } from "./AuthPanel";
 import { Wings } from "./Wings";
@@ -26,12 +29,27 @@ const db =
 type Society = {
   society_id: string;
   role: string;
-  societies: { name: string };
+  societies: {
+    name: string;
+    address: string | null;
+    redevelopment: boolean;
+    sensor_water: boolean;
+  };
 };
 type Block = { id: string; name: string; flats: { number: string }[] };
 
 export default function App() {
+  if (
+    location.pathname === "/SocietyShield/index.html" ||
+    location.pathname === "/SocietyShield/" ||
+    location.search === "?home"
+  )
+    return <Home />;
+  return <Application />;
+}
+function Application() {
   const [user, setUser] = useState("");
+  const joining = new URLSearchParams(location.search).has("join");
   const [trySetup, showSetup] = useState(false);
   const [demo, setDemo] = useState(false);
   const [ready, setReady] = useState(!db);
@@ -108,16 +126,28 @@ export default function App() {
           <>
             <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] items-center">
               <section>
-                <small>{tr("REDEVELOPMENT WORKSPACE")}</small>
+                <small>
+                  {joining
+                    ? "JOIN SOCIETYSHIELD"
+                    : tr("REDEVELOPMENT WORKSPACE")}
+                </small>
                 <h1>
-                  {tr("Follow every decision.")}
+                  {joining
+                    ? "Start with your email."
+                    : tr("Follow every decision.")}
                   <br />
-                  <em>{tr("See the evidence.")}</em>
+                  <em>
+                    {joining
+                      ? "Set your password next."
+                      : tr("See the evidence.")}
+                  </em>
                 </h1>
                 <p>
-                  {hindi()
-                    ? "पहले प्रस्ताव से कब्ज़े तक अपनी सोसायटी के पुनर्विकास की जानकारी एक जगह देखें।"
-                    : "A shared record of your housing society’s redevelopment, from the first proposal to possession."}
+                  {joining
+                    ? "Open your verification email, set a password, then sign in to register or join your society."
+                    : hindi()
+                      ? "पहले प्रस्ताव से कब्ज़े तक अपनी सोसायटी के पुनर्विकास की जानकारी एक जगह देखें।"
+                      : "A shared record of your housing society’s redevelopment, from the first proposal to possession."}
                 </p>
                 <button className="link" onClick={() => setDemo(true)}>
                   {tr("Explore a sample society")} <ArrowRight size={18} />
@@ -168,6 +198,8 @@ function Preview() {
   );
 }
 function Workspace({ user, initial }: { user: string; initial: string }) {
+  const [choice, choose] = useState<"register" | "join" | null>(null);
+  const [loaded, mark] = useState(false);
   const [list, setList] = useState<Society[]>([]);
   const [sid, select] = useState(initial);
   const [blocks, setBlocks] = useState<Block[]>([]);
@@ -181,7 +213,9 @@ function Workspace({ user, initial }: { user: string; initial: string }) {
       if (!db) return;
       const result = await db
         .from("memberships")
-        .select("society_id,role,societies(name)")
+        .select(
+          "society_id,role,societies(name,address,redevelopment,sensor_water)",
+        )
         .eq("user_id", user)
         .returns<Society[]>();
       if (!alive) return;
@@ -190,6 +224,7 @@ function Workspace({ user, initial }: { user: string; initial: string }) {
         return;
       }
       setList(result.data);
+      mark(true);
       if (!sid) {
         select(result.data[0]?.society_id ?? "");
         return;
@@ -255,17 +290,12 @@ function Workspace({ user, initial }: { user: string; initial: string }) {
     if (!db) return;
     const form = e.currentTarget;
     const fields = Object.fromEntries(new FormData(form));
-    const response =
-      form.id === "societies"
-        ? await db.rpc("create_society", fields)
-        : await db.from(form.id).insert({ ...fields, society_id: sid });
+    const response = await db
+      .from(form.id)
+      .insert({ ...fields, society_id: sid });
     if (response.error) {
       status(response.error.message);
       return;
-    }
-    if (form.id === "societies") {
-      setBlocks([]);
-      select(response.data);
     }
     form.reset();
     status("Saved");
@@ -275,26 +305,75 @@ function Workspace({ user, initial }: { user: string; initial: string }) {
     <section>
       <small>{tr("SOCIETY WORKSPACE")}</small>
       <Language />
-      {db && (
-        <Inbox
-          db={db}
-          join={(id) => {
-            setBlocks([]);
-            select(id);
-            refresh((v) => v + 1);
-          }}
-        />
+      {current && (
+        <>
+          <h2>{current.societies.name}</h2>
+          <p>{current.societies.address}</p>
+          {myFlat && (
+            <p>
+              {hindi() ? "मेरा फ्लैट" : "My flat"} · {myFlat}
+            </p>
+          )}
+        </>
       )}
-      <h2>{current?.societies.name ?? tr("Join or create a society")}</h2>
-      {current && myFlat && (
-        <p>
-          {hindi() ? "मेरा फ्लैट" : "My flat"} · {myFlat}
-        </p>
+      {loaded && (
+        <details open={!list.length || !!choice}>
+          <summary>
+            {list.length
+              ? "Register or join another society"
+              : "Choose how to get started"}
+          </summary>
+          <div className="grid md:grid-cols-2 gap-4 my-5">
+            <button onClick={() => choose("register")}>
+              Register your society <ArrowRight />
+            </button>
+            <button onClick={() => choose("join")}>
+              Join a society <ArrowRight />
+            </button>
+          </div>
+          {choice === "register" && (
+            <Register
+              save={async (title, location_text, underway) => {
+                if (!db) return;
+                const { data, error } = await db.rpc("register_society", {
+                  title,
+                  location_text,
+                  underway,
+                });
+                if (error) {
+                  status(error.message);
+                  return;
+                }
+                setBlocks([]);
+                setMyFlat("");
+                select(data);
+                choose(null);
+                status("Society registered. Add your wings and flats.");
+                refresh((v) => v + 1);
+              }}
+            />
+          )}
+          {choice === "join" && db && (
+            <article>
+              <h2>Join a society</h2>
+              <p>
+                Use the email your administrator invited. If no invitation
+                appears, ask them to invite you from your flat in the directory.
+              </p>
+              <Inbox
+                db={db}
+                join={(id) => {
+                  setBlocks([]);
+                  setMyFlat("");
+                  select(id);
+                  choose(null);
+                  refresh((v) => v + 1);
+                }}
+              />
+            </article>
+          )}
+        </details>
       )}
-      <details>
-        <summary>My account ID for joining a society</summary>
-        {user}
-      </details>
       {list.length > 0 && (
         <select
           aria-label="Society"
@@ -325,89 +404,74 @@ function Workspace({ user, initial }: { user: string; initial: string }) {
         />
       )}
       {current && db && (
-        <Project key={sid} db={db} sid={sid} role={current.role} />
+        <Services
+          key={sid + "-" + version}
+          sid={sid}
+          user={user}
+          db={db}
+          flat={myFlat}
+          admin={current.role === "admin"}
+          staff={current.role !== "member"}
+          active={current.societies.redevelopment}
+          water={current.societies.sensor_water}
+        />
       )}
-      <div className="grid gap-4 md:grid-cols-2">
-        <article>
-          <h2>{tr("Buildings and flats")}</h2>
-          {blocks.map((b) => (
-            <p key={b.id}>
-              <b>{b.name}</b> ·{" "}
-              {b.flats.map((f) => f.number).join(", ") || "No flats yet"}
-            </p>
-          ))}
-          {current?.role === "admin" && (
-            <>
-              <form id="buildings" onSubmit={save}>
-                <input
-                  aria-label="Building"
-                  name="name"
-                  required
-                  maxLength={80}
-                  placeholder={tr("Building or wing")}
-                />
-                <button>{tr("Add building")}</button>
-              </form>
-              {blocks.length > 0 && (
-                <form id="flats" onSubmit={save}>
-                  <select name="building_id" aria-label="Building for flat">
-                    {blocks.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </select>
+      {current && db && (
+        <Project
+          basic={!current.societies.redevelopment}
+          key={sid + String(current.societies.redevelopment)}
+          db={db}
+          sid={sid}
+          role={current.role}
+        />
+      )}
+      {current && (
+        <details>
+          <summary>Buildings and flats</summary>
+          <article>
+            <h2>{tr("Buildings and flats")}</h2>
+            {blocks.map((b) => (
+              <p key={b.id}>
+                <b>{b.name}</b> ·{" "}
+                {b.flats.map((f) => f.number).join(", ") || "No flats yet"}
+              </p>
+            ))}
+            {current?.role === "admin" && (
+              <>
+                <form id="buildings" onSubmit={save}>
                   <input
-                    name="number"
-                    aria-label="Flat"
-                    placeholder={tr("Flat number")}
+                    aria-label="Building"
+                    name="name"
                     required
-                    maxLength={20}
+                    maxLength={80}
+                    placeholder={tr("Building or wing")}
                   />
-                  <button>{tr("Add flat")}</button>
+                  <button>{tr("Add building")}</button>
                 </form>
-              )}
-            </>
-          )}
-        </article>
-        <article>
-          {current?.role === "admin" && (
-            <details>
-              <summary>Add by existing account ID</summary>
-              <form id="memberships" onSubmit={save}>
-                <input
-                  name="user_id"
-                  required
-                  placeholder="Existing account ID"
-                  aria-label="Existing account ID"
-                />
-                <select name="role" aria-label="Role">
-                  <option value="member">{tr("Member")}</option>
-                  <option value="committee">{tr("Committee")}</option>
-                </select>
-                <button>Grant access by ID</button>
-              </form>
-            </details>
-          )}
-          <form id="societies" onSubmit={save}>
-            <h2>{tr("New society")}</h2>
-            <p>
-              {hindi()
-                ? "सोसायटी बनाने के बाद विंग और फ्लैट की सूची तैयार करें।"
-                : "Next, choose wing names and floor layouts to generate your flats."}
-            </p>
-            <input
-              name="title"
-              required
-              minLength={2}
-              maxLength={120}
-              placeholder={tr("Society name")}
-              aria-label="Society name"
-            />
-            <button>{tr("Create workspace")}</button>
-          </form>
-        </article>
-      </div>
+                {blocks.length > 0 && (
+                  <form id="flats" onSubmit={save}>
+                    <select name="building_id" aria-label="Building for flat">
+                      {blocks.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      name="number"
+                      aria-label="Flat"
+                      placeholder={tr("Flat number")}
+                      required
+                      maxLength={20}
+                    />
+                    <button>{tr("Add flat")}</button>
+                  </form>
+                )}
+              </>
+            )}
+          </article>
+        </details>
+      )}
     </section>
   );
 }

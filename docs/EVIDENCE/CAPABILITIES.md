@@ -1,3 +1,7 @@
+## 18 December 2026 · Society services
+
+Homepage, email-first registration, explicit login, register or join, address confirmation, resident types, committee positions, tenant invitations, announcements and service requests. Public demo moved to /demo/. Sensor and utility automation pending.
+
 # Capabilities used
 Milestone 6 used React form design, Hindi interface translation, versioned PostgreSQL routines, access-control tests, deployment configuration and browser regression testing.
 Milestone 5 used release engineering, standalone Vite bundling, interactive scenario design, test debugging, browser automation and GitHub Pages configuration.

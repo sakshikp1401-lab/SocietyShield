@@ -64,10 +64,17 @@ type Props = {
   sid?: string;
   role?: string;
   guided?: boolean;
+  basic?: boolean;
 };
-export default function Project({ db, sid, role, guided = false }: Props) {
+export default function Project({
+  db,
+  sid,
+  role,
+  basic = false,
+  guided = false,
+}: Props) {
   const staff = !!db && (role === "committee" || role === "admin");
-  const [tab, change] = useState(guided ? route[0].tab : 0);
+  const [tab, change] = useState(basic ? 1 : guided ? route[0].tab : 0);
   const [step, setStep] = useState(guided ? 0 : -1);
   function move(index: number) {
     setStep(index);
@@ -238,33 +245,46 @@ export default function Project({ db, sid, role, guided = false }: Props) {
   return (
     <section className="project">
       <div className="bar">
-        <div>
-          <small>
-            {mr
-              ? "पुनर्विकास · विकासक पद्धत"
-              : tr("REDEVELOPMENT · DEVELOPER ROUTE")}
-          </small>
-          <h2>
-            {mr
-              ? "८ पैकी " + complete + " टप्पे पूर्ण"
-              : hindi()
-                ? "8 में से " + complete + " चरण पूरे"
-                : complete + " of 8 stages complete"}
-          </h2>
-          <progress max={8} value={complete} aria-label="Stages completed" />
-        </div>
-        <span>
-          {mr
-            ? delays + " विलंबित टप्पे · " + heads.length + " कागदपत्रे"
-            : hindi()
-              ? delays + " विलंबित चरण · " + heads.length + " दस्तावेज़"
-              : hindi()
-                ? delays + " विलंबित चरण · " + heads.length + " दस्तावेज़"
-                : delays +
-                  " delayed or overdue · " +
-                  heads.length +
-                  " documents"}
-        </span>
+        {basic ? (
+          <h2>Society records</h2>
+        ) : (
+          <>
+            <div>
+              <small>
+                {mr
+                  ? "पुनर्विकास · विकासक पद्धत"
+                  : tr("REDEVELOPMENT · DEVELOPER ROUTE")}
+              </small>
+              <h2>
+                {mr
+                  ? "८ पैकी " + complete + " टप्पे पूर्ण"
+                  : hindi()
+                    ? "8 में से " + complete + " चरण पूरे"
+                    : complete +
+                      " of 8 stages complete · " +
+                      (8 - complete) +
+                      " remaining"}
+              </h2>
+              <progress
+                max={8}
+                value={complete}
+                aria-label="Stages completed"
+              />
+            </div>
+            <span>
+              {mr
+                ? delays + " विलंबित टप्पे · " + heads.length + " कागदपत्रे"
+                : hindi()
+                  ? delays + " विलंबित चरण · " + heads.length + " दस्तावेज़"
+                  : hindi()
+                    ? delays + " विलंबित चरण · " + heads.length + " दस्तावेज़"
+                    : delays +
+                      " delayed or overdue · " +
+                      heads.length +
+                      " documents"}
+            </span>
+          </>
+        )}{" "}
         {(guided || !db) && <Language />}
         {guided && step < 0 && (
           <button onClick={() => move(0)}>
@@ -287,6 +307,7 @@ export default function Project({ db, sid, role, guided = false }: Props) {
       </div>
       <nav>
         {tabs.map((label, i) => {
+          if (basic && i !== 1 && i !== 2) return null;
           const Icon = icons[i];
           return (
             <button
@@ -307,7 +328,7 @@ export default function Project({ db, sid, role, guided = false }: Props) {
       </nav>
       {guided && step >= 0 && <Tour index={step} mr={mr} move={move} />}
       <div role="status">{busy ? "Working…" : msg}</div>
-      {!busy && (
+      {!basic && !busy && (
         <Board
           db={db}
           sid={sid}
