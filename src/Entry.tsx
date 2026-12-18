@@ -6,8 +6,10 @@ import { useLanguage } from "./language";
 export function Entry({
   client,
   children,
+  onPasswordSaved,
 }: {
   client: SupabaseClient;
+  onPasswordSaved?: () => void;
   children: (sid: string) => ReactNode;
 }) {
   const [attempt, retry] = useState(0);
@@ -73,6 +75,7 @@ export function Entry({
         <AuthPanel
           client={client}
           done={async () => {
+            onPasswordSaved?.();
             const result = await client.auth.signOut({ scope: "local" });
             if (result.error) set("error");
           }}

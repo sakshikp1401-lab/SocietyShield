@@ -81,3 +81,26 @@ test("change current password", async () => {
   await waitFor(() => expect(done).toHaveBeenCalledOnce());
   expect(auth.updateUser).toHaveBeenCalledWith({ password });
 });
+test("first sign-in preserves the verified alias after password setup", async () => {
+  const auth = {
+    signInWithPassword: vi.fn().mockResolvedValue({ error: null }),
+  };
+  const alias = "test+flat@example.invalid";
+  render(
+    <AuthPanel
+      client={{ auth } as unknown as SupabaseClient}
+      setupEmail={alias}
+    />,
+  );
+  expect((screen.getByDisplayValue(alias) as HTMLInputElement).readOnly).toBe(
+    true,
+  );
+  fill("password");
+  click("Sign in");
+  await waitFor(() =>
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({
+      email: alias,
+      password,
+    }),
+  );
+});

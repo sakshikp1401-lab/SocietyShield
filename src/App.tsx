@@ -49,6 +49,8 @@ export default function App() {
 }
 function Application() {
   const [user, setUser] = useState("");
+  const [verified, setVerified] = useState("");
+  const [setupEmail, setSetupEmail] = useState("");
   const joining = new URLSearchParams(location.search).has("join");
   const [trySetup, showSetup] = useState(false);
   const [demo, setDemo] = useState(false);
@@ -67,7 +69,11 @@ function Application() {
       setReady(true);
       if (!s) setChange(false);
       if (event === "PASSWORD_RECOVERY") setChange(true);
-      if (s) setDemo(false);
+      if (s) {
+        setVerified(s.user.email ?? "");
+        setSetupEmail("");
+        setDemo(false);
+      } else setVerified("");
     });
     return () => auth?.data.subscription.unsubscribe();
   }, []);
@@ -108,7 +114,11 @@ function Application() {
             </article>
           ) : (
             db && (
-              <Entry key={user} client={db}>
+              <Entry
+                key={user}
+                client={db}
+                onPasswordSaved={() => setSetupEmail(verified)}
+              >
                 {(sid) => (
                   <>
                     <button className="link" onClick={() => setChange(true)}>
@@ -164,7 +174,7 @@ function Application() {
                 <h2>{tr("Member access")}</h2>
                 {db ? (
                   ready ? (
-                    <AuthPanel client={db} />
+                    <AuthPanel client={db} setupEmail={setupEmail} />
                   ) : (
                     <p role="status">…</p>
                   )

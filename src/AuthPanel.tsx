@@ -6,8 +6,10 @@ type Mode = "login" | "register" | "reset" | "change";
 export function AuthPanel({
   client,
   done,
+  setupEmail = "",
 }: {
   client: SupabaseClient;
+  setupEmail?: string;
   done?: () => void;
 }) {
   const lang = useLanguage();
@@ -22,15 +24,16 @@ export function AuthPanel({
   const [mode, setMode] = useState<Mode>(
     done
       ? "change"
-      : new URLSearchParams(location.search).has("join")
+      : !setupEmail && new URLSearchParams(location.search).has("join")
         ? "register"
         : "login",
   );
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(setupEmail);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const creating = mode === "change";
   function switchMode(next: Mode) {
+    if (next === "login" && setupEmail) setEmail(setupEmail);
     setMode(next);
     setMessage("");
   }
@@ -56,7 +59,9 @@ export function AuthPanel({
       );
       return;
     }
-    const address = email.trim();
+    const address = (
+      mode === "login" && setupEmail ? setupEmail : email
+    ).trim();
     if (!address && !done) return;
     setBusy(true);
     setMessage("");
@@ -119,6 +124,11 @@ export function AuthPanel({
   }
   return (
     <form key={mode} onSubmit={submit}>
+      {mode === "login" && setupEmail && (
+        <p role="status">
+          Password saved. Sign in with this verified email to open your society.
+        </p>
+      )}
       {mode === "register" && (
         <p>
           {t(
@@ -146,6 +156,7 @@ export function AuthPanel({
             autoComplete="username"
             required
             value={email}
+            readOnly={!!setupEmail && mode === "login"}
             onChange={(e) => setEmail(e.target.value)}
           />
         </label>
@@ -205,7 +216,7 @@ export function AuthPanel({
           )}
         </button>
       )}
-      {mode === "login" && email.trim() && (
+      {mode === "login" && !setupEmail && email.trim() && (
         <button
           className="link"
           disabled={busy}
