@@ -1,5 +1,7 @@
 ## 18 December 2026 · Society services
 
+Password-authenticated access, utility ingestion and opt-in browser alerts while open. External services remain disconnected.
+
 Homepage, email-first registration, explicit login, register or join, address confirmation, resident types, committee positions, tenant invitations, announcements and service requests. Public demo moved to /demo/. Sensor and utility automation pending.
 
 # Capabilities used

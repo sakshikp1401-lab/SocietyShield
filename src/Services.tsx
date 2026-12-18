@@ -1,3 +1,4 @@
+import { Utilities } from "./Utilities";
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Droplets, Zap, Megaphone } from "lucide-react";
@@ -325,12 +326,7 @@ export function Services(
           </button>
         )}
         <h2>Utility updates</h2>
-        <p>
-          Water and MSEB announcements are posted by society staff.{" "}
-          {water
-            ? "Sensor service enabled."
-            : "Automatic water monitoring requires a sensor installation."}
-        </p>
+        <Utilities db={db} sid={sid} water={water} user={props.user} />
         {admin && !water && (
           <button
             disabled={requested.includes("water")}

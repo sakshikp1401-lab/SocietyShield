@@ -19,7 +19,11 @@ const { resolve } = require("node:path");
           errors.push("Unexpected network request");
       });
       await page.goto(target, { timeout: 60000 });
-      const click = (name) =>
+      if (target.startsWith("https://")) {
+ const href=await page.getByRole("link",{name:"Sign in",exact:true}).getAttribute("href");
+ assert.equal(new URL(href,target).pathname,"/SocietyShield/app/");
+ }
+ const click = (name) =>
         page.getByRole("button", { name, exact: true }).click();
       await page.getByText("Not specified", { exact: true }).waitFor();
       if (!process.argv[2] && process.env.CAPTURE_DEMO)

@@ -91,6 +91,30 @@ test("two societies, three roles, scoped inserts and protected audit history", a
       ),
     );
     await db.exec("set role authenticated");
+    await db.exec("reset role");
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/20261218000200_utility_events.sql",
+        "utf8",
+      ),
+    );
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/20261218000300_password_session.sql",
+        "utf8",
+      ),
+    );
+    const session = async (method: string) =>
+      db.query("select set_config('request.jwt.claims',$1,false)", [
+        JSON.stringify({ amr: [{ method }] }),
+      ]);
+    await db.exec("set role authenticated");
+    await session("otp");
+    expect(await rows("select * from memberships")).toHaveLength(0);
+    expect(await rows("select enter_workspace(null) result")).toEqual([
+      { result: { password: true } },
+    ]);
+    await session("password");
     const publish = async (
       sid: string,
       restricted: boolean,
@@ -296,6 +320,12 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await db.exec(
       "reset role; update auth.users set encrypted_password='fictional' where email='invite@example.org'; set role authenticated",
     );
+    await session("otp");
+    expect((await enter(replacement.id)).rows).toEqual([
+      { result: { password: true } },
+    ]);
+    await expect(desk("accept", replacement)).rejects.toThrow(/password/);
+    await session("password");
     expect((await enter(pending.id)).rows).toEqual([{ result: {} }]);
     expect((await enter(replacement.id)).rows).toEqual([
       { result: { society: a } },
@@ -427,6 +457,56 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     ]);
     await expect(send(a, tid)).rejects.toThrow(/unavailable/);
     expect(await snapshot()).toBeNull();
+    await db.exec("reset role");
+    await db.query(
+      "insert into private.utility_sources(society_id,kind,key_digest) values($1,'water',sha256(convert_to(repeat('a',64),'UTF8'))),($1,'power',sha256(convert_to(repeat('b',64),'UTF8')))",
+      [a],
+    );
+    await db.exec("set role anon");
+    const source = async (k: string) =>
+      db.query("select set_config('request.headers',$1,false)", [
+        JSON.stringify({ "x-utility-key": k.repeat(64) }),
+      ]);
+    const report = async (
+      i: number,
+      level: number | null,
+      power: string | null = null,
+    ) =>
+      (
+        await db.query("select report_utility($1,$2,$3,'') result", [
+          new Date(Date.now() - 90000 + i * 1000).toISOString(),
+          level,
+          power,
+        ])
+      ).rows[0].result;
+    await source("z");
+    await expect(report(1, 10)).rejects.toThrow(/Invalid source/);
+    await source("a");
+    await expect(report(1, 10)).rejects.toThrow(/disabled/);
+    await db.exec("reset role");
+    await db.query("update societies set sensor_water=true where id=$1", [a]);
+    await db.exec("set role anon");
+    await expect(report(1, 105)).rejects.toThrow(/Invalid level/);
+    expect(await report(2, 20)).toBe("alert");
+    expect(await report(1, 50)).toBe("ignored");
+    expect(await report(3, 23)).toBe("updated");
+    expect(await report(4, 25)).toBe("alert");
+    await source("b");
+    await expect(report(5, 40)).rejects.toThrow(/power/);
+    expect(await report(6, null, "outage")).toBe("alert");
+    expect(await report(7, null, "outage")).toBe("updated");
+    expect(await report(8, null, "restored")).toBe("alert");
+    await expect(rows("select * from utility_alerts")).rejects.toThrow();
+    await db.exec("set role authenticated");
+    await as(3);
+    expect(await rows("select * from utility_alerts")).toHaveLength(4);
+    await expect(rows("delete from utility_alerts")).rejects.toThrow();
+    await as(0);
+    expect(await rows("select * from utility_state")).toHaveLength(2);
+    await as(2);
+    expect(await rows("select * from utility_state")).toHaveLength(2);
+    await db.exec("set request.uid='00000000-0000-4000-8000-000000000005'");
+    expect(await rows("select * from utility_state")).toHaveLength(0);
     await db.exec("set role anon");
     await expect(view()).rejects.toThrow(/permission denied/);
     await expect(db.exec("select * from flats")).rejects.toThrow(

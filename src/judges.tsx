@@ -21,7 +21,7 @@ function Release() {
           <ShieldCheck size={29} />
           SocietyShield
         </strong>
-        {location.protocol !== "file:" && <a href="./app/">{tr("Sign in")}</a>}
+        {location.protocol !== "file:" && <a href="../app/">{tr("Sign in")}</a>}
         <a
           href="https://github.com/sakshikp1401-lab/SocietyShield"
           rel="noreferrer"

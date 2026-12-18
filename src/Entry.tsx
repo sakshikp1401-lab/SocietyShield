@@ -66,7 +66,10 @@ export function Entry({
               ? "आधी तुमचा पासवर्ड सेट करा"
               : "Set your password to join"}
         </h2>
-        <p>After saving, sign in with your email and new password.</p>
+        <p>
+          After saving, sign in with your email and new password. Already have a
+          password? Sign out here and sign in with it.
+        </p>
         <AuthPanel
           client={client}
           done={async () => {

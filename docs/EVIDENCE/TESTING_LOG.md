@@ -50,3 +50,9 @@ With approval, a fictional live administrator created a society and a flat invit
 ## 18 December 2026 - Society services
 
 All 18 tests across 10 suites passed after correcting the directory profile load and SQL delimiter. Tested two societies and three roles, denied service activation, tenant invitation scope and cancellation, address reconfirmation, signup and default records. Production build passed with a 541.75 kB bundle warning and the offline demo compiled. Verified the target and deployed only the services migration. No Google Places variable was configured. No utility integrations or live email deliveries were tested.
+
+## 18 December 2026 - Password session and utility feeds
+
+First approved live test registered a fictional society and confirmed the invited flat, but the invitation opened the workspace immediately. A provisioned password was insufficient evidence of login. Added a signed password authentication method check. The second live admin registration confirmed the admin role and flat setup. The invited resident saw only password setup and the hosted check showed verified email with no password session or membership at that point.
+
+The full 18-test suite passed, followed by the additional notification test. Production build and offline demo passed with a 544.62 kB bundle warning. Deployed the two reviewed migrations. Simulated water threshold transitions, electricity outage and restoration, deduplication, tenant isolation and browser notification suppression. The live endpoint rejected a missing source key. No real water hardware or authorized utility feed was connected.

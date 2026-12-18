@@ -1,5 +1,7 @@
 # SocietyShield
 
+The demo sign-in link returns to /app/. Email links allow password setup. Use your password to access the society. The workspace can accept water and electricity events from provisioned sources. See [Connecting a utility feed](docs/UTILITIES.md). No physical device or MSEDCL feed is provisioned.
+
 **[Open the society workspace](https://sakshikp1401-lab.github.io/SocietyShield/app/)** · [Try the fictional tour](https://sakshikp1401-lab.github.io/SocietyShield/demo/)
 
 ## Society services · 18 December 2026
@@ -10,7 +12,7 @@ Open the verification link, save a password and sign in again. A matching invita
 
 Admin staff can assign flats and record owner or tenant status, a committee position and rental permission. An owner with a rented flat can invite a tenant only to that flat. Reassigning the owner or disabling rental permission cancels outstanding tenant invitations. Accepted tenants retain membership until separately managed. These records do not verify legal ownership.
 
-All societies have announcements, documents and history. Admin and committee members can post general, water and MSEB notices. The board refreshes every minute while visible. Utility posts are manual. Sensor installation, telemetry, device notifications and utility-provider integration are pending. SocietyShield operators can review service_requests in Supabase, verify the society and update the corresponding societies.redevelopment or sensor_water flag with privileged access. Reload the workspace to see changes. Existing workspaces retain redevelopment. A new registration can declare an ongoing project.
+All societies have announcements, documents and history. Admin and committee members can post general, water and MSEB notices. The board refreshes every minute while visible. Utility posts are manual. Automatic readings require a provisioned source. SocietyShield operators can review service_requests in Supabase, verify the society and update the corresponding societies.redevelopment or sensor_water flag with privileged access. Reload the workspace to see changes. Existing workspaces retain redevelopment. A new registration can declare an ongoing project.
 
 ## Milestone 6 · Wings, flat assignment and Hindi
 

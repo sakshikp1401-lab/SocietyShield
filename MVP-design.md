@@ -1,10 +1,12 @@
 # SocietyShield | Competition MVP
 
+The signed Supabase session must include password authentication in its authentication methods before society entry. Email verification may create a credential automatically and cannot prove password login. Scoped utility sources authenticate with independent gateway keys and submit observations. PostgreSQL derives the society and service from the digest, validates freshness and generates alerts on state changes. See [utility integration](docs/UTILITIES.md).
+
 ## Society services · 18 December 2026
 
 Pages serves the React homepage at the root, the account flow at /app/ and the standalone tour at /demo/. Saving the first password ends the local setup session. On the next sign-in enter_workspace resolves invitations before the register or join choice. A new registration atomically stores the confirmed address and creates the administrator membership.
 
-Society roles control permissions independently of the residency record. Admins mark rental eligibility. Tenant invitations inherit the current unit and member role server-side. A sponsorship check protects delivery and acceptance. PostgreSQL limits redevelopment RPCs, stages and non-notice board entries to active societies. Documents and notices remain available to all societies. Service requests persist for operator review. Google search is optional. MSEB and water notices are staff-entered.
+Society roles control permissions independently of the residency record. Admins mark rental eligibility. Tenant invitations inherit the current unit and member role server-side. A sponsorship check protects delivery and acceptance. PostgreSQL limits redevelopment RPCs, stages and non-notice board entries to active societies. Documents and notices remain available to all societies. Service requests persist for operator review. Google search is optional. Staff notices remain separate from automatic alerts.
 
 ## Milestone 6 · 17 December 2026
 
