@@ -46,6 +46,16 @@ test("invite uses the chosen flat and verified-email acceptance", async () => {
   fireEvent.change(screen.getByLabelText("Member email"), {
     target: { value: member.email },
   });
+  expect(screen.queryByLabelText(/Flat is rented/)).toBeNull();
+  expect(screen.getByText(/Select a flat above/)).toBeTruthy();
+  const selectFlat = (value: string) =>
+    fireEvent.change(screen.getByLabelText("Flat (optional)"), {
+      target: { value },
+    });
+  selectFlat("0");
+  fireEvent.click(screen.getByLabelText(/Flat is rented/));
+  selectFlat("-1");
+  expect(screen.queryByLabelText(/Flat is rented/)).toBeNull();
   fireEvent.change(screen.getByLabelText("Flat (optional)"), {
     target: { value: "0" },
   });
@@ -97,4 +107,43 @@ test("Marathi navigation, progress, alerts and redacted share", () => {
   ).searchParams.get("text");
   expect(text).toContain("4 of 8 stages complete");
   expect(text).not.toMatch(/Cedar|consent|@|guarantee/);
+});
+
+test("owner without a flat can be invited without rental permission", async () => {
+  const rpc = vi
+    .fn()
+    .mockResolvedValue({ data: { pending: [], members: [] }, error: null });
+  render(
+    <Members
+      db={{ rpc } as unknown as SupabaseClient}
+      sid="S"
+      name="Test"
+      blocks={[]}
+    />,
+  );
+  fireEvent.click(screen.getByText(/Add member ·/));
+  fireEvent.change(screen.getByLabelText("Full name"), {
+    target: { value: "Demo Owner" },
+  });
+  fireEvent.change(screen.getByLabelText("Member email"), {
+    target: { value: "owner@example.invalid" },
+  });
+  expect(screen.queryByLabelText(/Flat is rented/)).toBeNull();
+  const button = screen.getByText("Add member") as HTMLButtonElement;
+  await waitFor(() => expect(button.disabled).toBe(false));
+  fireEvent.click(button);
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith("member_desk", {
+      sid: "S",
+      op: "invite",
+      details: {
+        full_name: "Demo Owner",
+        email: "owner@example.invalid",
+        occupancy: "owner",
+        role: "member",
+        building: undefined,
+        flat: undefined,
+      },
+    }),
+  );
 });

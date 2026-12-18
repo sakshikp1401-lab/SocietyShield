@@ -335,7 +335,6 @@ export function Members({
                 <option value="committee">{tr("Committee")}</option>
               </select>
             </label>
-            <Tenure role={role} />
             <label>
               {tr("Flat (optional)")}
               <select
@@ -355,6 +354,15 @@ export function Members({
                 ))}
               </select>
             </label>
+            <Tenure
+              role={role}
+              flat={chosen?.label}
+              hint={
+                units.length
+                  ? "Select a flat above to allow tenant invitations. You can invite an owner without a flat and assign one later."
+                  : "Add wings and flats first to enable tenant invitations. You can still invite a member now."
+              }
+            />
           </div>
           <p>
             We email the invitation automatically. New members set a password
@@ -440,6 +448,7 @@ export function Members({
                 db={db}
                 sid={sid}
                 user={p.id}
+                flat={unitOf(p.id)}
                 profile={desk.profiles?.[p.id]}
                 role={p.role}
                 reload={() => {

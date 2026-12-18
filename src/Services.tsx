@@ -9,7 +9,17 @@ export type Profile = {
   position_title: string | null;
 };
 type Scope = { db: SupabaseClient; sid: string; user: string };
-export function Tenure({ role, profile }: { role: string; profile?: Profile }) {
+export function Tenure({
+  role,
+  profile,
+  flat,
+  hint,
+}: {
+  role: string;
+  profile?: Profile;
+  flat?: string;
+  hint?: string;
+}) {
   const [owner, setOwner] = useState(profile?.occupancy !== "tenant");
   return (
     <>
@@ -36,17 +46,23 @@ export function Tenure({ role, profile }: { role: string; profile?: Profile }) {
           <option value="tenant">Tenant</option>
         </select>
       </label>
-      {owner && (
-        <label>
-          <input
-            type="checkbox"
-            name="rented"
-            value="true"
-            defaultChecked={profile?.rented}
-          />{" "}
-          Flat is rented out · allow tenant invitations
-        </label>
-      )}
+      {owner &&
+        (!flat ? (
+          <p className="text-sm" role="note">
+            {hint ??
+              "Assign a flat in Flat directory before enabling tenant invitations."}
+          </p>
+        ) : (
+          <label key={flat}>
+            <input
+              type="checkbox"
+              name="rented"
+              value="true"
+              defaultChecked={profile?.rented}
+            />{" "}
+            Flat is rented out · allow tenant invitations
+          </label>
+        ))}
     </>
   );
 }
@@ -71,7 +87,12 @@ function useProfile({ db, sid, user }: Scope) {
   return { profile, refresh: () => bump((n) => n + 1) };
 }
 export function Resident(
-  props: Scope & { role: string; profile?: Profile; reload: () => void },
+  props: Scope & {
+    flat: string;
+    role: string;
+    profile?: Profile;
+    reload: () => void;
+  },
 ) {
   const { profile } = props;
   const [msg, say] = useState("");
@@ -109,6 +130,7 @@ export function Resident(
           key={JSON.stringify(profile)}
           role={props.role}
           profile={profile}
+          flat={props.flat}
         />
         <button>Save occupancy</button>
         <p role="status">{msg}</p>

@@ -36,7 +36,8 @@ test("registration requires reconfirming changed addresses", async () => {
   );
 });
 test("committee title and rental authority are independent", () => {
-  render(<Tenure role="committee" />);
+  render(<Tenure role="committee" flat="A · 101" />);
+  expect(screen.getByLabelText(/Flat is rented/)).toBeTruthy();
   expect(screen.getByLabelText("Committee position")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Occupancy"), {
     target: { value: "tenant" },

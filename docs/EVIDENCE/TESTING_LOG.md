@@ -58,3 +58,7 @@ First approved live test registered a fictional society and confirmed the invite
 The full 18-test suite passed, followed by the additional notification test. Production build and offline demo passed with a 544.62 kB bundle warning. Deployed the two reviewed migrations. Simulated water threshold transitions, electricity outage and restoration, deduplication, tenant isolation and browser notification suppression. The live endpoint rejected a missing source key. No real water hardware or authorized utility feed was connected.
 
 The second live invitation reached password setup. After opening the link the database confirmed verified email, no password session and no membership. The tester initially reached the society choice screen while the invited account remained pending. First login now prefills the verified address in memory to avoid alias mismatches. All 20 tests across 11 suites passed and the updated build succeeded with a bundle warning. Desktop and mobile smoke tests passed for both the corrected demo link and the public workspace.
+
+## Member form rental eligibility
+
+Rental permission now appears only for owners with a selected or assigned flat. The production build passed with a bundle size warning. The local full run passed ten suites but a worker failed to start for the wing suite. The wing suite passed all three tests independently. All three dashboard tests passed including the added unassigned-owner case. Mock invitations only. No live member records changed.
