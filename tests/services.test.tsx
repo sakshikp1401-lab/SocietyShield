@@ -8,6 +8,8 @@ import { Tenure } from "../src/Services";
 afterEach(cleanup);
 test("homepage sends visitors to email registration and keeps the tour", () => {
   render(<Home />);
+  expect(screen.getByText("Log in").getAttribute("href")).toContain("?login=1");
+  expect(screen.getByText("Sign up").getAttribute("href")).toContain("?join=1");
   expect(screen.getByText("Join SocietyShield").getAttribute("href")).toContain(
     "?join=1",
   );

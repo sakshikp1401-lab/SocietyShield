@@ -77,6 +77,7 @@ const base = process.argv[2] || "http://localhost:4173/";
         });
       });
       await page.goto(base);
+      await page.getByRole("link", { name: "Log in", exact: true }).click();
       await page.locator('[name="email"]').fill(user.email);
       await page.locator('[name="password"]').fill("fictional only");
       await page.getByRole("button", { name: "Sign in", exact: true }).click();

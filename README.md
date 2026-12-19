@@ -1,5 +1,7 @@
 # SocietyShield
 
+Signed-out visitors at / and /app/ see the service catalogue. Use /app/?login=1 for login and /app/?join=1 for email signup. Returning signed-in users entering /app/ go to their workspace. To activate society search, enable Maps JavaScript API, Places API (New) and Maps Embed API. Restrict the browser key to those APIs and https://sakshikp1401-lab.github.io/*, set the VITE_GOOGLE_MAPS_KEY repository variable and rerun the Pages workflow. Browser keys are visible to visitors. Never use a server credential.
+
 The demo sign-in link returns to /app/. Email links allow password setup. Use your password to access the society. The workspace can accept water and electricity events from provisioned sources. See [Connecting a utility feed](docs/UTILITIES.md). No physical device or MSEDCL feed is provisioned.
 
 **[Open the society workspace](https://sakshikp1401-lab.github.io/SocietyShield/app/)** · [Try the fictional tour](https://sakshikp1401-lab.github.io/SocietyShield/demo/)

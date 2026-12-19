@@ -1,5 +1,7 @@
 # SocietyShield | Competition MVP
 
+Both public entry points show Home for signed-out visitors. Authentication callbacks, status links and deep links take precedence. The society form uses an India-scoped Google Places widget when configured, then shows editable fields and confirmation. Manual input remains available if the widget fails.
+
 The signed Supabase session must include password authentication in its authentication methods before society entry. Email verification may create a credential automatically and cannot prove password login. Scoped utility sources authenticate with independent gateway keys and submit observations. PostgreSQL derives the society and service from the digest, validates freshness and generates alerts on state changes. See [utility integration](docs/UTILITIES.md).
 
 ## Community workspace

@@ -66,3 +66,7 @@ Rental permission now appears only for owners with a selected or assigned flat. 
 ## Community navigation and posting
 
 The full 21 tests and two additional route and Maps tests passed. Production build passed with a 556 kB bundle warning. After correcting the mock participation response, Chrome passed at 1366 and 390 pixels using intercepted fictional member and admin sessions. Checks covered posting, Back, reload, profile, directions, documents, timeline, utilities and role visibility. No real announcement was published. Google API keys were unavailable, so keyed suggestions and automatic map rendering were not tested.
+
+## Public homepage and Places selection
+
+All 24 tests in 13 suites passed. Production build passed with a 557.15 kB chunk warning. A simulated Places selection populated the name and address and required confirmation. Google production credentials were unavailable, so live predictions remain unverified.

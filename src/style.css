@@ -276,3 +276,57 @@ article {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.welcome header {
+  flex-wrap: wrap;
+  gap: 16px;
+  background: #fff;
+}
+.welcome header nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+  font-weight: 650;
+  font-size: 16px;
+}
+.welcome header a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.welcome .signUp {
+  background: #075647;
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 20px;
+}
+.welcome .catalog article {
+  padding: 26px;
+}
+.welcome .catalog svg {
+  background: #e6f6ef;
+  padding: 10px;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+.welcome .catalog p {
+  margin-bottom: 0;
+}
+.welcome #services {
+  scroll-margin-top: 26px;
+}
+@media (max-width: 600px) {
+  .welcome header nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .welcome header {
+    padding-block: 16px;
+  }
+  .welcome .welcomeHero > svg {
+    max-height: 200px;
+  }
+  .welcome main {
+    margin-top: 18px !important;
+  }
+}

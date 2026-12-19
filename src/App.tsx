@@ -87,6 +87,19 @@ function Application() {
         <PublicStatus db={db} token={token} />
       </>
     );
+  const route = new URLSearchParams(location.search);
+  if (
+    !user &&
+    !setupEmail &&
+    !demo &&
+    !joining &&
+    !route.has("login") &&
+    !route.has("invite") &&
+    !route.has("page")
+  ) {
+    if (!ready) return <main role="status">Opening SocietyShield…</main>;
+    return <Home />;
+  }
   return (
     <>
       <header>
@@ -101,7 +114,9 @@ function Application() {
         ) : demo ? (
           <button onClick={() => setDemo(false)}>{tr("Exit preview")}</button>
         ) : (
-          <span>Maharashtra · India</span>
+          <a className="text-sm font-semibold" href={import.meta.env.BASE_URL}>
+            Home
+          </a>
         )}
       </header>
       <main>
@@ -138,20 +153,12 @@ function Application() {
           <>
             <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] items-center">
               <section>
-                <small>
-                  {joining
-                    ? "JOIN SOCIETYSHIELD"
-                    : tr("REDEVELOPMENT WORKSPACE")}
-                </small>
+                <small>{joining ? "JOIN SOCIETYSHIELD" : "MEMBER LOGIN"}</small>
                 <h1>
-                  {joining
-                    ? "Start with your email."
-                    : tr("Follow every decision.")}
+                  {joining ? "Start with your email." : "Welcome back"}
                   <br />
                   <em>
-                    {joining
-                      ? "Set your password next."
-                      : tr("See the evidence.")}
+                    {joining ? "Set your password next." : "to SocietyShield."}
                   </em>
                 </h1>
                 <p>
@@ -159,7 +166,7 @@ function Application() {
                     ? "Open your verification email, set a password, then sign in to register or join your society."
                     : hindi()
                       ? "पहले प्रस्ताव से कब्ज़े तक अपनी सोसायटी के पुनर्विकास की जानकारी एक जगह देखें।"
-                      : "A shared record of your housing society’s redevelopment, from the first proposal to possession."}
+                      : "Sign in to see announcements, society documents, utility alerts and redevelopment updates."}
                 </p>
                 <button className="link" onClick={() => setDemo(true)}>
                   {tr("Explore a sample society")} <ArrowRight size={18} />

@@ -25,6 +25,10 @@ const target =
         );
       }
       await page.goto(target);
+      await page.getByRole("link", { name: "Sign up", exact: true }).waitFor();
+      await page.getByText("Services for your society").waitFor();
+      assert.equal(await page.locator('input[name="email"]').count(), 0);
+      await page.getByRole("link", { name: "Log in", exact: true }).click();
       const button = (name) => page.getByRole("button", { name, exact: true });
       await button("Create account").click();
       assert.equal(await page.locator('input[type="password"]').count(), 0);

@@ -3,6 +3,7 @@ import { test, expect } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import App from "../src/App";
 test("fictional preview is labelled and separate from sign-in", () => {
+  history.replaceState(null, "", "/?login=1");
   render(<App />);
   fireEvent.click(screen.getByText(/Explore a sample/));
   expect(screen.getByText(/FICTIONAL PREVIEW/)).toBeTruthy();

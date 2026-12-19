@@ -7,13 +7,16 @@ import {
   ClipboardList,
   Users,
   Megaphone,
+  FolderOpen,
+  MapPin,
+  History,
 } from "lucide-react";
 import { workspaceUrl } from "./language";
 const services = [
   [
     Megaphone,
     "Announcements",
-    "Find committee notices and important dates in one place.",
+    "Share events, celebrations and important updates with your neighbours.",
   ],
   [
     Users,
@@ -40,6 +43,21 @@ const services = [
     "Water supply",
     "Check supply timings and interruptions. Request the optional sensor service.",
   ],
+  [
+    FolderOpen,
+    "Document vault",
+    "Keep agreements, minutes and reports together with version history.",
+  ],
+  [
+    MapPin,
+    "Society location",
+    "Confirm your society address and get directions with Google Maps.",
+  ],
+  [
+    History,
+    "Activity history",
+    "Look back at decisions and see when records changed.",
+  ],
 ] as const;
 export function Home() {
   const base = workspaceUrl();
@@ -50,7 +68,13 @@ export function Home() {
           <ShieldCheck size={30} />
           SocietyShield
         </strong>
-        <a href={base}>Sign in →</a>
+        <nav aria-label="Main navigation">
+          <a href="#services">Services</a>
+          <a href={base + "?login=1"}>Log in</a>
+          <a className="signUp" href={base + "?join=1"}>
+            Sign up
+          </a>
+        </nav>
       </header>
       <main className="!my-10">
         <section className="welcomeHero grid md:grid-cols-[1.1fr_1fr] items-center">
@@ -138,8 +162,10 @@ export function Home() {
             ))}
           </svg>
         </section>
-        <h2 className="!mt-12">Services for your society</h2>
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <h2 id="services" className="!mt-12">
+          Services for your society
+        </h2>
+        <section className="catalog grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {services.map(([Icon, title, description]) => (
             <article key={title}>
               <Icon size={28} />
