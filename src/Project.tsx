@@ -11,6 +11,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import ParticipationPanel from "./ParticipationPanel";
 import Tour, { route } from "./Tour";
 import Board, { labels, stageMr } from "./Board";
+import { saveAndroidPdf } from "./androidPdf";
 import { ChartNoAxesCombined, Megaphone, Share2 } from "lucide-react";
 import { sampleOffers } from "./participation";
 import { Columns3, MessagesSquare, ClipboardCheck } from "lucide-react";
@@ -169,6 +170,7 @@ export default function Project({
       if (db) {
         const { data, error } = await db.rpc("fetch_pdf", { vid: v.id });
         if (error || !data) throw Error();
+        if (saveAndroidPdf(data)) return;
         file = new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], {
           type: "application/pdf",
         });

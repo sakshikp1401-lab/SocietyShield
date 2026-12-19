@@ -19,7 +19,8 @@ try {
   Invoke-AndroidTool "$tools\aapt2.exe" @('compile','--dir','res','-o','out/res.zip')
   Invoke-AndroidTool "$tools\aapt2.exe" @('link','-I',$platform,'--manifest','AndroidManifest.xml','-o','out/unsigned.apk','out/res.zip')
   Invoke-AndroidTool "$bin\javac.exe" @('--release','11','-classpath',$platform,'-d','out','MainActivity.java')
-  Invoke-AndroidTool "$bin\java.exe" @('-cp',"$tools\lib\d8.jar",'com.android.tools.r8.D8','--release','--min-api','26','--lib',$platform,'--output','out','out/in/societyshield/resident/MainActivity.class')
+  $classes = @(Get-ChildItem 'out/in/societyshield/resident/MainActivity*.class' | Select-Object -ExpandProperty FullName)
+  Invoke-AndroidTool "$bin\java.exe" (@('-cp',"$tools\lib\d8.jar",'com.android.tools.r8.D8','--release','--min-api','26','--lib',$platform,'--output','out') + $classes)
   Invoke-AndroidTool "$bin\jar.exe" @('uf','out/unsigned.apk','-C','out','classes.dex')
   Invoke-AndroidTool "$tools\zipalign.exe" @('-f','4','out/unsigned.apk','out/aligned.apk')
   if ($CreateSigningKey -and !(Test-Path $store) -and !(Test-Path $credential)) {

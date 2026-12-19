@@ -38,7 +38,7 @@ export function InstallApp() {
       window.removeEventListener("appinstalled", done);
     };
   }, []);
-  if (installed) return null;
+  if (installed || navigator.userAgent.includes("SocietyShield/1.1")) return null;
   return (
     <>
       <button
@@ -77,12 +77,12 @@ export function InstallApp() {
             <h3>{tr("Android app")}</h3>
             <p>
               {tr(
-                "For Android 8 or later. Opens SocietyShield in a browser tab with shortcuts to Announcements and Documents.",
+                "For Android 8 or later. Opens in its own window. Sign in once after upgrading.",
               )}
             </p>
             <a
               className="cta"
-              href="https://github.com/sakshikp1401-lab/SocietyShield/releases/download/android-v1.0/SocietyShield.apk"
+              href="https://github.com/sakshikp1401-lab/SocietyShield/releases/download/android-v1.1/SocietyShield.apk"
             >
               <Download size={17} />
               {tr("Download Android APK")}

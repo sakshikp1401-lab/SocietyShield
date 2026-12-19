@@ -471,11 +471,7 @@ export const messages: Record<string, [string, string]> = {
     "सध्याचे खाते वापरा. इंटरनेट आवश्यक आहे.",
   ],
   "Android app": ["एंड्रॉइड ऐप", "अँड्रॉइड ॲप"],
-  "For Android 8 or later. Opens SocietyShield in a browser tab with shortcuts to Announcements and Documents.":
-    [
-      "एंड्रॉइड 8 या नए संस्करण पर सोसायटी ब्राउज़र में खोलें। घोषणाओं और दस्तावेज़ों के शॉर्टकट हैं।",
-      "अँड्रॉइड ८ किंवा पुढील आवृत्तीत ब्राउझरमध्ये उघडते. सूचना व कागदपत्रांसाठी शॉर्टकट आहेत.",
-    ],
+  "For Android 8 or later. Opens in its own window. Sign in once after upgrading.": ["एंड्रॉइड 8 या नया संस्करण। ऐप अपनी विंडो में खुलता है। अपडेट के बाद एक बार लॉगिन करें।", "अँड्रॉइड ८ किंवा पुढील आवृत्ती. ॲप स्वतंत्र विंडोमध्ये उघडते. अपडेटनंतर एकदा लॉगिन करा."],
   "Download Android APK": ["एंड्रॉइड APK डाउनलोड करें", "अँड्रॉइड APK डाउनलोड करा"],
   "Install from your browser": ["ब्राउज़र से इंस्टॉल करें", "ब्राउझरमधून इन्स्टॉल करा"],
   "On iPhone or iPad, open this site in Safari, tap Share and choose Add to Home Screen. On Android or desktop, look for Install app in your browser menu.":

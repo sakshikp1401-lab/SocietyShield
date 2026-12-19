@@ -174,7 +174,7 @@ The home, account and demo headers use the supplied PNG. The demo inlines it to 
 
 ## Installed clients
 
-The hosted manifest, scoped navigation worker and install control support standalone browser installation. The worker supplies a connection error page for failed app navigations and does not cache API results or session data. Android uses a signed launcher with fixed destinations and browser-managed authentication. No app permissions or native JavaScript bridge are required. The dashboard bounds the content and illustration independently of viewport width.
+The hosted manifest, scoped navigation worker and install control support standalone browser installation. The worker supplies a connection error page for failed app navigations and does not cache API results or session data. Android 1.1 uses a standalone WebView restricted to the hosted workspace path for main-frame navigation. External links use the system handler. The app has separate session storage, no native JavaScript interface and no broad file permissions. PDF import and export use system document pickers and an origin-targeted message channel for PDF bytes. The dashboard bounds the content and illustration independently of viewport width.
 
 ### Resident directory and multilingual community board
 The database resolves the logged-in resident's assigned flat for my_household. Residents sharing a flat update one optional count. Household type remains an administrator field and can be unknown. flat_nameplates exposes only assigned names and flat coordinates within the caller's society. The directory refreshes on return and every 30 seconds while open.

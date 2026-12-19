@@ -110,3 +110,8 @@ All 32 regression tests passed after limiting the service-card count to the cata
 - npm run build and npm run demo passed. Vite warned about the main app bundle exceeding 500 kB. Actual device model installation and language quality were not verified. Personal names and supplied files retain their original content.
 - Verified the linked SocietyShield production target and applied only 20261219000300_resident_directory.sql. No seed data applied.
 - Local headless Chrome passed at widths 320, 390, 1366 and 3200 with fictional intercepted responses. Verified publishing with an authored Hindi version, changing language, returning to the home feed, nameplates, navigation and layout.
+
+### Pilot checks and Android 1.1
+- Verified the deployed workspace with isolated fictional admin and member logins. Provisioned accounts and an invitation via API without email. The member changed the household count, reloaded and the admin read the new count. Both views showed the names in their assigned flat rows. Both displayed the authored Hindi and Marathi titles and bodies for an English notice. Early browser locator waits timed out. Checking actual rendered sections passed.
+- npm run build succeeded with a bundle size warning. npm test -- --maxWorkers=2 --testTimeout=60000 passed 38 tests across 14 suites including the install control and two-society policy checks.
+- Android SDK build and APK signature verification succeeded. The signing certificate matched v1.0. No Android system image or physical phone was available for runtime testing. WebView back handling, PDF pickers, app session persistence and mobile language packs still need device checks.
