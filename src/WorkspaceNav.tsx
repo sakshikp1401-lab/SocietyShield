@@ -97,7 +97,7 @@ export function WorkspaceNav({
           aria-expanded={open}
           onClick={() => toggle(!open)}
         >
-          {open ? <X /> : <Menu />} {title}
+          {open ? <X /> : <Menu />} {ix === 1 ? "Menu" : "मेनू"}
         </button>
         <nav aria-label="Workspace" data-open={open}>
           {pages.map(([p, en, hi, mr, Icon]) =>
@@ -153,10 +153,15 @@ export function Overview({
         <div>
           <small>YOUR COMMUNITY</small>
           <h2>{name}</h2>
-          <p>
-            {flat ? "My flat · " + flat + "   /   " : ""}
-            {wings} wings · {count} flats
-          </p>
+          <div className="communityFacts">
+            {flat && <span>My flat · {flat}</span>}
+            <span>
+              {wings} {wings === 1 ? "wing" : "wings"}
+            </span>
+            <span>
+              {count} {count === 1 ? "flat" : "flats"}
+            </span>
+          </div>
           <button
             onClick={() => go(admin && !count ? "members" : "announcements")}
           >
@@ -165,21 +170,21 @@ export function Overview({
           </button>
         </div>
         <svg viewBox="0 0 280 192" aria-hidden="true">
-          <circle cx="177" cy="71" r="51" fill="#f5cd86" />
+          <circle cx="177" cy="71" r="51" fill="#82e4d7" />
           {[95, 32, 76].map((y, i) => (
             <g key={y} transform={"translate(" + (i * 83 + 14) + " " + y + ")"}>
-              <path d="M0 0H67V170H0Z" fill={i === 1 ? "#f6edd5" : "#9ad6bf"} />
-              <path d="M67 0l20 12v160H67Z" fill="#6aae99" />
+              <path d="M0 0H67V170H0Z" fill={i === 1 ? "#e8f9fe" : "#8bcfda"} />
+              <path d="M67 0l20 12v160H67Z" fill="#297f93" />
               {[12, 43, 74, 105, 136].map((n) => (
                 <path
                   key={n}
                   d={"M10 " + n + "h10v15H10z m19 0h10v15H29z m19 0h10v15H48z"}
-                  fill="#22625c"
+                  fill="#0c405e"
                 />
               ))}
             </g>
           ))}
-          <path d="M0 177 Q77 144 130 182 T280 162V192H0Z" fill="#428b78" />
+          <path d="M0 177 Q77 144 130 182 T280 162V192H0Z" fill="#0a6575" />
         </svg>
       </section>
       <div className="quick">

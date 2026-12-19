@@ -100,3 +100,7 @@ All 29 tests in 13 suites passed after extending the wing test fixture to handle
 ## Midnight blue and teal homepage
 
 All 31 tests across 13 suites passed. The app and standalone demo built successfully. Vite flagged the 570.11 kB JS chunk. Headless Chrome exercised all nine service dialogs at 1366, 390 and 320 CSS pixels, including Escape, outside click, close button, focus restoration, footer links and horizontal fit. Local checks used fictional contacts. Reviewed desktop and mobile homepage screenshots. Authenticated pages were not manually retested.
+
+## Dashboard and Android v1
+
+All 32 regression tests passed after limiting the service-card count to the catalogue. Web production build passed with a 572.37 kB JS chunk warning. Mocked Chrome workspace checks passed at 320, 390, 1366 and 3200 pixels, including routes, posting, installation options and dashboard bounds. Reviewed the desktop and mobile screenshots. Android build tools 36 verified the APK with v2 and v3 signatures, min SDK 26 and target SDK 36. No physical Android installation or emulator test performed.

@@ -1,3 +1,4 @@
+import { InstallApp } from "./InstallApp";
 import { useEffect, useRef, useState } from "react";
 import { Brand, Footer } from "./Brand";
 import {
@@ -235,7 +236,10 @@ export function Home() {
         <Brand />
         <nav aria-label="Main navigation">
           <a href="#services">Services</a>
-          <a href="#contact">Contact</a>
+          <a className="contactNav" href="#contact">
+            Contact
+          </a>
+          <InstallApp />
           <a href={base + "?login=1"}>Log in</a>
           <a className="cta" href={base + "?join=1"}>
             Sign up

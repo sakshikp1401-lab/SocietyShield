@@ -1,3 +1,4 @@
+import { InstallApp } from "./InstallApp";
 import { Brand, Footer } from "./Brand";
 import { WorkspaceNav, Overview, SocietyMap, usePage } from "./WorkspaceNav";
 import { Services } from "./Services";
@@ -108,7 +109,12 @@ function Application() {
         {!demo && !user && <Language />}
         {user ? (
           <>
-            <button onClick={() => db?.auth.signOut()}>{tr("Sign out")}</button>
+            <div className="accountActions">
+              <InstallApp />
+              <button onClick={() => db?.auth.signOut()}>
+                {tr("Sign out")}
+              </button>
+            </div>
           </>
         ) : demo ? (
           <button onClick={() => setDemo(false)}>{tr("Exit preview")}</button>

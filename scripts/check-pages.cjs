@@ -5,9 +5,9 @@ const base = process.argv[2] || "http://localhost:4173/";
 (async () => {
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   try {
-    for (const width of [1366, 390]) {
+    for (const width of [1366, 390, 320, 3200]) {
       const page = await browser.newPage({ viewport: { width, height: 940 } });
-      page.setDefaultTimeout(30000);
+      page.setDefaultTimeout(60000);
       const user = {
         id: "test-resident",
         email: "owner@example.invalid",
@@ -36,6 +36,7 @@ const base = process.argv[2] || "http://localhost:4173/";
           },
           user,
           enter_workspace: {},
+          society_identity: { name: "Test Resident", admins: [], members: {} },
           memberships: [
             {
               society_id: "test",
@@ -98,15 +99,19 @@ const base = process.argv[2] || "http://localhost:4173/";
         );
       }
       await fit();
+      if (process.env.SS_SCREENSHOTS) await page.screenshot({path:"node_modules/.qa/dashboard"+width+".png"});
+      assert.ok((await page.locator(".overview").boundingBox()).height < 340);
+      assert.ok((await page.locator(".desk").boundingBox()).width <= 1260);
+      await page.getByRole("button", { name: "Get the app" }).click();
+      await page.getByRole("link", { name: "Download Android APK" }).waitFor();
+      await page.keyboard.press("Escape");
       assert.equal(
         await page.locator('a[href="?page=members"]').count(),
         role === "admin" ? 1 : 0,
       );
       await go("announcements");
       await page.locator(".compose").click();
-      await page
-        .getByLabel("Category")
-        .selectOption({ label: "Birthday or celebration" });
+      await page.getByLabel("Birthday or celebration").check();
       await page.getByLabel("Subject").fill("Birthday party");
       await page
         .getByLabel("Announcement", { exact: true })

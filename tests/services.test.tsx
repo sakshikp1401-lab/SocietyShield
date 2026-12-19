@@ -82,7 +82,7 @@ test("all nine service cards open distinct details and dismiss", () => {
     render(<Home />);
     const cards = screen
       .getAllByRole("button")
-      .filter((el) => el.getAttribute("aria-haspopup") === "dialog");
+      .filter((el) => el.closest(".catalog") && el.getAttribute("aria-haspopup") === "dialog");
     expect(cards).toHaveLength(9);
     const content = new Set<string>();
     for (const card of cards) {
@@ -116,4 +116,15 @@ test("footer contacts use public email and Indian phone links", () => {
   } finally {
     vi.unstubAllEnvs();
   }
+});
+test("install choices include the signed Android download and web app help", () => {
+  render(<Home />);
+  const dialog = document.querySelector(
+    "dialog.installSheet",
+  ) as HTMLDialogElement;
+  expect(dialog.querySelector("a")?.getAttribute("href")).toMatch(
+    /android-v1\.0\/SocietyShield\.apk$/,
+  );
+  expect(dialog.textContent).toContain("Add to Home Screen");
+  expect(screen.getByRole("button", { name: "Get the app" })).toBeTruthy();
 });

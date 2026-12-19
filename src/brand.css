@@ -361,3 +361,296 @@ html:has(dialog[open]) {
     align-items: start;
   }
 }
+/* Keep the dashboard compact even on wide or zoomed-out displays. */
+.accountActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.welcome .installLaunch,
+#root:has(.shell) header .installLaunch {
+  color: #00686e;
+  background: #e1f6f5;
+  gap: 7px;
+  padding: 10px 14px;
+  font-weight: 650;
+}
+.installSheet h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.installSheet p {
+  margin: 7px 0 16px;
+}
+.installSheet hr {
+  border-color: #d5e4ea;
+  margin: 22px 0;
+}
+.installSheet button.browserInstall {
+  background: var(--teal);
+  color: white;
+  border-radius: 10px;
+  padding: 12px 19px;
+}
+.shell .desk {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  min-width: 0;
+}
+.shell .overview {
+  border-radius: 18px;
+  min-height: 192px;
+  background:
+    radial-gradient(ellipse at 85% 100%, #0d6a79, transparent 58%),
+    linear-gradient(110deg, #072542, #10465d);
+}
+.shell .overview > div {
+  min-width: 0;
+  padding: 26px 30px;
+}
+.shell .overview h2 {
+  font-size: clamp(27px, 2.5vw, 38px);
+  font-weight: 680;
+  letter-spacing: -0.035em;
+  margin: 8px 0 14px;
+}
+.shell .overview > svg {
+  max-width: 290px;
+  max-height: 200px;
+  margin-right: 3%;
+  width: 32%;
+}
+.shell .overview small {
+  color: #91e4de;
+  font-size: 11px;
+}
+.shell .overview button {
+  font-size: 14px;
+  color: var(--night);
+  padding: 10px 15px;
+}
+.communityFacts {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  color: #e8f9ff;
+  margin-bottom: 20px;
+}
+.communityFacts span + span {
+  border-left: 1px solid #92c7d2;
+  padding-left: 15px;
+}
+.shell .pageTop {
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+.shell .pageTop h1 {
+  font-size: 30px;
+}
+.shell .quick {
+  margin: 20px 0;
+  gap: 14px;
+}
+.shell .quick button {
+  padding: 18px;
+  border-radius: 14px;
+  color: var(--night);
+  line-height: 1.4;
+  gap: 12px;
+}
+.shell .quick button svg:first-child {
+  width: 40px;
+  height: 40px;
+  padding: 9px;
+  background: var(--mist);
+  color: var(--teal);
+  border-radius: 11px;
+}
+.shell .quick button svg:last-child {
+  color: #59798e;
+}
+.shell .quick small {
+  margin: 4px 0 0;
+}
+.shell .desk .servicePage > article {
+  padding: 24px 28px;
+}
+.shell .servicePage article h2 {
+  margin: 12px 0;
+  font-size: 23px;
+}
+.shell .servicePage section {
+  padding: 18px 0 0;
+  margin: 18px 0 0;
+  border-color: #dfe9ef;
+}
+.shell .servicePage section strong {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.shell .servicePage section p {
+  margin: 8px 0;
+}
+@media (min-width: 941px) {
+  body:has(.shell) main {
+    padding-right: clamp(24px, 3vw, 46px);
+  }
+  .shell {
+    gap: clamp(24px, 3vw, 46px);
+  }
+  .shell .rail {
+    scrollbar-width: thin;
+  }
+}
+@media (min-width: 1370px) {
+  .shell .quick {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .shell .quick button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: start;
+  }
+  .shell .quick span {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .shell .quick button svg:last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+@media (min-width: 1750px) {
+  body:has(.shell) main {
+    max-width: 1610px;
+    margin-inline: auto;
+  }
+  .shell .rail {
+    border-radius: 0 0 16px 16px;
+  }
+}
+@media (max-width: 940px) {
+  body:has(.shell) main {
+    margin: 16px auto 32px;
+  }
+  .shell .rail {
+    border-radius: 14px;
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .shell .railIdentity {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    gap: 9px;
+  }
+  .shell .rail .navToggle {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 10px;
+    background: #ffffff16;
+  }
+  .shell .rail nav,
+  .shell .rail select {
+    grid-column: 1/-1;
+  }
+  .shell .rail nav {
+    margin: 4px 0;
+  }
+  .shell .pageTop h1 {
+    font-size: 26px;
+  }
+  .welcome header {
+    justify-content: center;
+  }
+  .welcome header nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+  }
+}
+@media (max-width: 620px) {
+  .welcome .contactNav {
+    display: none;
+  }
+  .welcome .installLaunch {
+    font-size: 13px;
+    padding: 9px;
+    gap: 5px;
+  }
+  #root:has(.shell) > header {
+    height: auto;
+    gap: 5px;
+    padding: 10px 3%;
+  }
+  #root:has(.shell) .brandLogo {
+    width: clamp(110px, 35vw, 160px);
+  }
+  #root:has(.shell) header button,
+  #root:has(.shell) header .installLaunch {
+    padding: 9px 8px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .accountActions {
+    gap: 5px;
+  }
+  .shell .overview > div,
+  .shell .desk .servicePage > article {
+    padding: 20px;
+  }
+  .shell .quick {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .shell .quick button {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 9px;
+    font-size: 14px;
+    padding: 13px 10px;
+    overflow-wrap: anywhere;
+  }
+  .shell .quick button svg:last-child {
+    display: none;
+  }
+  .shell .quick small {
+    font-size: 12px;
+  }
+  .communityFacts {
+    font-size: 14px;
+    gap: 6px 9px;
+  }
+  .communityFacts span + span {
+    padding-left: 9px;
+  }
+  .shell .pageTop {
+    margin-bottom: 14px;
+  }
+}
+@media (max-width: 365px) {
+  .shell .quick {
+    grid-template-columns: 1fr;
+  }
+  .shell .quick button {
+    flex-direction: row;
+    align-items: center;
+  }
+  .welcome .installLaunch svg {
+    display: none;
+  }
+  .welcome header nav {
+    gap: 6px;
+    font-size: 13px;
+  }
+}

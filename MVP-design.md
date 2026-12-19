@@ -171,3 +171,7 @@ Admins maintain one optional household type and headcount per society, wing and 
 ## Public catalogue and branding
 
 The home, account and demo headers use the supplied PNG. The demo inlines it to remain portable. Each of the nine service cards opens a native modal dialog. Workspace styles take precedence over standalone project page widths. The public contact links use VITE_CONTACT_EMAIL and VITE_CONTACT_PHONE repository variables, with the phone supplied as ten Indian digits. These values are public in published builds.
+
+## Installed clients
+
+The hosted manifest, scoped navigation worker and install control support standalone browser installation. The worker supplies a connection error page for failed app navigations and does not cache API results or session data. Android uses a signed launcher with fixed destinations and browser-managed authentication. No app permissions or native JavaScript bridge are required. The dashboard bounds the content and illustration independently of viewport width.

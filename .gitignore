@@ -11,3 +11,10 @@ supabase/.branches/
 *.pem
 *.key
 *.tsbuildinfo
+
+android/out/
+*.jks
+*.p12
+*.keystore
+*.apk
+*.idsig

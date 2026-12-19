@@ -1,0 +1,8 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+ <shortcut android:shortcutId="announcements" android:shortcutShortLabel="@string/announcements" android:icon="@drawable/shield">
+  <intent android:action="in.societyshield.ANNOUNCEMENTS" android:targetPackage="in.societyshield.resident" android:targetClass="in.societyshield.resident.MainActivity"/>
+ </shortcut>
+ <shortcut android:shortcutId="documents" android:shortcutShortLabel="@string/documents" android:icon="@drawable/shield">
+  <intent android:action="in.societyshield.DOCUMENTS" android:targetPackage="in.societyshield.resident" android:targetClass="in.societyshield.resident.MainActivity"/>
+ </shortcut>
+</shortcuts>

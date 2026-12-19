@@ -115,3 +115,11 @@ In a signed-in test workspace, admins and committee members can add a PDF in Doc
 Eight stages summarise the developer route with page links to the [30 September 2026 order](https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202609301657141847.pdf). Dates are society inputs. Overdue uses the Indian calendar date. These are tracking aids only.
 
 PDF bytes (up to 5 MiB) live in a private PostgreSQL table so document metadata, content and audit entries commit together. RPCs check membership. RLS filters metadata. The member log combines append-only stage and version records without exposing raw audit actors. Corrections are new entries. Database administrators remain trusted. The client and database check file size and PDF prefix only. Use trusted fictional PDFs. Malware scanning, retention controls and larger object storage are pending.
+
+## Install SocietyShield
+
+Choose **Get the app** on Home. The installable web app opens the live workspace in a standalone window. On iPhone or iPad, use Safari's Share menu and Add to Home Screen. On compatible desktop and Android browsers use the install prompt or the browser menu.
+
+[Android APK v1.0](https://github.com/sakshikp1401-lab/SocietyShield/releases/download/android-v1.0/SocietyShield.apk) requires Android 8+ and a browser. This small launcher opens the live app in a Custom Tab or the default browser. Long-press the icon on supported launchers for Announcements and Documents. Both installation options require connectivity.
+
+Android builds use PowerShell 7, Android Studio JBR and SDK 36. Run android/build.ps1 with the original signing credentials on this Windows account. The CreateSigningKey switch is for a first build only. Keep the original signing key and password backed up securely outside the repository. Windows protects the local password file with DPAPI. Increment the version code and update the download URL for a new release.
