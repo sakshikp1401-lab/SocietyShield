@@ -142,7 +142,7 @@ export function Wings({
               {same && n > 1
                 ? hindi()
                   ? "सभी विंग"
-                  : "All wings"
+                  : tr("All wings")
                 : tr("Wing") + " " + (custom ? i + 1 : wingName(i))}
             </legend>
             <div className="layoutFields">
@@ -165,16 +165,18 @@ export function Wings({
         <p>
           {hindi()
             ? "भूतल के लिए 0 से शुरू करें (G01, G02)। पहली मंज़िल के लिए 1 से शुरू करें (101, 102)।"
-            : "Start at 0 for ground-floor flats G01, G02 or at 1 for 101, 102. Count every residential floor, including the first."}
+            : tr(
+                "Start at 0 for ground-floor flats G01, G02 or at 1 for 101, 102. Count every residential floor, including the first.",
+              )}
         </p>
         <button>{tr("Preview flats")}</button>
       </form>
       {preview.length > 0 && (
         <>
           <h3>
-            {preview.length} {hindi() ? "विंग" : "wings"} ·{" "}
+            {preview.length} {tr("wings")} ·{" "}
             {preview.reduce((sum, w) => sum + w.floors * w.perFloor, 0)}{" "}
-            {hindi() ? "फ्लैट" : "flats"}
+            {tr("flats")}
           </h3>
           <div className="wingPreview">
             {preview.map((w) => (
@@ -197,7 +199,7 @@ export function Wings({
               <p>
                 {hindi()
                   ? "यह पूर्वावलोकन है। सहेजने के लिए प्रशासक के रूप में लॉगिन करें।"
-                  : "Preview only. Sign in as an administrator to save."}
+                  : tr("Preview only. Sign in as an administrator to save.")}
               </p>
             )}
             <button
@@ -213,7 +215,7 @@ export function Wings({
           </div>
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{tr(error)}</p>}
     </details>
   );
 }

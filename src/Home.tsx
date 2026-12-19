@@ -1,3 +1,4 @@
+import { tr, Language, useLanguage } from "./language";
 import { InstallApp } from "./InstallApp";
 import { useEffect, useRef, useState } from "react";
 import { Brand, Footer } from "./Brand";
@@ -130,18 +131,18 @@ function ServiceDialog({
         <div className="flex justify-between items-center">
           <Icon className="serviceIcon" />
           <button
-            aria-label="Close details"
+            aria-label={tr("Close details")}
             onClick={() => ref.current?.close()}
           >
             <X size={21} />
           </button>
         </div>
-        <h2 id="serviceTitle">{title}</h2>
+        <h2 id="serviceTitle">{tr(title)}</h2>
         {details[title].map((text) => (
-          <p key={text}>{text}</p>
+          <p key={text}>{tr(text)}</p>
         ))}
         <a className="cta" href={workspaceUrl() + "?join=1"}>
-          Join SocietyShield <ArrowRight size={18} />
+          {tr("Join SocietyShield")} <ArrowRight size={18} />
         </a>
       </div>
     </dialog>
@@ -228,49 +229,52 @@ function Skyline() {
   );
 }
 export function Home() {
+  useLanguage();
   const base = workspaceUrl();
   const [active, select] = useState<Service | null>(null);
   return (
     <div className="welcome">
       <header>
         <Brand />
-        <nav aria-label="Main navigation">
-          <a href="#services">Services</a>
+        <Language />
+        <nav aria-label={tr("Main navigation")}>
+          <a href="#services">{tr("Services")}</a>
           <a className="contactNav" href="#contact">
-            Contact
+            {tr("Contact")}
           </a>
           <InstallApp />
-          <a href={base + "?login=1"}>Log in</a>
+          <a href={base + "?login=1"}>{tr("Log in")}</a>
           <a className="cta" href={base + "?join=1"}>
-            Sign up
+            {tr("Sign up")}
           </a>
         </nav>
       </header>
       <main>
         <section className="welcomeHero">
           <div>
-            <small>Cooperative housing · Maharashtra</small>
+            <small>{tr("Cooperative housing · Maharashtra")}</small>
             <h1>
-              Your society,
+              {tr("Your society,")}
               <br />
-              <em>in one place.</em>
+              <em>{tr("in one place.")}</em>
             </h1>
             <p>
-              Catch up on neighbourhood news, find society documents and follow
-              redevelopment from the first proposal to possession.
+              {tr(
+                "Catch up on neighbourhood news, find society documents and follow redevelopment from the first proposal to possession.",
+              )}
             </p>
             <div className="heroLinks">
               <a className="cta" href={base + "?join=1"}>
-                Join SocietyShield <ArrowRight size={18} />
+                {tr("Join SocietyShield")} <ArrowRight size={18} />
               </a>
               <a href={new URL("../demo/", base).href}>
-                Explore the redevelopment demo
+                {tr("Explore the redevelopment demo")}
               </a>
             </div>
           </div>
           <Skyline />
         </section>
-        <h2 id="services">Services for your society</h2>
+        <h2 id="services">{tr("Services for your society")}</h2>
         <section
           className="catalog grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
           aria-labelledby="services"
@@ -282,13 +286,13 @@ export function Home() {
                 type="button"
                 key={title}
                 aria-haspopup="dialog"
-                aria-label={title}
+                aria-label={tr(title)}
                 onClick={() => select(service)}
               >
                 <Icon className="serviceIcon" />
                 <ArrowUpRight className="serviceArrow" size={20} />
-                <strong>{title}</strong>
-                <span>{description}</span>
+                <strong>{tr(title)}</strong>
+                <span>{tr(description)}</span>
               </button>
             );
           })}

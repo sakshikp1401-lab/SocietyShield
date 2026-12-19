@@ -28,19 +28,20 @@ function Release() {
           rel="noreferrer"
           target="_blank"
         >
-          Source &amp; setup <ExternalLink size={16} />
+          {tr("Source & setup")} <ExternalLink size={16} />
         </a>
       </header>
       <main>
         <small>
           {hindi()
             ? "काल्पनिक सोसायटी · केवल देखने के लिए"
-            : "FICTIONAL SOCIETY · READ-ONLY DEMO"}
+            : tr("FICTIONAL SOCIETY · READ-ONLY DEMO")}
         </small>
         <h1>Sahyadri Gardens CHS</h1>
         <p className="intro">
-          Track redevelopment decisions, compare offers and see what still needs
-          an answer.
+          {tr(
+            "Track redevelopment decisions, compare offers and see what still needs an answer.",
+          )}
         </p>
         <Project guided />
       </main>

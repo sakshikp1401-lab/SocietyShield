@@ -78,21 +78,21 @@ export default function ParticipationPanel({
       if (error)
         throw Error(
           error.code === "23505"
-            ? "This date or consent document is already recorded."
+            ? tr("This date or consent document is already recorded.")
             : error.code === "23514"
-              ? "Check the values, attendance, decision and evidence."
+              ? tr("Check the values, attendance, decision and evidence.")
               : error.message,
         );
       if (action === "meeting") select("");
       say("Saved.");
       bump((x) => x + 1);
     } catch (err) {
-      say(err instanceof Error ? err.message : "Unable to save");
+      say(err instanceof Error ? err.message : tr("Unable to save"));
       wait(false);
     }
   };
-  const notice = <div role="status">{busy ? "Saving…" : msg}</div>;
-  if (!data) return msg ? notice : <p>Loading records…</p>;
+  const notice = <div role="status">{busy ? tr("Saving…") : msg}</div>;
+  if (!data) return msg ? notice : <p>{tr("Loading records…")}</p>;
   const { offers, questions, meetings, reviewers, entries } = data;
   const meeting = meetings.find((m) => m.id === selected) ?? meetings[0];
   const sources = docs.filter((d) => !d.restricted);
@@ -108,13 +108,15 @@ export default function ParticipationPanel({
                 ? "नोंदवलेल्या अटी मूळ कागदपत्राशी तपासा. रंगीत ओळींमध्ये फरक आहे किंवा माहिती अपूर्ण आहे. कोणतेही गुणांकन केलेले नाही."
                 : hindi()
                   ? "हर प्रस्ताव की शर्तें मूल दस्तावेज़ से मिलाएँ। रंगीन पंक्तियों में अंतर या अधूरी जानकारी है। कोई रैंकिंग नहीं दी गई है।"
-                  : "Compare recorded terms against the cited version. Shaded rows differ or have missing details. No score or ranking is assigned."}
+                  : tr(
+                      "Compare recorded terms against the cited version. Shaded rows differ or have missing details. No score or ranking is assigned.",
+                    )}
             </p>
             {offers.length ? (
               <div
                 className="sheet"
                 tabIndex={0}
-                aria-label="Scrollable developer comparison"
+                aria-label={tr("Scrollable developer comparison")}
               >
                 <table>
                   <thead>
@@ -178,7 +180,7 @@ export default function ParticipationPanel({
                       {offers.map((o) => (
                         <td key={o.id}>
                           {link(docs.find((v) => v.id === o.source)) ??
-                            "Refresh vault"}
+                            tr("Refresh vault")}
                         </td>
                       ))}
                     </tr>
@@ -186,13 +188,15 @@ export default function ParticipationPanel({
                 </table>
               </div>
             ) : (
-              <p>No proposals published.</p>
+              <p>{tr("No proposals published.")}</p>
             )}
             {staff && (
               <details>
                 <summary>{tr("Publish a proposal")}</summary>
                 {!sources.length ? (
-                  <p>Add a member-visible PDF in Document vault first.</p>
+                  <p>
+                    {tr("Add a member-visible PDF in Document vault first.")}
+                  </p>
                 ) : (
                   <form onSubmit={submit("offer")}>
                     <label>
@@ -200,7 +204,7 @@ export default function ParticipationPanel({
                       <input required name="developer" maxLength={100} />
                     </label>
                     <label>
-                      Member-visible source
+                      {tr("Member-visible source")}
                       <select required name="source" defaultValue="">
                         <option value="">{tr("Choose a version")}</option>
                         {sources.map((v) => (
@@ -211,8 +215,9 @@ export default function ParticipationPanel({
                       </select>
                     </label>
                     <p>
-                      Leave unspecified terms blank. Enter zero only when
-                      explicitly offered.
+                      {tr(
+                        "Leave unspecified terms blank. Enter zero only when explicitly offered.",
+                      )}
                     </p>
                     <div className="pairs">
                       {fields.map(([k, label]) => (
@@ -246,8 +251,8 @@ export default function ParticipationPanel({
           <>
             <h2>{mr ? "सभासदांचे प्रश्न" : tr("Member questions")}</h2>
             <p>
-              {questions.filter((q) => !q.answer).length} unanswered in this
-              view
+              {questions.filter((q) => !q.answer).length}{" "}
+              {tr("unanswered in this view")}
             </p>
             {db && (
               <form onSubmit={submit("ask")}>
@@ -257,12 +262,15 @@ export default function ParticipationPanel({
                     required
                     maxLength={1000}
                     name="question"
-                    placeholder="Which proposal or decision needs clarification?"
+                    placeholder={tr(
+                      "Which proposal or decision needs clarification?",
+                    )}
                   />
                 </label>
                 <p>
-                  Initially private. The committee can share the question and
-                  answer without your account ID. Omit personal details.
+                  {tr(
+                    "Initially private. The committee can share the question and answer without your account ID. Omit personal details.",
+                  )}
                 </p>
                 <button>{mr ? "प्रश्न पाठवा" : tr("Submit question")}</button>
               </form>
@@ -315,8 +323,9 @@ export default function ParticipationPanel({
                           value="yes"
                           defaultChecked={q.published}
                         />{" "}
-                        I reviewed both texts and approve sharing them with all
-                        society members.
+                        {tr(
+                          "I reviewed both texts and approve sharing them with all society members.",
+                        )}
                       </label>
                       <button>{tr("Save assignment or response")}</button>
                     </form>
@@ -342,7 +351,7 @@ export default function ParticipationPanel({
                     <input name="held" required type="date" max={today()} />
                   </label>
                   <label>
-                    Total society membership on this date
+                    {tr("Total society membership on this date")}
                     <input
                       name="total"
                       type="number"
@@ -352,8 +361,9 @@ export default function ParticipationPanel({
                     />
                   </label>
                   <p>
-                    Use the official membership count. The date and count are
-                    fixed after saving.
+                    {tr(
+                      "Use the official membership count. The date and count are fixed after saving.",
+                    )}
                   </p>
                   <button>{tr("Create meeting register")}</button>
                 </form>
@@ -424,7 +434,9 @@ function Simulation({ m, mr }: { m: Meeting; mr: boolean }) {
         <p>
           {mr
             ? "एकूण उपस्थिती कायम ठेवून प्रत्यक्ष उपस्थिती ५० करा."
-            : "Try 50 in person. The rest attend by eligible video. Total attendance and recorded decisions stay fixed."}
+            : tr(
+                "Try 50 in person. The rest attend by eligible video. Total attendance and recorded decisions stay fixed.",
+              )}
         </p>
         <button onClick={() => set(m.physical)}>
           {mr ? "मूळ आकडे" : tr("Reset example")}
@@ -438,8 +450,9 @@ function Overview({ meeting: m, mr }: { meeting: Meeting; mr: boolean }) {
   return (
     <>
       <p>
-        {m.recorded} of {m.total} entries recorded · {m.physical} in person ·{" "}
-        {m.video} eligible by video · {m.unknown} attendee decisions unknown
+        {m.recorded} of {m.total} {tr("entries recorded ·")} {m.physical}{" "}
+        {tr("in person ·")} {m.video} {tr("eligible by video ·")} {m.unknown}{" "}
+        {tr("attendee decisions unknown")}
       </p>
       <div className="metrics">
         {checks(m).map((c) => (
@@ -475,9 +488,9 @@ function Overview({ meeting: m, mr }: { meeting: Meeting; mr: boolean }) {
         ))}
       </div>
       <p>
-        Each card shows the recorded count against the minimum. Quorum uses two
-        thirds of total membership. Physical presence and approvals each use 51%
-        of the total.
+        {tr(
+          "Each card shows the recorded count against the minimum. Quorum uses two thirds of total membership. Physical presence and approvals each use 51% of the total.",
+        )}
       </p>
       <article>
         <small>{mr ? "लेखी संमतीपत्रे" : tr("Written consent documents")}</small>
@@ -489,24 +502,27 @@ function Overview({ meeting: m, mr }: { meeting: Meeting; mr: boolean }) {
               : m.consents + " of " + m.approved + " on file"}
         </h2>
         <progress
-          aria-label="Consent documents received"
+          aria-label={tr("Consent documents received")}
           value={m.consents}
           max={m.approved || 1}
         />
         <p>
-          {m.approved - m.consents} approving members without a linked file.
-          Letters do not add approvals.
+          {m.approved - m.consents}{" "}
+          {tr(
+            "approving members without a linked file. Letters do not add approvals.",
+          )}
         </p>
       </article>
       <p>
-        For tracking existing records only. Verify video eligibility and meeting
-        procedure independently. These counts do not certify a resolution.{" "}
+        {tr(
+          "For tracking existing records only. Verify video eligibility and meeting procedure independently. These counts do not certify a resolution.",
+        )}{" "}
         <a
           target="_blank"
           rel="noreferrer"
           href="https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202609301657141847.pdf#page=3"
         >
-          Order pp. 3–4
+          {tr("Order pp. 3–4")}
         </a>
       </p>
     </>
@@ -536,12 +552,12 @@ function Register({
   }
   return (
     <article>
-      <small>Restricted register · Staff only</small>
+      <small>{tr("Restricted register · Staff only")}</small>
       <h3>{code ? "Correct " + code : tr("Record attendance")}</h3>
       <p>
-        Use one stable society register code per person. Only record video
-        attendance after verifying eligibility. Link individual written letters
-        from the restricted vault after the decision.
+        {tr(
+          "Use one stable society register code per person. Only record video attendance after verifying eligibility. Link individual written letters from the restricted vault after the decision.",
+        )}
       </p>
       <form
         key={code}
@@ -578,7 +594,9 @@ function Register({
             }}
           >
             {["Physical", "Eligible video", "Absent"].map((k) => (
-              <option key={k}>{k}</option>
+              <option key={k} value={k}>
+                {tr(k)}
+              </option>
             ))}
           </select>
         </label>
@@ -589,12 +607,12 @@ function Register({
             value={decision}
             onChange={(e) => decide(e.target.value)}
           >
-            <option>Unrecorded</option>
+            <option value="Unrecorded">{tr("Unrecorded")}</option>
             {attendance !== "Absent" && (
               <>
-                <option>Approved</option>
-                <option>Against</option>
-                <option>Abstained</option>
+                <option value="Approved">{tr("Approved")}</option>
+                <option value="Against">{tr("Against")}</option>
+                <option value="Abstained">{tr("Abstained")}</option>
               </>
             )}
           </select>
@@ -603,7 +621,7 @@ function Register({
           <label>
             {tr("Written consent")}
             <select name="consent" defaultValue={current?.consent ?? ""}>
-              <option value="">Pending</option>
+              <option value="">{tr("Pending")}</option>
               {docs.map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.title} · v{v.revision}
@@ -615,7 +633,7 @@ function Register({
         <button>{tr("Save entry")}</button>
         {code && (
           <button type="button" className="paper" onClick={() => edit()}>
-            Cancel correction
+            {tr("Cancel correction")}
           </button>
         )}
       </form>
@@ -625,10 +643,10 @@ function Register({
           {e.consent
             ? link(docs.find((v) => v.id === e.consent))
             : e.decision === "Approved"
-              ? " · Consent pending"
+              ? tr("· Consent pending")
               : ""}
           <button className="paper" onClick={() => edit(e)}>
-            Edit {e.code}
+            {tr("Edit")} {e.code}
           </button>
         </div>
       ))}

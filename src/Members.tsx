@@ -49,10 +49,12 @@ export function Inbox({
   }
   return (
     <>
-      {msg && <p role="alert">{msg}</p>}
+      {msg && <p role="alert">{tr(msg)}</p>}
       {items.map((i) => (
         <article key={i.id}>
-          <small>Society invitation · {i.role}</small>
+          <small>
+            {tr("Society invitation ·")} {tr(i.role)}
+          </small>
           <h2>{i.name}</h2>
           <button onClick={() => accept(i)}>{tr("Accept invitation")}</button>
         </article>
@@ -137,7 +139,7 @@ export function Members({
     if (error) {
       say(
         error.code === "23505"
-          ? "An invitation is already pending."
+          ? tr("An invitation is already pending.")
           : error.message,
       );
       return false;
@@ -150,7 +152,7 @@ export function Members({
       const pending = (data as Desk).pending.find((p) => p.email === address);
       if (pending) await send(pending.id);
       else say("Check the pending invitations list.");
-    } else say(op === "cancel" ? "Invitation cancelled." : "");
+    } else say(op === "cancel" ? tr("Invitation cancelled.") : "");
     return true;
   }
   useEffect(() => {
@@ -182,7 +184,8 @@ export function Members({
       person("");
     }
     notify(
-      error?.message ?? (hindi() ? "फ्लैट आवंटित किया गया।" : "Flat assigned."),
+      error?.message ??
+        (hindi() ? "फ्लैट आवंटित किया गया।" : tr("Flat assigned.")),
     );
     wait(false);
   }
@@ -212,7 +215,7 @@ export function Members({
             notify(
               hindi()
                 ? "फ्लैट बन गए हैं।"
-                : "Flats created. Select a flat to assign a member.",
+                : tr("Flats created. Select a flat to assign a member."),
             );
           }}
         />
@@ -220,8 +223,8 @@ export function Members({
       {reload && currentWing && (
         <details className="directory" open>
           <summary>
-            {tr("Flat directory")} · {blocks.length} {hindi() ? "विंग" : "wings"}{" "}
-            · {units.length} {hindi() ? "फ्लैट" : "flats"}
+            {tr("Flat directory")} · {blocks.length} {tr("wings")} ·{" "}
+            {units.length} {tr("flats")}
           </summary>
           <select
             aria-label={tr("Wing")}
@@ -273,7 +276,7 @@ export function Members({
                   <p key={l.user_id}>
                     {names?.[l.user_id] ||
                       desk.members.find((p) => p.id === l.user_id)?.name ||
-                      "Name pending"}
+                      tr("Name pending")}
                   </p>
                 ))}
               <select
@@ -294,11 +297,11 @@ export function Members({
                 (p) => !names?.[p.id]?.trim() && !p.name?.trim(),
               ) && (
                 <p>
-                  Only named members can be selected. Save your name in{" "}
+                  {tr("Only named members can be selected. Save your name in")}{" "}
                   <a href="?page=profile" className="underline">
-                    My profile
+                    {tr("My profile")}
                   </a>{" "}
-                  or ask the member to complete theirs.
+                  {tr("or ask the member to complete theirs.")}
                 </p>
               )}
               <div className="actions">
@@ -325,13 +328,13 @@ export function Members({
               />
             </>
           )}
-          <div role="status">{directoryMsg}</div>
+          <div role="status">{tr(directoryMsg)}</div>
         </details>
       )}
       <details ref={formRef} className="roster">
         <summary>
-          <UserPlus size={20} /> Add member · {desk.members.length} active ·{" "}
-          {desk.pending.length} invitations
+          <UserPlus size={20} /> {tr("Add member ·")} {desk.members.length}{" "}
+          {tr("active ·")} {desk.pending.length} {tr("invitations")}
         </summary>
         <form onSubmit={invite}>
           <div className="tiles">
@@ -383,18 +386,23 @@ export function Members({
               flat={chosen?.label}
               hint={
                 units.length
-                  ? "Select a flat above to allow tenant invitations. You can invite an owner without a flat and assign one later."
-                  : "Add wings and flats first to enable tenant invitations. You can still invite a member now."
+                  ? tr(
+                      "Select a flat above to allow tenant invitations. You can invite an owner without a flat and assign one later.",
+                    )
+                  : tr(
+                      "Add wings and flats first to enable tenant invitations. You can still invite a member now.",
+                    )
               }
             />
           </div>
           <p>
-            We email the invitation automatically. New members set a password
-            before joining. Invitations expire after seven days.
+            {tr(
+              "We email the invitation automatically. New members set a password before joining. Invitations expire after seven days.",
+            )}
           </p>
           <button disabled={busy}>{tr("Add member")}</button>
         </form>
-        <p role="status">{msg}</p>
+        <p role="status">{tr(msg)}</p>
         {desk.pending.map((p) => {
           const text =
             "Join " +
@@ -411,15 +419,17 @@ export function Members({
           return (
             <div key={p.id} className="person">
               <b>
-                {p.name} · {p.role}
+                {p.name} · {tr(p.role)}
               </b>{" "}
               {p.unit} · {p.email}
               {Date.parse(p.expires) > Date.now() ? (
                 <>
-                  <p>Pending · expires {displayDate(p.expires)}</p>
+                  <p>
+                    {tr("Pending · expires")} {displayDate(p.expires)}
+                  </p>
                   <div className="actions">
                     <button disabled={busy} onClick={() => send(p.id)}>
-                      Resend invitation
+                      {tr("Resend invitation")}
                     </button>
                     <button
                       onClick={() =>
@@ -444,8 +454,9 @@ export function Members({
                   </div>
                   {["localhost", "127.0.0.1"].includes(location.hostname) && (
                     <p>
-                      Local preview only. This address works on this computer.
-                      Use a deployed address for other devices.
+                      {tr(
+                        "Local preview only. This address works on this computer. Use a deployed address for other devices.",
+                      )}
                     </p>
                   )}
                 </>
@@ -465,7 +476,7 @@ export function Members({
         <h3>{tr("Active members")}</h3>
         {desk.members.map((p) => (
           <div className="person" key={p.id}>
-            {names?.[p.id] || p.name || "Name pending"} · {p.role}{" "}
+            {names?.[p.id] || p.name || tr("Name pending")} · {tr(p.role)}{" "}
             {unitOf(p.id) || p.unit}
             {reload && (
               <Resident

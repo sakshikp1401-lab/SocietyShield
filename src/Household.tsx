@@ -1,3 +1,4 @@
+import { tr } from "./language";
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -53,21 +54,24 @@ export function Household({
             society_id: sid,
             building_id: building,
             flat,
-            household_type: kind,
+            household_type: kind || null,
             residents: kind === "Vacant" ? 0 : Number(count),
           })
           .select("residents")
           .single();
         setMessage(
-          error ? "Unable to save household details." : "Household saved.",
+          error
+            ? tr("Unable to save household details.")
+            : tr("Household saved."),
         );
         setReady(true);
       }}
     >
-      <h3>Household details</h3>
+      <h3>{tr("Household details")}</h3>
       <p className="text-sm">
-        Only society admins can see these details. Count everyone living here,
-        including residents without accounts.
+        {tr(
+          "Only admins can see the household type. Residents can update the count for their own flat.",
+        )}
       </p>
       <fieldset
         disabled={!ready}
@@ -75,23 +79,24 @@ export function Household({
         onChange={() => setMessage("")}
       >
         <label>
-          Household type
+          {tr("Household type")}
           <select
-            required
             value={kind}
             onChange={(e) => {
               setKind(e.target.value);
               if (e.target.value === "Vacant") setCount("");
             }}
           >
-            <option value="">Not recorded</option>
+            <option value="">{tr("Not recorded")}</option>
             {["Family", "Bachelors", "Other", "Vacant"].map((v) => (
-              <option key={v}>{v}</option>
+              <option key={v} value={v}>
+                {tr(v)}
+              </option>
             ))}
           </select>
         </label>
         <label>
-          Number of residents
+          {tr("Number of residents")}
           <input
             type="number"
             min={kind === "Vacant" ? 0 : 1}
@@ -102,7 +107,7 @@ export function Household({
             onChange={(e) => setCount(e.target.value)}
           />
         </label>
-        <button>Save household</button>
+        <button>{tr("Save household")}</button>
       </fieldset>
       <p role="status">{message}</p>
     </form>

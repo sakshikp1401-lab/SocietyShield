@@ -63,7 +63,7 @@ export default function Tour({
   return (
     <aside
       className="tour"
-      aria-label="Guided tour"
+      aria-label={tr("Guided tour")}
       lang={mr ? "mr" : hindi() ? "hi" : "en"}
     >
       <div aria-live="polite">
@@ -100,7 +100,10 @@ export default function Tour({
       </div>
       <div className="actions">
         {index > 0 && (
-          <button aria-label="Previous step" onClick={() => move(index - 1)}>
+          <button
+            aria-label={tr("Previous step")}
+            onClick={() => move(index - 1)}
+          >
             <ArrowLeft size={16} />
           </button>
         )}

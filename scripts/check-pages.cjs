@@ -49,6 +49,7 @@ const base = process.argv[2] || "http://localhost:4173/";
             },
           ],
           member_units: [],
+          flat_nameplates: [{building:"b",flat:"201",name:"Test Resident"}],
           residency: [],
           buildings: [{ id: "b", name: "B" }],
           flats: [{ building_id: "b", number: "201" }],
@@ -112,14 +113,24 @@ const base = process.argv[2] || "http://localhost:4173/";
       await go("announcements");
       await page.locator(".compose").click();
       await page.getByLabel("Birthday or celebration").check();
-      await page.getByLabel("Subject").fill("Birthday party");
+      await page.getByLabel("Subject", { exact: true }).fill("Birthday party");
       await page
         .getByLabel("Announcement", { exact: true })
         .fill("Saturday in the clubhouse");
+      await page.getByText("Add translations (optional)", { exact: true }).click();
+      await page.locator("[name=hiTitle]").fill("उत्सव");
+      await page.locator("[name=hiBody]").fill("शनिवार को मिलते हैं");
       await page.getByText("Publish announcement").click();
       await page.getByText("Saturday in the clubhouse").waitFor();
       assert.equal(posts[0].kind, "Notice");
       assert.equal(posts[0].society_id, "test");
+      await page.getByRole("button",{name:"हिन्दी",exact:true}).click();
+      await page.getByText("शनिवार को मिलते हैं").first().waitFor();
+      await fit();
+      await page.getByRole("button",{name:"English",exact:true}).click();
+      await go("home");
+      await page.getByText("Saturday in the clubhouse").waitFor();
+      await go("announcements");
       await fit();
       await go("profile");
       await page.locator(".identity").waitFor();
@@ -129,6 +140,7 @@ const base = process.argv[2] || "http://localhost:4173/";
       await page.reload();
       await page.locator(".compose").waitFor();
       await go("society");
+      await page.getByText("Test Resident").first().waitFor();
       await page.getByText(/Get directions/).waitFor();
       await fit();
       await go("documents");

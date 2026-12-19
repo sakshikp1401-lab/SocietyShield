@@ -113,6 +113,12 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await db.exec(
       readFileSync("supabase/migrations/20261219000200_households.sql", "utf8"),
     );
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/20261219000300_resident_directory.sql",
+        "utf8",
+      ),
+    );
     const session = async (method: string) =>
       db.query("select set_config('request.jwt.claims',$1,false)", [
         JSON.stringify({ amr: [{ method }] }),
@@ -433,18 +439,48 @@ test("two societies, three roles, scoped inserts and protected audit history", a
         { name: "Demo Admin", office: "Secretary", flat: "North · G02" },
       ],
     });
+    const countAt = (s: string, n: number | null) =>
+      db.query("select my_household($1,$2) total", [s, n]);
+    await expect(countAt(b, 4)).rejects.toThrow(/Membership/);
+    await expect(countAt(a, 0)).rejects.toThrow();
+    await expect(db.query("select flat_nameplates($1)", [b])).rejects.toThrow(
+      /Membership/,
+    );
+    expect((await countAt(a, 4)).rows).toEqual([{ total: 4 }]);
+    expect((await countAt(a, 3)).rows).toEqual([{ total: 3 }]);
+    const plates = (
+      await db.query<{ plates: { name: string; flat: string }[] }>(
+        "select flat_nameplates($1) plates",
+        [a],
+      )
+    ).rows[0].plates;
+    expect(plates.filter((v) => v.flat === "G02").map((v) => v.name)).toEqual(
+      expect.arrayContaining(["Demo Admin", "Demo Resident"]),
+    );
+    expect(Object.keys(plates[0]).sort()).toEqual(["building", "flat", "name"]);
+    await as(0);
+    expect(
+      await rows("select residents from flat_households where flat='G01'"),
+    ).toEqual([{ residents: 2 }]);
+    await as(3);
     await expect(household(a, "Family", 3)).rejects.toThrow();
     expect(await rows("select * from flat_households")).toEqual([]);
     const notice = (tags: string[]) =>
       db.query(
-        "insert into board_entries(society_id,kind,title,body,categories) values($1,'Notice','Test','Details',$2)",
-        [a, tags],
+        "insert into board_entries(society_id,kind,title,body,categories,original_language,translations) values($1,'Notice','Test','Details',$2,'en',$3)",
+        [a, tags, JSON.stringify({ hi: { title: "सूचना", body: "पानी" } })],
       );
     await expect(notice(["Invalid"])).rejects.toThrow();
     await expect(
       db.query(
         "insert into board_entries(society_id,kind,title,body,posted_flat) values($1,'Notice','Test','Details','Fake')",
         [a],
+      ),
+    ).rejects.toThrow();
+    await expect(
+      db.query(
+        "insert into board_entries(society_id,kind,title,body,original_language,translations) values($1,'Notice','Test','Details','en',$2)",
+        [a, JSON.stringify({ en: { body: "override" } })],
       ),
     ).rejects.toThrow();
     await notice(["Event", "Celebration"]);

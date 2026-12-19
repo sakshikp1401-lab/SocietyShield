@@ -1,3 +1,4 @@
+import { tr } from "./language";
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 type Reading = {
@@ -118,17 +119,17 @@ export function Utilities({
     grid = values.find((v) => v.kind === "power");
   return (
     <section>
-      <p>Society staff can post supply schedules in Announcements.</p>
+      <p>{tr("Society staff can post supply schedules in Announcements.")}</p>
       {offline && (
         <p role="alert">
-          Couldn’t refresh readings. Check the time of the last update.
+          {tr("Couldn’t refresh readings. Check the time of the last update.")}
         </p>
       )}
       <div aria-live="polite">
         {water ? (
           tank ? (
             <p>
-              Water tank · {tank.level_percent}% · {tank.state}{" "}
+              {tr("Water tank ·")} {tank.level_percent}% · {tank.state}{" "}
               <progress
                 className="block w-full"
                 max={100}
@@ -136,26 +137,27 @@ export function Utilities({
               />
               {stamp(tank.observed_at)}
               {Date.now() - Date.parse(tank.observed_at) > 900000
-                ? " · Reading overdue"
+                ? tr("· Reading overdue")
                 : ""}
             </p>
           ) : (
-            <p>Awaiting the first tank reading.</p>
+            <p>{tr("Awaiting the first tank reading.")}</p>
           )
         ) : (
-          <p>Water sensor monitoring is off.</p>
+          <p>{tr("Water sensor monitoring is off.")}</p>
         )}
         <p>
           {grid
-            ? "Last electricity update · " +
+            ? tr("Last electricity update ·") +
+              " " +
               grid.state +
               " · " +
               stamp(grid.observed_at)
-            : "No automatic electricity update received."}
+            : tr("No automatic electricity update received.")}
         </p>
         {alerts.length > 0 && (
           <details open>
-            <summary>Recent alerts</summary>
+            <summary>{tr("Recent alerts")}</summary>
             {alerts.map((a) => (
               <p key={a.id}>
                 {a.message}
@@ -172,11 +174,13 @@ export function Utilities({
         target="_blank"
         rel="noreferrer"
       >
-        MSEDCL outage dashboard ↗
+        {tr("MSEDCL outage dashboard ↗")}
       </a>
       {supported && (
         <button className="link" onClick={toggle}>
-          {enabled ? "Turn off browser alerts" : "Enable alerts while open"}
+          {enabled
+            ? tr("Turn off browser alerts")
+            : tr("Enable alerts while open")}
         </button>
       )}
       {error && <p>{error}</p>}

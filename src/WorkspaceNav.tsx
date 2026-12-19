@@ -1,3 +1,4 @@
+import { tr } from "./language";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Home,
@@ -86,7 +87,7 @@ export function WorkspaceNav({
           <div>
             <b>{name}</b>
             <div className="capitalize text-sm">
-              {role}
+              {tr(role)}
               {flat ? " · " + flat : ""}
             </div>
           </div>
@@ -97,9 +98,9 @@ export function WorkspaceNav({
           aria-expanded={open}
           onClick={() => toggle(!open)}
         >
-          {open ? <X /> : <Menu />} {ix === 1 ? "Menu" : "मेनू"}
+          {open ? <X /> : <Menu />} {ix === 1 ? tr("Menu") : "मेनू"}
         </button>
-        <nav aria-label="Workspace" data-open={open}>
+        <nav aria-label={tr("Workspace")} data-open={open}>
           {pages.map(([p, en, hi, mr, Icon]) =>
             p === "members" && !admin ? null : (
               <a
@@ -137,7 +138,6 @@ export function Overview({
   admin,
   count,
   wings,
-  active,
 }: {
   name: string;
   flat: string;
@@ -145,27 +145,32 @@ export function Overview({
   admin: boolean;
   count: number;
   wings: number;
-  active: boolean;
 }) {
   return (
     <>
       <section className="overview">
         <div>
-          <small>YOUR COMMUNITY</small>
+          <small>{tr("YOUR COMMUNITY")}</small>
           <h2>{name}</h2>
           <div className="communityFacts">
-            {flat && <span>My flat · {flat}</span>}
+            {flat && (
+              <span>
+                {tr("My flat ·")} {flat}
+              </span>
+            )}
             <span>
-              {wings} {wings === 1 ? "wing" : "wings"}
+              {wings} {tr(wings === 1 ? "wing" : "wings")}
             </span>
             <span>
-              {count} {count === 1 ? "flat" : "flats"}
+              {count} {tr(count === 1 ? "flat" : "flats")}
             </span>
           </div>
           <button
             onClick={() => go(admin && !count ? "members" : "announcements")}
           >
-            {admin && !count ? "Set up wings & flats" : "View announcements"}
+            {admin && !count
+              ? tr("Set up wings & flats")
+              : tr("View announcements")}
             <ChevronRight size={17} />
           </button>
         </div>
@@ -187,6 +192,18 @@ export function Overview({
           <path d="M0 177 Q77 144 130 182 T280 162V192H0Z" fill="#0a6575" />
         </svg>
       </section>
+    </>
+  );
+}
+export function QuickLinks({
+  go,
+  active,
+}: {
+  go: (p: Page) => void;
+  active: boolean;
+}) {
+  return (
+    <>
       <div className="quick">
         {pages
           .filter(([p]) =>
@@ -196,17 +213,17 @@ export function Overview({
             <button key={p} onClick={() => go(p)}>
               <Icon />
               <span>
-                {label}
+                {tr(label)}
                 <small>
                   {p === "redevelopment"
                     ? active
-                      ? "Timeline & evidence"
-                      : "Service options"
+                      ? tr("Timeline & evidence")
+                      : tr("Service options")
                     : p === "documents"
-                      ? "Files & activity"
+                      ? tr("Files & activity")
                       : p === "utilities"
-                        ? "Supply updates"
-                        : "Address & directions"}
+                        ? tr("Supply updates")
+                        : tr("Address & directions")}
                 </small>
               </span>
               <ArrowUpRight size={17} />
@@ -269,20 +286,20 @@ export function SocietyMap({
       : null;
   async function save(value: string | null) {
     const r = await db.rpc("set_society_map", { sid, embed: value });
-    say(r.error?.message ?? "Map updated.");
+    say(r.error?.message ?? tr("Map updated."));
     if (!r.error) reload();
   }
   return (
     <article>
       <small>
-        <MapPin size={18} /> LOCATION
+        <MapPin size={18} /> {tr("LOCATION")}
       </small>
       <h2>{name}</h2>
-      <p>{address || "Address not recorded"}</p>
+      <p>{address || tr("Address not recorded")}</p>
       {src && (
         <iframe
           src={src}
-          title="Society on Google Maps"
+          title={tr("Society on Google Maps")}
           width="100%"
           height="325"
           className="rounded-xl"
@@ -297,22 +314,25 @@ export function SocietyMap({
           target="_blank"
           rel="noreferrer"
         >
-          Open Google Maps ↗
+          {tr("Open Google Maps ↗")}
         </a>
         <a
           href={"https://www.google.com/maps/dir/?api=1&destination=" + q}
           target="_blank"
           rel="noreferrer"
         >
-          Get directions ↗
+          {tr("Get directions ↗")}
         </a>
       </div>
       {admin && (
         <details>
-          <summary>{embed ? "Edit map" : "Add a map to this page"}</summary>
+          <summary>
+            {embed ? tr("Edit map") : tr("Add a map to this page")}
+          </summary>
           <p>
-            In Google Maps, select your society, choose Share → Embed a map →
-            Copy HTML, then paste it below.
+            {tr(
+              "In Google Maps, select your society, choose Share → Embed a map → Copy HTML, then paste it below.",
+            )}
           </p>
           <form
             onSubmit={(e) => {
@@ -326,18 +346,18 @@ export function SocietyMap({
           >
             <input
               name="map"
-              aria-label="Google Maps embed code"
+              aria-label={tr("Google Maps embed code")}
               required
               maxLength={7500}
             />
-            <button>Save map</button>
+            <button>{tr("Save map")}</button>
           </form>
           {embed && (
             <button className="link" onClick={() => save(null)}>
-              Remove map
+              {tr("Remove map")}
             </button>
           )}
-          <p role="status">{msg}</p>
+          <p role="status">{tr(msg)}</p>
         </details>
       )}
     </article>

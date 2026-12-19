@@ -1,3 +1,5 @@
+import { messages } from "./messages";
+import { marathiLabels } from "./marathi";
 import { useSyncExternalStore } from "react";
 export type Locale = "en" | "mr" | "hi";
 const names = { en: "English", mr: "मराठी", hi: "हिन्दी" };
@@ -21,7 +23,7 @@ export const useLanguage = () => useSyncExternalStore(watch, () => current);
 export function Language() {
   const locale = useLanguage();
   return (
-    <div className="languages" role="group" aria-label="Language">
+    <div className="languages" role="group" aria-label={tr("Language")}>
       {(Object.keys(names) as Locale[]).map((k) => (
         <button
           key={k}
@@ -49,11 +51,15 @@ export function workspaceUrl() {
   return new URL(import.meta.env.BASE_URL, location.origin).href;
 }
 export function tr(value: string, marathi?: string) {
-  return current === "hi"
-    ? (hi[value] ?? value)
-    : current === "mr"
-      ? (marathi ?? value)
-      : value;
+  if (current === "en") return value;
+  const local = Object.hasOwn(messages, value) ? messages[value] : undefined;
+  if (current === "hi")
+    return local?.[0] ?? (Object.hasOwn(hi, value) ? hi[value] : value);
+  return (
+    marathi ??
+    local?.[1] ??
+    (Object.hasOwn(marathiLabels, value) ? marathiLabels[value] : value)
+  );
 }
 export const hindi = () => current === "hi";
 const hi: Record<string, string> = {

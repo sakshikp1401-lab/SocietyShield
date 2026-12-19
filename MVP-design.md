@@ -175,3 +175,8 @@ The home, account and demo headers use the supplied PNG. The demo inlines it to 
 ## Installed clients
 
 The hosted manifest, scoped navigation worker and install control support standalone browser installation. The worker supplies a connection error page for failed app navigations and does not cache API results or session data. Android uses a signed launcher with fixed destinations and browser-managed authentication. No app permissions or native JavaScript bridge are required. The dashboard bounds the content and illustration independently of viewport width.
+
+### Resident directory and multilingual community board
+The database resolves the logged-in resident's assigned flat for my_household. Residents sharing a flat update one optional count. Household type remains an administrator field and can be unknown. flat_nameplates exposes only assigned names and flat coordinates within the caller's society. The directory refreshes on return and every 30 seconds while open.
+
+Notice authors select the original language and may supply additional title and body pairs. The reader prefers authored text, then tries the browser's on-device translator. The original remains available. No translation service receives resident text. Older notices use a script and vocabulary heuristic. Interface labels are translated locally while stored enum values remain stable. The home feed shows three recent posts once each. The announcements board groups posts under every selected category.

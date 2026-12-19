@@ -1,6 +1,13 @@
+import { Directory } from "./Directory";
 import { InstallApp } from "./InstallApp";
 import { Brand, Footer } from "./Brand";
-import { WorkspaceNav, Overview, SocietyMap, usePage } from "./WorkspaceNav";
+import {
+  WorkspaceNav,
+  Overview,
+  SocietyMap,
+  QuickLinks,
+  usePage,
+} from "./WorkspaceNav";
 import { Services } from "./Services";
 import { Register } from "./Places";
 import { Home } from "./Home";
@@ -66,7 +73,7 @@ function Application() {
       ? "पासवर्ड सेट करें"
       : lang === "mr"
         ? "पासवर्ड सेट करा"
-        : "Set password";
+        : tr("Set password");
   useEffect(() => {
     const auth = db?.auth.onAuthStateChange((event, s) => {
       setUser(s?.user.id ?? "");
@@ -99,7 +106,8 @@ function Application() {
     !route.has("invite") &&
     !route.has("page")
   ) {
-    if (!ready) return <main role="status">Opening SocietyShield…</main>;
+    if (!ready)
+      return <main role="status">{tr("Opening SocietyShield…")}</main>;
     return <Home />;
   }
   return (
@@ -120,7 +128,7 @@ function Application() {
           <button onClick={() => setDemo(false)}>{tr("Exit preview")}</button>
         ) : (
           <a className="text-sm font-semibold" href={import.meta.env.BASE_URL}>
-            Home
+            {tr("Home")}
           </a>
         )}
       </header>
@@ -158,20 +166,28 @@ function Application() {
           <>
             <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] items-center">
               <section>
-                <small>{joining ? "JOIN SOCIETYSHIELD" : "MEMBER LOGIN"}</small>
+                <small>
+                  {joining ? tr("JOIN SOCIETYSHIELD") : tr("MEMBER LOGIN")}
+                </small>
                 <h1>
-                  {joining ? "Start with your email." : "Welcome back"}
+                  {joining ? tr("Start with your email.") : tr("Welcome back")}
                   <br />
                   <em>
-                    {joining ? "Set your password next." : "to SocietyShield."}
+                    {joining
+                      ? tr("Set your password next.")
+                      : tr("to SocietyShield.")}
                   </em>
                 </h1>
                 <p>
                   {joining
-                    ? "Open your verification email, set a password, then sign in to register or join your society."
+                    ? tr(
+                        "Open your verification email, set a password, then sign in to register or join your society.",
+                      )
                     : hindi()
                       ? "पहले प्रस्ताव से कब्ज़े तक अपनी सोसायटी के पुनर्विकास की जानकारी एक जगह देखें।"
-                      : "Sign in to see announcements, society documents, utility alerts and redevelopment updates."}
+                      : tr(
+                          "Sign in to see announcements, society documents, utility alerts and redevelopment updates.",
+                        )}
                 </p>
                 <button className="link" onClick={() => setDemo(true)}>
                   {tr("Explore a sample society")} <ArrowRight size={18} />
@@ -180,7 +196,9 @@ function Application() {
                   aria-expanded={trySetup}
                   onClick={() => showSetup(!trySetup)}
                 >
-                  {hindi() ? "विंग और फ्लैट बनाकर देखें" : "Try wing & flat setup"}
+                  {hindi()
+                    ? "विंग और फ्लैट बनाकर देखें"
+                    : tr("Try wing & flat setup")}
                 </button>
               </section>
               <article>
@@ -195,8 +213,9 @@ function Application() {
                 ) : (
                   <>
                     <p>
-                      Sign-in needs a Supabase connection. You can still explore
-                      the fictional workspace.
+                      {tr(
+                        "Sign-in needs a Supabase connection. You can still explore the fictional workspace.",
+                      )}
                     </p>
                     <button onClick={() => setDemo(true)}>
                       {tr("Open preview")} <ArrowRight size={18} />
@@ -216,7 +235,7 @@ function Application() {
 function Preview() {
   return (
     <section>
-      <small>FICTIONAL PREVIEW · READ ONLY</small>
+      <small>{tr("FICTIONAL PREVIEW · READ ONLY")}</small>
       <h1>Sahyadri Gardens CHS</h1>
       <Project />
     </section>
@@ -357,18 +376,18 @@ function Workspace({
   }
 
   if (!db || !loaded)
-    return <p role="status">{msg || "Opening your workspace…"}</p>;
+    return <p role="status">{msg || tr("Opening your workspace…")}</p>;
   const connect = (
     <>
       {loaded && (
         <details open>
-          <summary>Choose how to get started</summary>
+          <summary>{tr("Choose how to get started")}</summary>
           <div className="grid md:grid-cols-2 gap-4 my-5">
             <button onClick={() => choose("register")}>
-              Register your society <ArrowRight />
+              {tr("Register your society")} <ArrowRight />
             </button>
             <button onClick={() => choose("join")}>
-              Join a society <ArrowRight />
+              {tr("Join a society")} <ArrowRight />
             </button>
           </div>
           {choice === "register" && (
@@ -396,10 +415,11 @@ function Workspace({
           )}
           {choice === "join" && db && (
             <article>
-              <h2>Join a society</h2>
+              <h2>{tr("Join a society")}</h2>
               <p>
-                Use the email your administrator invited. If no invitation
-                appears, ask them to invite you from your flat in the directory.
+                {tr(
+                  "Use the email your administrator invited. If no invitation appears, ask them to invite you from your flat in the directory.",
+                )}
               </p>
               <Inbox
                 db={db}
@@ -421,8 +441,8 @@ function Workspace({
   if (!current)
     return (
       <section>
-        {!list.length ? connect : "Opening society…"}
-        <p role="status">{msg}</p>
+        {!list.length ? connect : tr("Opening society…")}
+        <p role="status">{tr(msg)}</p>
       </section>
     );
   const society = current.societies,
@@ -440,7 +460,7 @@ function Workspace({
         <>
           {list.length > 1 && (
             <select
-              aria-label="Society"
+              aria-label={tr("Society")}
               value={sid}
               onChange={(e) => {
                 setBlocks([]);
@@ -452,7 +472,7 @@ function Workspace({
             >
               {list.map((s) => (
                 <option key={s.society_id} value={s.society_id}>
-                  {s.societies.name} · {s.role}
+                  {s.societies.name} · {tr(s.role)}
                 </option>
               ))}
             </select>
@@ -460,7 +480,7 @@ function Workspace({
         </>
       }
     >
-      {msg && <p role="status">{msg}</p>}
+      {msg && <p role="status">{tr(msg)}</p>}
 
       {page === "home" && (
         <Overview
@@ -470,17 +490,16 @@ function Workspace({
           admin={admin}
           count={blocks.reduce((sum, b) => sum + b.flats.length, 0)}
           wings={blocks.length}
-          active={society.redevelopment}
         />
       )}
       {page === "society" && (
         <article>
-          <h2>Society administrators</h2>
+          <h2>{tr("Society administrators")}</h2>
           {directory?.admins?.map((a, i) => (
             <p key={i}>
-              <b>{a.name || "Name pending"}</b> · Admin ·{" "}
-              {a.office || "No committee position listed"} ·{" "}
-              {a.flat || "Flat unassigned"}
+              <b>{a.name || tr("Name pending")}</b> {tr("· Admin ·")}{" "}
+              {(a.office && tr(a.office)) || tr("No committee position listed")}{" "}
+              · {a.flat || tr("Flat unassigned")}
             </p>
           ))}
         </article>
@@ -490,12 +509,15 @@ function Workspace({
         directory &&
         (!directory.name || !myFlat) && (
           <article>
-            <h2>Complete your administrator profile</h2>
+            <h2>{tr("Complete your administrator profile")}</h2>
             <p>
-              Save your name and committee position. Once flats are created,
-              select your own flat.
+              {tr(
+                "Save your name and committee position. Once flats are created, select your own flat.",
+              )}
             </p>
-            <button onClick={() => go("profile")}>Edit my profile</button>
+            <button onClick={() => go("profile")}>
+              {tr("Edit my profile")}
+            </button>
           </article>
         )}
       {page === "society" && (
@@ -542,6 +564,7 @@ function Workspace({
           water={society.sensor_water}
         />
       )}
+      {page === "home" && <QuickLinks active={society.redevelopment} go={go} />}
       {(page === "documents" ||
         (page === "redevelopment" && society.redevelopment)) && (
         <Project
@@ -554,21 +577,15 @@ function Workspace({
         />
       )}
       {(page === "society" || page === "members") && (
-        <details>
-          <summary>Buildings and flats</summary>
+        <details open={page === "society"}>
+          <summary>{tr("Buildings and flats")}</summary>
           <article>
-            <h2>{tr("Buildings and flats")}</h2>
-            {blocks.map((b) => (
-              <p key={b.id}>
-                <b>{b.name}</b> ·{" "}
-                {b.flats.map((f) => f.number).join(", ") || "No flats yet"}
-              </p>
-            ))}
+            <Directory db={db} key={sid} sid={sid} blocks={blocks} />
             {current?.role === "admin" && (
               <>
                 <form id="buildings" onSubmit={save}>
                   <input
-                    aria-label="Building"
+                    aria-label={tr("Building")}
                     name="name"
                     required
                     maxLength={80}
@@ -578,7 +595,10 @@ function Workspace({
                 </form>
                 {blocks.length > 0 && (
                   <form id="flats" onSubmit={save}>
-                    <select name="building_id" aria-label="Building for flat">
+                    <select
+                      name="building_id"
+                      aria-label={tr("Building for flat")}
+                    >
                       {blocks.map((b) => (
                         <option key={b.id} value={b.id}>
                           {b.name}
@@ -587,7 +607,7 @@ function Workspace({
                     </select>
                     <input
                       name="number"
-                      aria-label="Flat"
+                      aria-label={tr("Flat")}
                       placeholder={tr("Flat number")}
                       required
                       maxLength={20}

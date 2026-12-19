@@ -1,7 +1,15 @@
+import { MyHousehold } from "./Directory";
+import {
+  NoticeText,
+  LanguageFields,
+  versions,
+  type LocalNotice,
+} from "./NoticeText";
+import { tr, useLanguage } from "./language";
 import { Utilities } from "./Utilities";
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { Droplets, Zap, Megaphone } from "lucide-react";
+import { Megaphone } from "lucide-react";
 const labels = {
   General: "General",
   Celebration: "Birthday or celebration",
@@ -13,21 +21,21 @@ export function NoticeCategories() {
   return (
     <fieldset className="mb-4">
       <legend className="font-semibold">
-        Categories · select all that apply
+        {tr("Categories · select all that apply")}
       </legend>
       <div className="flex flex-wrap gap-2 mt-2">
         {Object.entries(labels).map(([value, text]) => (
           <label key={value} className="noticeChoice">
             <input type="checkbox" name="category" value={value} />
-            {text}
+            {tr(text)}
           </label>
         ))}
       </div>
-      <p className="text-sm">Leave all unchecked for General.</p>
+      <p className="text-sm">{tr("Leave all unchecked for General.")}</p>
     </fieldset>
   );
 }
-type Notice = {
+export type Notice = LocalNotice & {
   categories: (keyof typeof labels)[];
   posted_flat: string | null;
   posted_by: string | null;
@@ -37,6 +45,28 @@ type Notice = {
   body: string;
   created_at: string;
 };
+type Tag = keyof typeof labels;
+export function noticeGroups(
+  items: Notice[],
+  home: boolean,
+): ["recent" | Tag, Notice[]][] {
+  const posts = items.map((n) => {
+    if (n.categories?.length) return n;
+    const legacy = (Object.keys(labels) as Tag[]).find((c) =>
+      n.title.startsWith(c + " · "),
+    );
+    return {
+      ...n,
+      title: legacy ? n.title.slice(legacy.length + 3) : n.title,
+      categories: legacy ? [legacy] : ["General" as Tag],
+    };
+  });
+  if (home) return [["recent", posts.slice(0, 3)]];
+  return (Object.keys(labels) as Tag[]).flatMap((c) => {
+    const list = posts.filter((n) => n.categories.includes(c));
+    return list.length ? [[c, list] as [Tag, Notice[]]] : [];
+  });
+}
 export type Profile = {
   occupancy: string;
   rented: boolean;
@@ -59,32 +89,34 @@ export function Tenure({
     <>
       {(role === "committee" || role === "admin") && (
         <label>
-          Committee position
+          {tr("Committee position")}
           <input
             required={role === "committee"}
             name="position_title"
             maxLength={60}
             defaultValue={profile?.position_title ?? ""}
-            placeholder="Secretary, Treasurer…"
+            placeholder={tr("Secretary, Treasurer…")}
           />
         </label>
       )}
       <label>
-        Occupancy
+        {tr("Occupancy")}
         <select
           name="occupancy"
           value={owner ? "owner" : "tenant"}
           onChange={(e) => setOwner(e.target.value === "owner")}
         >
-          <option value="owner">Owner</option>
-          <option value="tenant">Tenant</option>
+          <option value="owner">{tr("Owner")}</option>
+          <option value="tenant">{tr("Tenant")}</option>
         </select>
       </label>
       {owner &&
         (!flat ? (
           <p className="text-sm" role="note">
             {hint ??
-              "Assign a flat in Flat directory before enabling tenant invitations."}
+              tr(
+                "Assign a flat in Flat directory before enabling tenant invitations.",
+              )}
           </p>
         ) : (
           <label key={flat}>
@@ -94,7 +126,7 @@ export function Tenure({
               value="true"
               defaultChecked={profile?.rented}
             />{" "}
-            Flat is rented out · allow tenant invitations
+            {tr("Flat is rented out · allow tenant invitations")}
           </label>
         ))}
     </>
@@ -135,13 +167,15 @@ export function Resident(
       <summary>
         {profile
           ? [
-              profile.occupancy,
-              profile.position_title,
-              profile.rented ? "Rented" : "",
+              tr(profile.occupancy),
+              profile.position_title && tr(profile.position_title),
+              profile.rented ? tr("Rented") : "",
             ]
               .filter(Boolean)
-              .join(" · ") + " · Edit"
-          : "Set occupancy"}
+              .join(" · ") +
+            " · " +
+            tr("Edit")
+          : tr("Set occupancy")}
       </summary>
       <form
         onSubmit={async (e) => {
@@ -154,7 +188,7 @@ export function Resident(
             leased: data.has("rented"),
             office: data.get("position_title"),
           });
-          say(error?.message ?? "Saved");
+          say(error?.message ?? tr("Saved"));
           if (!error) {
             props.reload();
           }
@@ -166,8 +200,8 @@ export function Resident(
           profile={profile}
           flat={props.flat}
         />
-        <button>Save occupancy</button>
-        <p role="status">{msg}</p>
+        <button>{tr("Save occupancy")}</button>
+        <p role="status">{tr(msg)}</p>
       </form>
     </details>
   );
@@ -188,6 +222,8 @@ export function Services(
   },
 ) {
   const { db, sid, admin, page, active, water } = props;
+  const locale = useLanguage();
+  const [formVersion, bumpForm] = useState(0);
   const { profile, refresh } = useProfile(props);
   const [draft, rename] = useState<string>();
   const display = draft ?? props.identity?.name ?? "";
@@ -201,7 +237,7 @@ export function Services(
       const { data, error } = await db
         .from("board_entries")
         .select(
-          "id,title,body,created_at,posted_by,posted_role,posted_flat,categories",
+          "id,title,body,created_at,posted_by,posted_role,posted_flat,categories,original_language,translations",
         )
         .eq("society_id", sid)
         .eq("kind", "Notice")
@@ -229,7 +265,7 @@ export function Services(
     const r = await db
       .from("service_requests")
       .insert({ society_id: sid, service });
-    say(r.error?.message ?? "Request recorded for SocietyShield review.");
+    say(r.error?.message ?? tr("Request recorded for SocietyShield review."));
     await load();
   }
   async function send(id: string) {
@@ -240,8 +276,8 @@ export function Services(
       });
       say(
         r.data?.sent
-          ? "Tenant invitation sent."
-          : "Invitation saved. Retry in one minute.",
+          ? tr("Tenant invitation sent.")
+          : tr("Invitation saved. Retry in one minute."),
       );
       remember(r.data?.sent ? "" : id);
     } finally {
@@ -253,21 +289,23 @@ export function Services(
       {(page === "home" || page === "announcements") && (
         <article>
           <small>
-            <Megaphone /> SOCIETY UPDATES
+            <Megaphone /> {tr("SOCIETY UPDATES")}
           </small>
           <h2>
-            {page === "home" ? "Recent announcements" : "Community board"}
+            {page === "home"
+              ? tr("Recent announcements")
+              : tr("Community board")}
           </h2>
           {page === "announcements" && (
             <details>
-              <summary className="compose">+ New announcement</summary>
+              <summary className="compose">{tr("+ New announcement")}</summary>
               {props.identity && !props.identity.name && (
                 <p>
-                  Save your name in{" "}
+                  {tr("Save your name in")}{" "}
                   <a className="underline" href="?page=profile">
-                    My profile
+                    {tr("My profile")}
                   </a>{" "}
-                  before posting.
+                  {tr("before posting.")}
                 </p>
               )}
               <form
@@ -275,8 +313,18 @@ export function Services(
                   e.preventDefault();
                   const f = e.currentTarget,
                     d = new FormData(f);
+                  const localized = versions(d);
+                  if (!localized) {
+                    say(
+                      tr(
+                        "Enter both subject and message for every translation.",
+                      ),
+                    );
+                    return;
+                  }
                   wait(true);
                   const { error } = await db.from("board_entries").insert({
+                    ...localized,
                     society_id: sid,
                     kind: "Notice",
                     title: d.get("title"),
@@ -285,9 +333,10 @@ export function Services(
                       : ["General"],
                     body: d.get("body"),
                   });
-                  say(error?.message ?? "Published");
+                  say(error?.message ?? tr("Published"));
                   if (!error) {
                     f.reset();
+                    bumpForm((n) => n + 1);
                     await load();
                   }
                   wait(false);
@@ -298,77 +347,79 @@ export function Services(
                   name="title"
                   required
                   maxLength={105}
-                  aria-label="Subject"
-                  placeholder="Subject"
+                  aria-label={tr("Subject")}
+                  placeholder={tr("Subject")}
                 />
                 <textarea
                   name="body"
                   rows={4}
                   required
                   maxLength={1000}
-                  aria-label="Announcement"
-                  placeholder="Share the details, date and timings…"
+                  aria-label={tr("Announcement")}
+                  placeholder={tr("Share the details, date and timings…")}
                 />
-                <button disabled={busy}>Publish announcement</button>
+                <LanguageFields key={formVersion} />
+                <button disabled={busy}>{tr("Publish announcement")}</button>
               </form>
             </details>
           )}
           <div aria-live="polite">
-            {!items.length && <p>No announcements yet.</p>}
-            {items.slice(0, page === "home" ? 3 : 50).map((n) => (
-              <section
-                className="border-t border-teal-100 py-4 mt-4"
-                key={n.id}
-              >
-                <div className="flex flex-wrap gap-2 mb-2">
-                  {n.categories?.map((c) => (
-                    <span
-                      key={c}
-                      className="rounded-full px-3 py-1 text-xs bg-teal-50 text-teal-900"
-                    >
-                      {labels[c]}
+            {!items.length && <p>{tr("No announcements yet.")}</p>}
+            {noticeGroups(items, page === "home").map(([key, records]) => (
+              <div className="noticeGroup" key={key}>
+                {key !== "recent" && (
+                  <h3>
+                    {tr(labels[key])} ({records.length})
+                  </h3>
+                )}
+                {records.map((n) => (
+                  <section
+                    className="border-t border-teal-100 py-4 mt-4"
+                    key={n.id}
+                  >
+                    <div className="flex flex-wrap gap-2 mb-2">
+                      {n.categories?.map((c) => (
+                        <span
+                          key={c}
+                          className="rounded-full px-3 py-1 text-xs bg-teal-50 text-teal-900"
+                        >
+                          {tr(labels[c])}
+                        </span>
+                      ))}
+                    </div>
+                    <NoticeText notice={n} />
+                    <span className="byline">
+                      {n.posted_by ||
+                        props.identity?.authors?.[n.id] ||
+                        tr("Name unavailable")}{" "}
+                      {n.posted_flat && <>· {n.posted_flat} </>}·{" "}
+                      {tr(n.posted_role || "notice")} ·{" "}
                     </span>
-                  ))}
-                </div>
-                <strong>
-                  {n.title.startsWith("Water · ") ? (
-                    <Droplets />
-                  ) : n.title.startsWith("MSEB · ") ? (
-                    <Zap />
-                  ) : null}
-                  {n.title}
-                </strong>
-                <p className="whitespace-pre-wrap">{n.body}</p>
-                <span className="byline">
-                  {n.posted_by ||
-                    props.identity?.authors?.[n.id] ||
-                    "Name unavailable"}{" "}
-                  {n.posted_flat && <>· {n.posted_flat} </>}·{" "}
-                  {n.posted_role || "notice"} ·{" "}
-                </span>
-                <time className="text-sm">
-                  {new Date(n.created_at).toLocaleString("en-IN", {
-                    timeZone: "Asia/Kolkata",
-                  })}{" "}
-                  IST
-                </time>
-              </section>
+                    <time className="text-sm">
+                      {new Date(n.created_at).toLocaleString(locale + "-IN", {
+                        timeZone: "Asia/Kolkata",
+                      })}{" "}
+                      IST
+                    </time>
+                  </section>
+                ))}
+              </div>
             ))}
           </div>
         </article>
       )}
       {page === "profile" && (
         <article>
-          <small>ACCOUNT</small>
+          <small>{tr("ACCOUNT")}</small>
           <div className="identity">
             <div>{(display || props.email || "?")[0].toUpperCase()}</div>
             <div>
-              <h2>{display || "My account"}</h2>
+              <h2>{display || tr("My account")}</h2>
               <p>{props.email}</p>
             </div>
           </div>
           <p className="capitalize">
-            {props.role} · {props.flat || "No flat assigned"}
+            {tr(props.role)} · {props.flat || tr("No flat assigned")}
           </p>
           <form
             onSubmit={async (e) => {
@@ -388,12 +439,12 @@ export function Services(
                 props.reload();
                 refresh();
               }
-              say(r.error?.message ?? "Profile saved.");
+              say(r.error?.message ?? tr("Profile saved."));
               wait(false);
             }}
           >
             <label>
-              Full name shown in this society
+              {tr("Full name shown in this society")}
               <input
                 value={display}
                 maxLength={60}
@@ -404,32 +455,34 @@ export function Services(
             {admin && (
               <>
                 <label>
-                  Committee position (optional)
+                  {tr("Committee position (optional)")}
                   <input
                     name="office"
                     key={profile?.position_title}
                     defaultValue={profile?.position_title || ""}
                     maxLength={60}
-                    placeholder="Chairperson, Secretary, Treasurer…"
+                    placeholder={tr("Chairperson, Secretary, Treasurer…")}
                   />
                 </label>
                 <label>
-                  Occupancy
+                  {tr("Occupancy")}
                   <select
                     name="tenure"
                     key={profile?.occupancy}
                     required
                     defaultValue={profile?.occupancy || ""}
                   >
-                    <option value="">Select occupancy</option>
-                    <option value="owner">Owner</option>
-                    <option value="tenant">Tenant</option>
+                    <option value="">{tr("Select occupancy")}</option>
+                    <option value="owner">{tr("Owner")}</option>
+                    <option value="tenant">{tr("Tenant")}</option>
                   </select>
                 </label>
                 <label>
-                  My flat
+                  {tr("My flat")}
                   <select name="flat">
-                    <option value="">{props.flat || "No flat assigned"}</option>
+                    <option value="">
+                      {props.flat || tr("No flat assigned")}
+                    </option>
                     {props.blocks.map((b) => (
                       <optgroup key={b.id} label={b.name}>
                         {b.flats.map((f) => (
@@ -445,30 +498,42 @@ export function Services(
                   </select>
                 </label>
                 <p>
-                  Your name, committee position and assigned flat appear in
-                  Society details.
+                  {tr(
+                    "Your name, committee position and assigned flat appear in Society details.",
+                  )}
                 </p>
               </>
             )}
-            <button disabled={busy || !display.trim()}>Save profile</button>
+            <button disabled={busy || !display.trim()}>
+              {tr("Save profile")}
+            </button>
           </form>
           <button className="link" onClick={props.changePassword}>
-            Change password
+            {tr("Change password")}
           </button>
-          <small>RESIDENCY</small>
+          {props.flat && (
+            <MyHousehold key={props.flat} db={db} sid={sid} flat={props.flat} />
+          )}
+          <small>{tr("RESIDENCY")}</small>
           {profile && (
             <p>
-              {[props.flat, profile.occupancy, profile.position_title]
+              {[
+                props.flat,
+                tr(profile.occupancy),
+                profile.position_title && tr(profile.position_title),
+              ]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
           )}
           {profile?.rented && (
             <details>
-              <summary>Invite my tenant · {props.flat}</summary>
+              <summary>
+                {tr("Invite my tenant ·")} {props.flat}
+              </summary>
               {tenant ? (
                 <button onClick={() => send(tenant)} disabled={busy}>
-                  Retry email
+                  {tr("Retry email")}
                 </button>
               ) : (
                 <form
@@ -492,14 +557,14 @@ export function Services(
                   }}
                 >
                   <label>
-                    Tenant name
+                    {tr("Tenant name")}
                     <input name="person" required maxLength={100} />
                   </label>
                   <label>
-                    Tenant email
+                    {tr("Tenant email")}
                     <input type="email" name="email" required />
                   </label>
-                  <button disabled={busy}>Invite tenant</button>
+                  <button disabled={busy}>{tr("Invite tenant")}</button>
                 </form>
               )}
             </details>
@@ -508,11 +573,11 @@ export function Services(
       )}
       {page === "redevelopment" && (
         <article>
-          <h2>Redevelopment</h2>
+          <h2>{tr("Redevelopment")}</h2>
           {active ? (
-            <p>Active · See completed and remaining stages below.</p>
+            <p>{tr("Active · See completed and remaining stages below.")}</p>
           ) : (
-            <p>This society hasn’t activated redevelopment.</p>
+            <p>{tr("This society hasn’t activated redevelopment.")}</p>
           )}
           {admin && !active && (
             <button
@@ -520,15 +585,15 @@ export function Services(
               onClick={() => request("redevelopment")}
             >
               {requested.includes("redevelopment")
-                ? "Activation requested"
-                : "Request redevelopment access"}
+                ? tr("Activation requested")
+                : tr("Request redevelopment access")}
             </button>
           )}
         </article>
       )}
       {page === "utilities" && (
         <article>
-          <h2>Utility updates</h2>
+          <h2>{tr("Utility updates")}</h2>
           <Utilities db={db} sid={sid} water={water} user={props.user} />
           {admin && !water && (
             <button
@@ -536,13 +601,13 @@ export function Services(
               onClick={() => request("water")}
             >
               {requested.includes("water")
-                ? "Water service requested"
-                : "Request water sensors"}
+                ? tr("Water service requested")
+                : tr("Request water sensors")}
             </button>
           )}
         </article>
       )}{" "}
-      <p role="status">{msg}</p>
+      <p role="status">{tr(msg)}</p>
     </div>
   );
 }

@@ -232,14 +232,18 @@ export default function Project({
       if (result.error)
         throw Error(
           result.error.code === "23505"
-            ? "A newer revision exists. Refresh before uploading again."
+            ? tr("A newer revision exists. Refresh before uploading again.")
             : result.error.message,
         );
       choose("");
       say("Published successfully.");
       refresh((n) => n + 1);
     } catch (err) {
-      say(err instanceof Error ? err.message : "Unable to save. Please retry.");
+      say(
+        err instanceof Error
+          ? err.message
+          : tr("Unable to save. Please retry."),
+      );
       working(false);
     }
   }
@@ -248,7 +252,7 @@ export default function Project({
     <section className="project">
       <div className="bar">
         {basic ? (
-          <h2>Society records</h2>
+          <h2>{tr("Society records")}</h2>
         ) : (
           <>
             <div>
@@ -270,7 +274,7 @@ export default function Project({
               <progress
                 max={8}
                 value={complete}
-                aria-label="Stages completed"
+                aria-label={tr("Stages completed")}
               />
             </div>
             <span>
@@ -296,7 +300,7 @@ export default function Project({
         {db && (
           <button
             disabled={busy}
-            aria-label="Refresh records"
+            aria-label={tr("Refresh records")}
             onClick={() => {
               choose("");
               say("");
@@ -330,7 +334,7 @@ export default function Project({
         })}
       </nav>
       {guided && step >= 0 && <Tour index={step} mr={mr} move={move} />}
-      <div role="status">{busy ? "Working…" : msg}</div>
+      <div role="status">{busy ? tr("Working…") : msg}</div>
       {!basic && !busy && (
         <Board
           db={db}
@@ -375,7 +379,7 @@ export default function Project({
               ? titleOf(edit)
               : active
                 ? "New revision · " + active.title
-                : "Add a document"}
+                : tr("Add a document")}
           </h2>
           <form key={edit} onSubmit={save}>
             {tab === 0 ? (
@@ -417,7 +421,9 @@ export default function Project({
                   </label>
                 )}
                 <label>
-                  Reason for delay (required for delayed or late completion)
+                  {tr(
+                    "Reason for delay (required for delayed or late completion)",
+                  )}
                   <input
                     name="explanation"
                     required={state === "Delayed"}
@@ -454,7 +460,9 @@ export default function Project({
                       {tr("Category")}
                       <select name="kind">
                         {categories.map((c) => (
-                          <option key={c}>{c}</option>
+                          <option key={c} value={c}>
+                            {tr(c)}
+                          </option>
                         ))}
                       </select>
                     </label>
@@ -472,7 +480,7 @@ export default function Project({
                   </>
                 )}
                 <label>
-                  PDF up to 5 MB
+                  {tr("PDF up to 5 MB")}
                   <input
                     type="file"
                     name="file"
@@ -488,11 +496,11 @@ export default function Project({
             </label>
             <p>
               {tab === 0 || (active && !active.restricted)
-                ? "All society members can read this update."
+                ? tr("All society members can read this update.")
                 : active
-                  ? "Committee and admin only."
-                  : "Check access before publishing."}{" "}
-              History is retained.
+                  ? tr("Committee and admin only.")
+                  : tr("Check access before publishing.")}{" "}
+              {tr("History is retained.")}
             </p>
             <div className="flex gap-3">
               <button disabled={busy}>{tr("Publish")}</button>
@@ -510,7 +518,9 @@ export default function Project({
               ? "तारखा सोसायटीने नोंदवल्या आहेत. दुवे ३० सप्टेंबर २०२६ च्या महाराष्ट्र शासन आदेशातील पानांकडे नेतात. ही माहिती कायदेशीर पूर्ततेचे प्रमाणपत्र नाही."
               : hindi()
                 ? "तिथियाँ सोसायटी ने दर्ज की हैं। ये लिंक 30 सितंबर 2026 के महाराष्ट्र शासन आदेश के हैं। यह कानूनी अनुपालन का प्रमाण नहीं है।"
-                : "Dates are entered by the society. Page links open the Maharashtra order of 30 September 2026. This tracker does not certify compliance."}
+                : tr(
+                    "Dates are entered by the society. Page links open the Maharashtra order of 30 September 2026. This tracker does not certify compliance.",
+                  )}
           </p>
           {stages.map(([id, title, page], i) => {
             const u = latest[i],
@@ -535,7 +545,7 @@ export default function Project({
                         {mr ? "अपेक्षित" : tr("Expected")}{" "}
                         {displayDate(u.expected)}{" "}
                         {u.actual &&
-                          (mr ? " · पूर्ण " : " · Completed ") +
+                          (mr ? " · पूर्ण " : tr("· Completed")) +
                             displayDate(u.actual)}
                       </p>
                       <div>{u.note}</div>
@@ -585,12 +595,12 @@ export default function Project({
           <div className="bar">
             <input
               placeholder={mr ? "कागदपत्र शोधा" : tr("Search document titles")}
-              aria-label="Search document titles"
+              aria-label={tr("Search document titles")}
               value={search}
               onChange={(e) => filter(e.target.value)}
             />
             <select
-              aria-label="Filter category"
+              aria-label={tr("Filter category")}
               value={category}
               onChange={(e) => select(e.target.value)}
             >
@@ -598,7 +608,9 @@ export default function Project({
                 {mr ? "सर्व प्रकार" : tr("All categories")}
               </option>
               {categories.map((c) => (
-                <option key={c}>{c}</option>
+                <option key={c} value={c}>
+                  {tr(c)}
+                </option>
               ))}
             </select>
             {staff && (
@@ -611,7 +623,7 @@ export default function Project({
           {visible.map((v) => (
             <article key={v.id}>
               <small>
-                {v.category} ·{" "}
+                {tr(v.category)} ·{" "}
                 {v.restricted
                   ? mr
                     ? "समिती व प्रशासक"
@@ -673,7 +685,7 @@ export default function Project({
                       {titleOf(item.stage)} · {item.state}
                     </b>
                     <p>
-                      Expected {displayDate(item.expected)}{" "}
+                      {tr("Expected")} {displayDate(item.expected)}{" "}
                       {item.actual &&
                         " · Completed " + displayDate(item.actual)}
                     </p>
@@ -684,7 +696,7 @@ export default function Project({
                   <>
                     <b>
                       {mr ? "कागदपत्र प्रकाशित" : tr("Document published")}{" "}
-                      {item.restricted ? "· Staff only" : ""}
+                      {item.restricted ? tr("· Staff only") : ""}
                     </b>
                     {link(item)}
                   </>

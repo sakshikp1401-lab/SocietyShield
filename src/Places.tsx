@@ -1,3 +1,4 @@
+import { tr } from "./language";
 import { useEffect, useRef, useState } from "react";
 const key = import.meta.env.VITE_GOOGLE_MAPS_KEY;
 type Place = {
@@ -59,7 +60,7 @@ function PlaceSearch({
     if (query.trim().length < 3) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      setStatus("Searching…");
+      setStatus(tr("Searching…"));
       try {
         if (geo) {
           const params = new URLSearchParams({
@@ -89,7 +90,9 @@ function PlaceSearch({
               formattedAddress: r.formatted,
             }));
           setResults(matches);
-          setStatus(matches.length ? "" : "No matches. Try adding the city.");
+          setStatus(
+            matches.length ? "" : tr("No matches. Try adding the city."),
+          );
           return;
         }
         const lib = await places(apiKey);
@@ -102,7 +105,7 @@ function PlaceSearch({
         if (!active) return;
         setResults(response.places);
         setStatus(
-          response.places.length ? "" : "No matches. Try adding the city.",
+          response.places.length ? "" : tr("No matches. Try adding the city."),
         );
       } catch (error) {
         if (!active) return;
@@ -112,9 +115,10 @@ function PlaceSearch({
             ? " (" + code + ")"
             : "";
         setStatus(
-          (geo ? "Address search failed" : "Google search failed") +
+          (geo ? tr("Address search failed") : tr("Google search failed")) +
             reason +
-            ". Try again or enter manually.",
+            ". " +
+            tr("Try again or enter manually."),
         );
       }
     }, 750);
@@ -127,17 +131,20 @@ function PlaceSearch({
   return (
     <>
       <label>
-        Society name and city
+        {tr("Society name and city")}
         <input
           value={query}
           autoComplete="off"
-          placeholder="Type at least 3 characters"
+          placeholder={tr("Type at least 3 characters")}
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
       <p role="status">{status}</p>
-      {status.includes("search failed") && (
-        <button onClick={() => setRetry(retry + 1)}>Retry search</button>
+      {(status.startsWith(tr("Google search failed")) ||
+        status.startsWith(tr("Address search failed"))) && (
+        <button onClick={() => setRetry(retry + 1)}>
+          {tr("Retry search")}
+        </button>
       )}
       {results.length > 0 && (
         <div className="placeResults">
@@ -175,7 +182,7 @@ function PlaceSearch({
         </div>
       )}
       <button className="link" onClick={() => select(query, "")}>
-        Enter manually
+        {tr("Enter manually")}
       </button>
     </>
   );
@@ -247,10 +254,12 @@ export function Register({
   }, [manual, failed, apiKey, demo]);
   return (
     <article>
-      <h2>Register your society</h2>
+      <h2>{tr("Register your society")}</h2>
       {!demo && (
         <p>
-          You’ll become its administrator. Next, add wings, floors and flats.
+          {tr(
+            "You’ll become its administrator. Next, add wings, floors and flats.",
+          )}
         </p>
       )}
       {(demo || geo) && !manual && (
@@ -266,13 +275,14 @@ export function Register({
       )}
       {!demo && !geo && !manual && !failed && (
         <>
-          <b>Society name</b>
+          <b>{tr("Society name")}</b>
           <p>
-            Choose your society from the Google suggestions to fill in its name
-            and full address.
+            {tr(
+              "Choose your society from the Google suggestions to fill in its name and full address.",
+            )}
           </p>
           <div ref={host} />
-          {searching && <p role="status">Getting address…</p>}
+          {searching && <p role="status">{tr("Getting address…")}</p>}
           <button
             type="button"
             className="link"
@@ -282,7 +292,7 @@ export function Register({
               enterManually(true);
             }}
           >
-            Can’t find it? Enter manually
+            {tr("Can’t find it? Enter manually")}
           </button>
         </>
       )}
@@ -292,10 +302,10 @@ export function Register({
           className="link"
           onClick={() => enterManually(false)}
         >
-          Search again
+          {tr("Search again")}
         </button>
       )}
-      {failed && <p>Search unavailable. Enter the address manually.</p>}
+      {failed && <p>{tr("Search unavailable. Enter the address manually.")}</p>}
       {(manual || failed) && (
         <form
           onSubmit={async (e) => {
@@ -311,7 +321,7 @@ export function Register({
           }}
         >
           <label>
-            Society name
+            {tr("Society name")}
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -330,11 +340,11 @@ export function Register({
               target="_blank"
               rel="noreferrer"
             >
-              Check on Google Maps ↗
+              {tr("Check on Google Maps ↗")}
             </a>
           )}
           <label className="block mt-4">
-            Full address
+            {tr("Full address")}
             <input
               value={address}
               required
@@ -349,13 +359,13 @@ export function Register({
               required
               key={JSON.stringify([name, address])}
             />{" "}
-            I confirm the name and address are correct
+            {tr("I confirm the name and address are correct")}
           </label>
           <label className="block">
-            <input type="checkbox" name="underway" /> Redevelopment is already
-            underway
+            <input type="checkbox" name="underway" />{" "}
+            {tr("Redevelopment is already underway")}
           </label>
-          <button disabled={busy}>Register and set up flats</button>
+          <button disabled={busy}>{tr("Register and set up flats")}</button>
         </form>
       )}
     </article>

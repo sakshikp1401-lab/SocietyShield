@@ -104,3 +104,9 @@ All 31 tests across 13 suites passed. The app and standalone demo built successf
 ## Dashboard and Android v1
 
 All 32 regression tests passed after limiting the service-card count to the catalogue. Web production build passed with a 572.37 kB JS chunk warning. Mocked Chrome workspace checks passed at 320, 390, 1366 and 3200 pixels, including routes, posting, installation options and dashboard bounds. Reviewed the desktop and mobile screenshots. Android build tools 36 verified the APK with v2 and v3 signatures, min SDK 26 and target SDK 36. No physical Android installation or emulator test performed.
+
+### Resident directory, counts and announcement languages
+- npm test -- --maxWorkers=2 --testTimeout=30000 passed 37 tests across 14 files after two dashboard tests exceeded the default five seconds. Includes fictional two-society permissions, role and negative cases, categories, resident updates, nameplates, language switching, authored notices and simulated device translation.
+- npm run build and npm run demo passed. Vite warned about the main app bundle exceeding 500 kB. Actual device model installation and language quality were not verified. Personal names and supplied files retain their original content.
+- Verified the linked SocietyShield production target and applied only 20261219000300_resident_directory.sql. No seed data applied.
+- Local headless Chrome passed at widths 320, 390, 1366 and 3200 with fictional intercepted responses. Verified publishing with an authored Hindi version, changing language, returning to the home feed, nameplates, navigation and layout.

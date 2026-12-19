@@ -1,3 +1,4 @@
+import { tr, useLanguage } from "./language";
 import logo from "./societyshield.png";
 import { Mail, Phone } from "lucide-react";
 export function Brand() {
@@ -8,13 +9,15 @@ export function Brand() {
   );
 }
 export function Footer() {
+  useLanguage();
   const email = import.meta.env.VITE_CONTACT_EMAIL;
   const phone = import.meta.env.VITE_CONTACT_PHONE;
   return (
     <footer className="siteFoot" id="contact">
       <div>
         <div>
-          © {new Date().getFullYear()} SocietyShield. All rights reserved.
+          © {new Date().getFullYear()}{" "}
+          {tr("SocietyShield. All rights reserved.")}
         </div>
         {(email || phone) && (
           <address>

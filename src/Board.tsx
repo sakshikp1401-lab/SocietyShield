@@ -140,13 +140,13 @@ export function PublicStatus({
   return (
     <main>
       <article>
-        <small>SocietyShield · Read-only snapshot</small>
+        <small>{tr("SocietyShield · Read-only snapshot")}</small>
         <h2>
           {snapshot
             ? summary(snapshot, false)
             : snapshot === undefined
-              ? "Loading…"
-              : "Link unavailable or expired"}
+              ? tr("Loading…")
+              : tr("Link unavailable or expired")}
         </h2>
         {snapshot && !hindi() && <p>{summary(snapshot, true)}</p>}
       </article>
@@ -268,7 +268,7 @@ export default function Board({
     if (error) say(error.message);
     else {
       list(data);
-      say(op === "create" ? "Snapshot created." : "Link revoked.");
+      say(op === "create" ? tr("Snapshot created.") : tr("Link revoked."));
     }
   }
   async function save(e: FormEvent<HTMLFormElement>) {
@@ -297,7 +297,7 @@ export default function Board({
   const evidence = (i: Item) => link(docs.find((v) => v.id === i.evidence));
   return (
     <section className="board" lang={mr ? "mr" : hindi() ? "hi" : "en"}>
-      {msg && <p role="status">{msg}</p>}
+      {msg && <p role="status">{tr(msg)}</p>}
       {tab === 0 && (
         <>
           <div className="tiles">
@@ -368,7 +368,7 @@ export default function Board({
                         (k) => (
                           <option key={k} value={k}>
                             {k === "Verified"
-                              ? "Independent verification recorded"
+                              ? tr("Independent verification recorded")
                               : k}
                           </option>
                         ),
@@ -404,7 +404,7 @@ export default function Board({
                   </label>
                 )}
                 <label>
-                  Member-visible supporting document
+                  {tr("Member-visible supporting document")}
                   <select
                     name="evidence"
                     required={
@@ -422,9 +422,9 @@ export default function Board({
                   </select>
                 </label>
                 <p>
-                  All members can read this entry. For independent verification,
-                  cite the signed third-party report. SocietyShield does not
-                  verify it.
+                  {tr(
+                    "All members can read this entry. For independent verification, cite the signed third-party report. SocietyShield does not verify it.",
+                  )}
                 </p>
                 <button disabled={busy}>{tr("Publish")}</button>
               </form>
@@ -493,19 +493,20 @@ export default function Board({
             {staff && (
               <button disabled={busy} onClick={() => share("create")}>
                 <Share2 size={16} />
-                Create 7-day link
+                {tr("Create 7-day link")}
               </button>
             )}
           </div>
           {staff && location.hostname === "localhost" && (
             <p>
-              Local links work on this computer only. Share the summary text
-              until deployment.
+              {tr(
+                "Local links work on this computer only. Share the summary text until deployment.",
+              )}
             </p>
           )}
           {links.map((l) => (
             <div key={l.id} className="person">
-              {summary({ ...l, date: l.created_at }, mr)} · Expires{" "}
+              {summary({ ...l, date: l.created_at }, mr)} {tr("· Expires")}{" "}
               {displayDate(l.expires_at)}
               <div className="actions">
                 <button

@@ -1,3 +1,4 @@
+import { tr } from "./language";
 import { useEffect, useState, type ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AuthPanel } from "./AuthPanel";
@@ -66,11 +67,12 @@ export function Entry({
             ? "पहले अपना पासवर्ड सेट करें"
             : lang === "mr"
               ? "आधी तुमचा पासवर्ड सेट करा"
-              : "Set your password to join"}
+              : tr("Set your password to join")}
         </h2>
         <p>
-          After saving, sign in with your email and new password. Already have a
-          password? Sign out here and sign in with it.
+          {tr(
+            "After saving, sign in with your email and new password. Already have a password? Sign out here and sign in with it.",
+          )}
         </p>
         <AuthPanel
           client={client}
@@ -85,8 +87,8 @@ export function Entry({
   if (state === "error")
     return (
       <article>
-        <p role="alert">Unable to check your invitations.</p>
-        <button onClick={check}>Try again</button>
+        <p role="alert">{tr("Unable to check your invitations.")}</p>
+        <button onClick={check}>{tr("Try again")}</button>
       </article>
     );
   if (state === "checking") return <p role="status">…</p>;

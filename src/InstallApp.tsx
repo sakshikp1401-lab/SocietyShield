@@ -1,3 +1,4 @@
+import { tr } from "./language";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { Download, Smartphone, X } from "lucide-react";
@@ -46,7 +47,7 @@ export function InstallApp() {
         aria-haspopup="dialog"
       >
         <Download size={17} />
-        Get the app
+        {tr("Get the app")}
       </button>
       {createPortal(
         <dialog
@@ -61,35 +62,37 @@ export function InstallApp() {
             <div className="flex items-center justify-between">
               <Smartphone className="serviceIcon" />
               <button
-                aria-label="Close install options"
+                aria-label={tr("Close install options")}
                 onClick={() => modal.current?.close()}
               >
                 <X size={20} />
               </button>
             </div>
-            <h2 id="installTitle">Install SocietyShield</h2>
+            <h2 id="installTitle">{tr("Install SocietyShield")}</h2>
             <p>
-              Use your existing account. Both options need an internet
-              connection.
+              {tr(
+                "Use your existing account. Both options need an internet connection.",
+              )}
             </p>
-            <h3>Android app</h3>
+            <h3>{tr("Android app")}</h3>
             <p>
-              For Android 8 or later. Opens SocietyShield in a browser tab with
-              shortcuts to Announcements and Documents.
+              {tr(
+                "For Android 8 or later. Opens SocietyShield in a browser tab with shortcuts to Announcements and Documents.",
+              )}
             </p>
             <a
               className="cta"
               href="https://github.com/sakshikp1401-lab/SocietyShield/releases/download/android-v1.0/SocietyShield.apk"
             >
               <Download size={17} />
-              Download Android APK
+              {tr("Download Android APK")}
             </a>
             <hr />
-            <h3>Install from your browser</h3>
+            <h3>{tr("Install from your browser")}</h3>
             <p>
-              On iPhone or iPad, open this site in Safari, tap Share and choose
-              Add to Home Screen. On Android or desktop, look for Install app in
-              your browser menu.
+              {tr(
+                "On iPhone or iPad, open this site in Safari, tap Share and choose Add to Home Screen. On Android or desktop, look for Install app in your browser menu.",
+              )}
             </p>
             {available && (
               <button
@@ -108,7 +111,7 @@ export function InstallApp() {
                   }
                 }}
               >
-                Install web app
+                {tr("Install web app")}
               </button>
             )}
           </div>
