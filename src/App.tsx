@@ -1,3 +1,4 @@
+import { WorkspaceNav, Overview, SocietyMap, usePage } from "./WorkspaceNav";
 import { Services } from "./Services";
 import { Register } from "./Places";
 import { Home } from "./Home";
@@ -32,6 +33,7 @@ type Society = {
   societies: {
     name: string;
     address: string | null;
+    map_embed: string | null;
     redevelopment: boolean;
     sensor_water: boolean;
   };
@@ -120,12 +122,12 @@ function Application() {
                 onPasswordSaved={() => setSetupEmail(verified)}
               >
                 {(sid) => (
-                  <>
-                    <button className="link" onClick={() => setChange(true)}>
-                      {changeLabel}
-                    </button>
-                    <Workspace user={user} initial={sid} />
-                  </>
+                  <Workspace
+                    user={user}
+                    initial={sid}
+                    email={verified}
+                    changePassword={() => setChange(true)}
+                  />
                 )}
               </Entry>
             )
@@ -207,7 +209,18 @@ function Preview() {
     </section>
   );
 }
-function Workspace({ user, initial }: { user: string; initial: string }) {
+function Workspace({
+  user,
+  initial,
+  email,
+  changePassword,
+}: {
+  user: string;
+  initial: string;
+  email: string;
+  changePassword: () => void;
+}) {
+  const { page: requested, go } = usePage();
   const [choice, choose] = useState<"register" | "join" | null>(null);
   const [loaded, mark] = useState(false);
   const [list, setList] = useState<Society[]>([]);
@@ -224,7 +237,7 @@ function Workspace({ user, initial }: { user: string; initial: string }) {
       const result = await db
         .from("memberships")
         .select(
-          "society_id,role,societies(name,address,redevelopment,sensor_water)",
+          "society_id,role,societies(name,address,redevelopment,sensor_water,map_embed)",
         )
         .eq("user_id", user)
         .returns<Society[]>();
@@ -236,9 +249,15 @@ function Workspace({ user, initial }: { user: string; initial: string }) {
       setList(result.data);
       mark(true);
       if (!sid) {
-        select(result.data[0]?.society_id ?? "");
+        const last = sessionStorage.getItem("society:" + user);
+        select(
+          result.data.find((s) => s.society_id === last)?.society_id ??
+            result.data[0]?.society_id ??
+            "",
+        );
         return;
       }
+      sessionStorage.setItem("society:" + user, sid);
       const r = await db
         .from("buildings")
         .select("id,name")
@@ -311,23 +330,13 @@ function Workspace({ user, initial }: { user: string; initial: string }) {
     status("Saved");
     refresh((v) => v + 1);
   }
-  return (
-    <section>
-      <small>{tr("SOCIETY WORKSPACE")}</small>
-      <Language />
-      {current && (
-        <>
-          <h2>{current.societies.name}</h2>
-          <p>{current.societies.address}</p>
-          {myFlat && (
-            <p>
-              {hindi() ? "मेरा फ्लैट" : "My flat"} · {myFlat}
-            </p>
-          )}
-        </>
-      )}
+
+  if (!db || !loaded)
+    return <p role="status">{msg || "Opening your workspace…"}</p>;
+  const connect = (
+    <>
       {loaded && (
-        <details open={!list.length || !!choice}>
+        <details open>
           <summary>
             {list.length
               ? "Register or join another society"
@@ -357,6 +366,7 @@ function Workspace({ user, initial }: { user: string; initial: string }) {
                 setBlocks([]);
                 setMyFlat("");
                 select(data);
+                go("members");
                 choose(null);
                 status("Society registered. Add your wings and flats.");
                 refresh((v) => v + 1);
@@ -376,6 +386,7 @@ function Workspace({ user, initial }: { user: string; initial: string }) {
                   setBlocks([]);
                   setMyFlat("");
                   select(id);
+                  go("home");
                   choose(null);
                   refresh((v) => v + 1);
                 }}
@@ -384,26 +395,76 @@ function Workspace({ user, initial }: { user: string; initial: string }) {
           )}
         </details>
       )}
-      {list.length > 0 && (
-        <select
-          aria-label="Society"
-          value={sid}
-          onChange={(e) => {
-            setBlocks([]);
-            status("");
-            select(e.target.value);
-            setMyFlat("");
-          }}
-        >
-          {list.map((s) => (
-            <option key={s.society_id} value={s.society_id}>
-              {s.societies.name} · {s.role}
-            </option>
-          ))}
-        </select>
+    </>
+  );
+  if (!current)
+    return (
+      <section>
+        {!list.length ? connect : "Opening society…"}
+        <p role="status">{msg}</p>
+      </section>
+    );
+  const society = current.societies,
+    admin = current.role === "admin",
+    page = requested === "members" && !admin ? "society" : requested;
+  return (
+    <WorkspaceNav
+      page={page}
+      go={go}
+      name={society.name}
+      role={current.role}
+      flat={myFlat}
+      admin={admin}
+      selector={
+        <>
+          {list.length > 1 && (
+            <select
+              aria-label="Society"
+              value={sid}
+              onChange={(e) => {
+                setBlocks([]);
+                status("");
+                select(e.target.value);
+                go("home");
+                setMyFlat("");
+              }}
+            >
+              {list.map((s) => (
+                <option key={s.society_id} value={s.society_id}>
+                  {s.societies.name} · {s.role}
+                </option>
+              ))}
+            </select>
+          )}
+        </>
+      }
+    >
+      {msg && <p role="status">{msg}</p>}
+      {page === "connect" && connect}
+      {page === "home" && (
+        <Overview
+          name={society.name}
+          flat={myFlat}
+          go={go}
+          admin={admin}
+          count={blocks.reduce((sum, b) => sum + b.flats.length, 0)}
+          wings={blocks.length}
+          active={society.redevelopment}
+        />
       )}
-      <p role="status">{msg}</p>
-      {db && current?.role === "admin" && (
+      {page === "society" && (
+        <SocietyMap
+          db={db}
+          key={sid}
+          sid={sid}
+          name={society.name}
+          address={society.address}
+          embed={society.map_embed}
+          admin={admin}
+          reload={() => refresh((n) => n + 1)}
+        />
+      )}
+      {page === "members" && current?.role === "admin" && (
         <Members
           reload={() => refresh((v) => v + 1)}
           key={sid}
@@ -413,29 +474,36 @@ function Workspace({ user, initial }: { user: string; initial: string }) {
           blocks={blocks}
         />
       )}
-      {current && db && (
+
+      {(["home", "announcements", "utilities", "profile"].includes(page) ||
+        (page === "redevelopment" && !society.redevelopment)) && (
         <Services
-          key={sid + "-" + version}
+          key={sid + page}
+          page={page}
+          email={email}
+          changePassword={changePassword}
+          role={current.role}
           sid={sid}
           user={user}
           db={db}
           flat={myFlat}
-          admin={current.role === "admin"}
-          staff={current.role !== "member"}
-          active={current.societies.redevelopment}
-          water={current.societies.sensor_water}
+          admin={admin}
+          active={society.redevelopment}
+          water={society.sensor_water}
         />
       )}
-      {current && db && (
+      {(page === "documents" ||
+        (page === "redevelopment" && society.redevelopment)) && (
         <Project
-          basic={!current.societies.redevelopment}
-          key={sid + String(current.societies.redevelopment)}
+          workspace
+          basic={page === "documents"}
+          key={sid + page}
           db={db}
           sid={sid}
           role={current.role}
         />
       )}
-      {current && (
+      {(page === "society" || page === "members") && (
         <details>
           <summary>Buildings and flats</summary>
           <article>
@@ -482,6 +550,6 @@ function Workspace({ user, initial }: { user: string; initial: string }) {
           </article>
         </details>
       )}
-    </section>
+    </WorkspaceNav>
   );
 }

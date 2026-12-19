@@ -104,6 +104,9 @@ test("two societies, three roles, scoped inserts and protected audit history", a
         "utf8",
       ),
     );
+    await db.exec(
+      readFileSync("supabase/migrations/20261218000400_community.sql", "utf8"),
+    );
     const session = async (method: string) =>
       db.query("select set_config('request.jwt.claims',$1,false)", [
         JSON.stringify({ amr: [{ method }] }),
@@ -382,7 +385,21 @@ test("two societies, three roles, scoped inserts and protected audit history", a
         "insert into board_entries(society_id,kind,title,body,evidence,parent) values($1,$2,'Test','Details',$3,$4) returning id",
         [a, kind, evidence, parent],
       );
-    await expect(board("Notice", null)).rejects.toThrow();
+    await board("Notice", null);
+    expect(
+      await rows("select posted_role from board_entries where kind='Notice'"),
+    ).toEqual([{ posted_role: "member" }]);
+    await expect(board("Promise", null)).rejects.toThrow();
+    await expect(board("Notice", first)).rejects.toThrow();
+    await expect(
+      db.query(
+        "insert into board_entries(society_id,kind,title,body) values($1,'Notice','Other','Blocked')",
+        [b],
+      ),
+    ).rejects.toThrow();
+    await expect(
+      db.query("select set_society_map($1,null)", [a]),
+    ).rejects.toThrow(/Admin/);
     await as(1);
     await expect(board("Contract", secret)).rejects.toThrow();
     const promise = (await board("Contract", first)).rows[0].id;
@@ -400,7 +417,7 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     const share = (await shares("create"))[0];
     await as(2);
     await expect(shares("create")).rejects.toThrow();
-    expect(await rows("select * from board_entries")).toHaveLength(3);
+    expect(await rows("select * from board_entries")).toHaveLength(4);
     await db.exec("set role anon");
     const snapshot = async () =>
       (await db.query<{ v: any }>("select open_status($1) v", [share.id]))

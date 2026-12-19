@@ -1,0 +1,348 @@
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  Home,
+  Users,
+  Building2,
+  FolderOpen,
+  Megaphone,
+  HardHat,
+  UserCircle,
+  Zap,
+  ChevronRight,
+  Plus,
+  MapPin,
+  ArrowUpRight,
+  Menu,
+  X,
+} from "lucide-react";
+import { Language, useLanguage } from "./language";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import "./workspace.css";
+const pages = [
+  ["home", "Home", "होम", "मुख्यपृष्ठ", Home],
+  ["announcements", "Announcements", "घोषणाएँ", "सूचना", Megaphone],
+  ["redevelopment", "Redevelopment", "पुनर्विकास", "पुनर्विकास", HardHat],
+  ["documents", "Documents", "दस्तावेज़", "कागदपत्रे", FolderOpen],
+  ["utilities", "Water & power", "पानी और बिजली", "पाणी व वीज", Zap],
+  ["members", "Members & flats", "सदस्य और फ्लैट", "सदस्य व सदनिका", Users],
+  ["society", "Society details", "सोसायटी विवरण", "सोसायटी माहिती", Building2],
+  ["profile", "My profile", "मेरी प्रोफ़ाइल", "माझे प्रोफाइल", UserCircle],
+  [
+    "connect",
+    "Register or join",
+    "रजिस्टर करें या जुड़ें",
+    "नोंदणी करा किंवा सामील व्हा",
+    Plus,
+  ],
+] as const;
+export type Page = (typeof pages)[number][0];
+export function pageFromUrl(): Page {
+  const p = new URLSearchParams(location.search).get("page");
+  return pages.find((x) => x[0] === p)?.[0] ?? "home";
+}
+export function usePage() {
+  const [page, set] = useState(pageFromUrl);
+  useEffect(() => {
+    const back = () => set(pageFromUrl());
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+  function go(p: Page) {
+    if (page !== p) history.pushState(null, "", "?page=" + p);
+    set(p);
+    window.scrollTo(0, 0);
+  }
+  return { page, go };
+}
+export function WorkspaceNav({
+  page,
+  go,
+  admin,
+  name,
+  children,
+  selector,
+  flat,
+  role,
+}: {
+  page: Page;
+  go: (p: Page) => void;
+  admin: boolean;
+  name: string;
+  children: ReactNode;
+  selector: ReactNode;
+  flat: string;
+  role: string;
+}) {
+  const [open, toggle] = useState(false);
+  const lang = useLanguage(),
+    ix = lang === "hi" ? 2 : lang === "mr" ? 3 : 1;
+  const title = pages.find((p) => p[0] === page)![ix];
+  useEffect(() => {
+    document.title = title + " · SocietyShield";
+    toggle(false);
+    return () => {
+      document.title = "SocietyShield";
+    };
+  }, [title]);
+  return (
+    <div className="shell">
+      <aside className="rail">
+        <div className="railIdentity">
+          <div className="mark">
+            <Building2 />
+          </div>
+          <div>
+            <b>{name}</b>
+            <div className="capitalize text-sm">
+              {role}
+              {flat ? " · " + flat : ""}
+            </div>
+          </div>
+        </div>
+        {selector}
+        <button
+          className="navToggle"
+          aria-expanded={open}
+          onClick={() => toggle(!open)}
+        >
+          {open ? <X /> : <Menu />} {title}
+        </button>
+        <nav aria-label="Workspace" data-open={open}>
+          {pages.map(([p, en, hi, mr, Icon]) =>
+            p === "members" && !admin ? null : (
+              <a
+                key={p}
+                href={"?page=" + p}
+                aria-current={p === page ? "page" : undefined}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  toggle(false);
+                  go(p);
+                }}
+              >
+                <Icon size={19} />
+                {[en, hi, mr][ix - 1]}
+              </a>
+            ),
+          )}
+        </nav>
+      </aside>
+      <div className="desk">
+        <div className="pageTop">
+          <h1>{title}</h1>
+          <Language />
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+export function Overview({
+  name,
+  flat,
+  go,
+  admin,
+  count,
+  wings,
+  active,
+}: {
+  name: string;
+  flat: string;
+  go: (p: Page) => void;
+  admin: boolean;
+  count: number;
+  wings: number;
+  active: boolean;
+}) {
+  return (
+    <>
+      <section className="overview">
+        <div>
+          <small>YOUR COMMUNITY</small>
+          <h2>{name}</h2>
+          <p>
+            {flat ? "My flat · " + flat + "   /   " : ""}
+            {wings} wings · {count} flats
+          </p>
+          <button
+            onClick={() => go(admin && !count ? "members" : "announcements")}
+          >
+            {admin && !count ? "Set up wings & flats" : "View announcements"}
+            <ChevronRight size={17} />
+          </button>
+        </div>
+        <svg viewBox="0 0 280 192" aria-hidden="true">
+          <circle cx="177" cy="71" r="51" fill="#f5cd86" />
+          {[95, 32, 76].map((y, i) => (
+            <g key={y} transform={"translate(" + (i * 83 + 14) + " " + y + ")"}>
+              <path d="M0 0H67V170H0Z" fill={i === 1 ? "#f6edd5" : "#9ad6bf"} />
+              <path d="M67 0l20 12v160H67Z" fill="#6aae99" />
+              {[12, 43, 74, 105, 136].map((n) => (
+                <path
+                  key={n}
+                  d={"M10 " + n + "h10v15H10z m19 0h10v15H29z m19 0h10v15H48z"}
+                  fill="#22625c"
+                />
+              ))}
+            </g>
+          ))}
+          <path d="M0 177 Q77 144 130 182 T280 162V192H0Z" fill="#428b78" />
+        </svg>
+      </section>
+      <div className="quick">
+        {pages
+          .filter(([p]) =>
+            ["documents", "utilities", "redevelopment", "society"].includes(p),
+          )
+          .map(([p, label, , , Icon]) => (
+            <button key={p} onClick={() => go(p)}>
+              <Icon />
+              <span>
+                {label}
+                <small>
+                  {p === "redevelopment"
+                    ? active
+                      ? "Timeline & evidence"
+                      : "Service options"
+                    : p === "documents"
+                      ? "Files & activity"
+                      : p === "utilities"
+                        ? "Supply updates"
+                        : "Address & directions"}
+                </small>
+              </span>
+              <ArrowUpRight size={17} />
+            </button>
+          ))}
+      </div>
+    </>
+  );
+}
+export function parseEmbed(raw: string) {
+  const src =
+    raw.trim().match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1] ?? raw.trim();
+  try {
+    const u = new URL(src);
+    if (
+      u.origin !== "https://www.google.com" ||
+      u.pathname !== "/maps/embed" ||
+      !u.searchParams.get("pb") ||
+      u.username ||
+      u.password
+    )
+      return null;
+    return (
+      "https://www.google.com/maps/embed?pb=" +
+      encodeURIComponent(u.searchParams.get("pb")!)
+    );
+  } catch {
+    return null;
+  }
+}
+export function SocietyMap({
+  db,
+  sid,
+  name,
+  address,
+  embed,
+  admin,
+  reload,
+}: {
+  db: SupabaseClient;
+  sid: string;
+  name: string;
+  address: string | null;
+  embed: string | null;
+  admin: boolean;
+  reload: () => void;
+}) {
+  const [msg, say] = useState("");
+  const q = encodeURIComponent(
+    [name, address || "Maharashtra, India"].join(", "),
+  );
+  const key = import.meta.env.VITE_GOOGLE_MAPS_KEY;
+  const src = embed
+    ? parseEmbed(embed)
+    : key
+      ? "https://www.google.com/maps/embed/v1/place?key=" +
+        encodeURIComponent(key) +
+        "&q=" +
+        q
+      : null;
+  async function save(value: string | null) {
+    const r = await db.rpc("set_society_map", { sid, embed: value });
+    say(r.error?.message ?? "Map updated.");
+    if (!r.error) reload();
+  }
+  return (
+    <article>
+      <small>
+        <MapPin size={18} /> LOCATION
+      </small>
+      <h2>{name}</h2>
+      <p>{address || "Address not recorded"}</p>
+      {src && (
+        <iframe
+          src={src}
+          title="Society on Google Maps"
+          width="100%"
+          height="325"
+          className="rounded-xl"
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
+      )}
+      <div className="mapLinks">
+        <a
+          href={"https://www.google.com/maps/search/?api=1&query=" + q}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open Google Maps ↗
+        </a>
+        <a
+          href={"https://www.google.com/maps/dir/?api=1&destination=" + q}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Get directions ↗
+        </a>
+      </div>
+      {admin && (
+        <details>
+          <summary>{embed ? "Edit map" : "Add a map to this page"}</summary>
+          <p>
+            In Google Maps, select your society, choose Share → Embed a map →
+            Copy HTML, then paste it below.
+          </p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const val = parseEmbed(
+                String(new FormData(e.currentTarget).get("map")),
+              );
+              if (val) void save(val);
+              else say("Paste the Google Maps embed code or embed URL.");
+            }}
+          >
+            <input
+              name="map"
+              aria-label="Google Maps embed code"
+              required
+              maxLength={7500}
+            />
+            <button>Save map</button>
+          </form>
+          {embed && (
+            <button className="link" onClick={() => save(null)}>
+              Remove map
+            </button>
+          )}
+          <p role="status">{msg}</p>
+        </details>
+      )}
+    </article>
+  );
+}

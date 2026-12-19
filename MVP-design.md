@@ -2,6 +2,10 @@
 
 The signed Supabase session must include password authentication in its authentication methods before society entry. Email verification may create a credential automatically and cannot prove password login. Scoped utility sources authenticate with independent gateway keys and submit observations. PostgreSQL derives the society and service from the digest, validates freshness and generates alerts on state changes. See [utility integration](docs/UTILITIES.md).
 
+## Community workspace
+
+Query-string navigation and history state support direct visits on GitHub Pages. Only the requested workspace view is mounted. The selected society is restored per account within the browser tab. Members may insert Notice rows with no attachments, deadlines or parent records. The database derives the role and snapshots the optional display name. Map edits require an administrator. Embed URLs are validated in the app and constrained in PostgreSQL. A saved Google Maps embed takes precedence over the optional key-based place map.
+
 ## Society services · 18 December 2026
 
 Pages serves the React homepage at the root, the account flow at /app/ and the standalone tour at /demo/. Saving the first password ends the local setup session. On the next sign-in enter_workspace resolves invitations before the register or join choice. A new registration atomically stores the confirmed address and creates the administrator membership.

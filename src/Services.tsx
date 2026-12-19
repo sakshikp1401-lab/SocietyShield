@@ -2,7 +2,14 @@ import { Utilities } from "./Utilities";
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Droplets, Zap, Megaphone } from "lucide-react";
-type Notice = { id: string; title: string; body: string; created_at: string };
+type Notice = {
+  posted_by: string | null;
+  posted_role: string | null;
+  id: string;
+  title: string;
+  body: string;
+  created_at: string;
+};
 export type Profile = {
   occupancy: string;
   rented: boolean;
@@ -141,30 +148,44 @@ export function Resident(
 export function Services(
   props: Scope & {
     admin: boolean;
-    staff: boolean;
+    page: string;
+    email: string;
+    role: string;
+    changePassword: () => void;
     active: boolean;
     water: boolean;
     flat: string;
   },
 ) {
-  const { db, sid, admin, staff, active, water } = props;
+  const { db, sid, admin, page, active, water } = props;
   const { profile } = useProfile(props);
+  const [display, rename] = useState("");
+  useEffect(() => {
+    if (page === "profile")
+      void db.auth
+        .getUser()
+        .then(({ data }) =>
+          rename(data.user?.user_metadata?.display_name ?? ""),
+        );
+  }, [page, db]);
   const [items, set] = useState<Notice[]>([]),
     [requested, requests] = useState<string[]>([]),
     [msg, say] = useState(""),
     [busy, wait] = useState(false),
     [tenant, remember] = useState("");
   async function load() {
-    const { data, error } = await db
-      .from("board_entries")
-      .select("id,title,body,created_at")
-      .eq("society_id", sid)
-      .eq("kind", "Notice")
-      .order("created_at", { ascending: false })
-      .limit(50);
-    if (error) say(error.message);
-    else set(data ?? []);
-    if (admin) {
+    if (page === "announcements" || page === "home") {
+      const { data, error } = await db
+        .from("board_entries")
+        .select("id,title,body,created_at,posted_by,posted_role")
+        .eq("society_id", sid)
+        .eq("kind", "Notice")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) say(error.message);
+      else set(data ?? []);
+    }
+    if (admin && (page === "redevelopment" || page === "utilities")) {
       const r = await db
         .from("service_requests")
         .select("service")
@@ -178,7 +199,7 @@ export function Services(
       if (!document.hidden) void load();
     }, 60000);
     return () => clearInterval(timer);
-  }, [sid]);
+  }, [sid, page]);
   async function request(service: string) {
     const r = await db
       .from("service_requests")
@@ -203,164 +224,226 @@ export function Services(
     }
   }
   return (
-    <div className="my-5 grid gap-4 md:grid-cols-[1.4fr_1fr]">
-      <article>
-        <small>
-          <Megaphone /> SOCIETY UPDATES
-        </small>
-        <h2>Announcements</h2>
-        {staff && (
-          <details>
-            <summary>Post an update</summary>
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const f = e.currentTarget,
-                  d = new FormData(f);
-                wait(true);
-                const { error } = await db.from("board_entries").insert({
-                  society_id: sid,
-                  kind: "Notice",
-                  title: String(d.get("category")) + d.get("title"),
-                  body: d.get("body"),
-                });
-                say(error?.message ?? "Published");
-                if (!error) {
-                  f.reset();
-                  await load();
-                }
-                wait(false);
-              }}
-            >
-              <label>
-                Category
-                <select name="category">
-                  <option value="">General</option>
-                  <option value="Water · ">Water supply</option>
-                  <option value="MSEB · ">MSEB electricity</option>
-                </select>
-              </label>
-              <input
-                name="title"
-                required
-                maxLength={105}
-                aria-label="Subject"
-                placeholder="Subject"
-              />
-              <input
-                name="body"
-                required
-                maxLength={1000}
-                aria-label="Announcement"
-                placeholder="Details and timings"
-              />
-              <button disabled={busy}>Publish announcement</button>
-            </form>
-          </details>
-        )}
-        <div aria-live="polite">
-          {!items.length && <p>No announcements yet.</p>}
-          {items.map((n) => (
-            <section className="border-t border-teal-100 py-4 mt-4" key={n.id}>
-              <strong>
-                {n.title.startsWith("Water · ") ? (
-                  <Droplets />
-                ) : n.title.startsWith("MSEB · ") ? (
-                  <Zap />
-                ) : null}
-                {n.title}
-              </strong>
-              <p>{n.body}</p>
-              <time className="text-sm">
-                {new Date(n.created_at).toLocaleString("en-IN", {
-                  timeZone: "Asia/Kolkata",
-                })}{" "}
-                IST
-              </time>
-            </section>
-          ))}
-        </div>
-      </article>
-      <article>
-        <small>MY SOCIETY</small>
-        {profile && (
-          <p>
-            {[props.flat, profile.occupancy, profile.position_title]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        )}
-        {profile?.rented && (
-          <details>
-            <summary>Invite my tenant · {props.flat}</summary>
-            {tenant ? (
-              <button onClick={() => send(tenant)} disabled={busy}>
-                Retry email
-              </button>
-            ) : (
+    <div className="servicePage">
+      {(page === "home" || page === "announcements") && (
+        <article>
+          <small>
+            <Megaphone /> SOCIETY UPDATES
+          </small>
+          <h2>
+            {page === "home" ? "Recent announcements" : "Community board"}
+          </h2>
+          {page === "announcements" && (
+            <details>
+              <summary className="compose">+ New announcement</summary>
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
                   const f = e.currentTarget,
                     d = new FormData(f);
                   wait(true);
-                  const r = await db.rpc("tenant_invite", {
-                    sid,
-                    person_name: d.get("person"),
-                    address: d.get("email"),
+                  const { error } = await db.from("board_entries").insert({
+                    society_id: sid,
+                    kind: "Notice",
+                    title: String(d.get("category")) + d.get("title"),
+                    body: d.get("body"),
                   });
-                  if (r.error) {
-                    say(r.error.message);
-                    wait(false);
-                    return;
+                  say(error?.message ?? "Published");
+                  if (!error) {
+                    f.reset();
+                    await load();
                   }
-                  f.reset();
-                  await send(r.data);
+                  wait(false);
                 }}
               >
                 <label>
-                  Tenant name
-                  <input name="person" required maxLength={100} />
+                  Category
+                  <select name="category">
+                    <option value="">General</option>
+                    <option value="Celebration · ">
+                      Birthday or celebration
+                    </option>
+                    <option value="Event · ">Community event</option>
+                    <option value="Water · ">Water supply</option>
+                    <option value="MSEB · ">MSEB electricity</option>
+                  </select>
                 </label>
-                <label>
-                  Tenant email
-                  <input type="email" name="email" required />
-                </label>
-                <button disabled={busy}>Invite tenant</button>
+                <input
+                  name="title"
+                  required
+                  maxLength={105}
+                  aria-label="Subject"
+                  placeholder="Subject"
+                />
+                <textarea
+                  name="body"
+                  rows={4}
+                  required
+                  maxLength={1000}
+                  aria-label="Announcement"
+                  placeholder="Share the details, date and timings…"
+                />
+                <button disabled={busy}>Publish announcement</button>
               </form>
-            )}
-          </details>
-        )}
-        <h2>Redevelopment</h2>
-        {active ? (
-          <p>Active · See completed and remaining stages below.</p>
-        ) : (
-          <p>This society hasn’t activated redevelopment.</p>
-        )}
-        {admin && !active && (
-          <button
-            disabled={requested.includes("redevelopment")}
-            onClick={() => request("redevelopment")}
+            </details>
+          )}
+          <div aria-live="polite">
+            {!items.length && <p>No announcements yet.</p>}
+            {items.slice(0, page === "home" ? 3 : 50).map((n) => (
+              <section
+                className="border-t border-teal-100 py-4 mt-4"
+                key={n.id}
+              >
+                <strong>
+                  {n.title.startsWith("Water · ") ? (
+                    <Droplets />
+                  ) : n.title.startsWith("MSEB · ") ? (
+                    <Zap />
+                  ) : null}
+                  {n.title}
+                </strong>
+                <p className="whitespace-pre-wrap">{n.body}</p>
+                <span className="byline">
+                  {n.posted_by || "Society"} · {n.posted_role || "notice"}{" "}
+                  ·{" "}
+                </span>
+                <time className="text-sm">
+                  {new Date(n.created_at).toLocaleString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                  })}{" "}
+                  IST
+                </time>
+              </section>
+            ))}
+          </div>
+        </article>
+      )}
+      {page === "profile" && (
+        <article>
+          <small>ACCOUNT</small>
+          <div className="identity">
+            <div>{(display || props.email || "?")[0].toUpperCase()}</div>
+            <div>
+              <h2>{display || "My account"}</h2>
+              <p>{props.email}</p>
+            </div>
+          </div>
+          <p className="capitalize">
+            {props.role} · {props.flat || "No flat assigned"}
+          </p>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              wait(true);
+              const r = await db.auth.updateUser({
+                data: { display_name: display.trim() },
+              });
+              say(r.error?.message ?? "Profile saved.");
+              wait(false);
+            }}
           >
-            {requested.includes("redevelopment")
-              ? "Activation requested"
-              : "Request redevelopment access"}
+            <label>
+              Display name for future announcements
+              <input
+                value={display}
+                maxLength={60}
+                required
+                onChange={(e) => rename(e.target.value)}
+              />
+            </label>
+            <button disabled={busy || !display.trim()}>Save profile</button>
+          </form>
+          <button className="link" onClick={props.changePassword}>
+            Change password
           </button>
-        )}
-        <h2>Utility updates</h2>
-        <Utilities db={db} sid={sid} water={water} user={props.user} />
-        {admin && !water && (
-          <button
-            disabled={requested.includes("water")}
-            onClick={() => request("water")}
-          >
-            {requested.includes("water")
-              ? "Water service requested"
-              : "Request water sensors"}
-          </button>
-        )}
-        <p role="status">{msg}</p>
-      </article>
+          <small>RESIDENCY</small>
+          {profile && (
+            <p>
+              {[props.flat, profile.occupancy, profile.position_title]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
+          {profile?.rented && (
+            <details>
+              <summary>Invite my tenant · {props.flat}</summary>
+              {tenant ? (
+                <button onClick={() => send(tenant)} disabled={busy}>
+                  Retry email
+                </button>
+              ) : (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const f = e.currentTarget,
+                      d = new FormData(f);
+                    wait(true);
+                    const r = await db.rpc("tenant_invite", {
+                      sid,
+                      person_name: d.get("person"),
+                      address: d.get("email"),
+                    });
+                    if (r.error) {
+                      say(r.error.message);
+                      wait(false);
+                      return;
+                    }
+                    f.reset();
+                    await send(r.data);
+                  }}
+                >
+                  <label>
+                    Tenant name
+                    <input name="person" required maxLength={100} />
+                  </label>
+                  <label>
+                    Tenant email
+                    <input type="email" name="email" required />
+                  </label>
+                  <button disabled={busy}>Invite tenant</button>
+                </form>
+              )}
+            </details>
+          )}
+        </article>
+      )}
+      {page === "redevelopment" && (
+        <article>
+          <h2>Redevelopment</h2>
+          {active ? (
+            <p>Active · See completed and remaining stages below.</p>
+          ) : (
+            <p>This society hasn’t activated redevelopment.</p>
+          )}
+          {admin && !active && (
+            <button
+              disabled={requested.includes("redevelopment")}
+              onClick={() => request("redevelopment")}
+            >
+              {requested.includes("redevelopment")
+                ? "Activation requested"
+                : "Request redevelopment access"}
+            </button>
+          )}
+        </article>
+      )}
+      {page === "utilities" && (
+        <article>
+          <h2>Utility updates</h2>
+          <Utilities db={db} sid={sid} water={water} user={props.user} />
+          {admin && !water && (
+            <button
+              disabled={requested.includes("water")}
+              onClick={() => request("water")}
+            >
+              {requested.includes("water")
+                ? "Water service requested"
+                : "Request water sensors"}
+            </button>
+          )}
+        </article>
+      )}{" "}
+      <p role="status">{msg}</p>
     </div>
   );
 }

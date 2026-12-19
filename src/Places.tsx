@@ -14,6 +14,7 @@ let loader: Promise<Places> | undefined;
 function places() {
   return (loader ??= new Promise<Places>((resolve, reject) => {
     const script = document.createElement("script");
+    script.referrerPolicy = "strict-origin-when-cross-origin";
     script.src =
       "https://maps.googleapis.com/maps/api/js?libraries=places&v=weekly&key=" +
       encodeURIComponent(key);

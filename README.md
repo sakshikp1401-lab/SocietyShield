@@ -4,6 +4,12 @@ The demo sign-in link returns to /app/. Email links allow password setup. Use yo
 
 **[Open the society workspace](https://sakshikp1401-lab.github.io/SocietyShield/app/)** · [Try the fictional tour](https://sakshikp1401-lab.github.io/SocietyShield/demo/)
 
+## Workspace navigation
+
+The sidebar becomes a menu on mobile. Pages use /app/?page= followed by home, announcements, documents, redevelopment, utilities, members (admin), society, profile or connect. Use My profile to set a display name for future notices and change your password. Home shows the three latest announcements. The community board shows the latest 50.
+
+In Society details select Open Google Maps or Get directions. An admin can choose Share, Embed a map and Copy HTML in Google Maps, then paste it into Add a map to this page. The app extracts only Google's embed URL. The website-restricted VITE_GOOGLE_MAPS_KEY variable can also enable automatic place maps with Maps Embed API and registration suggestions with Maps JavaScript API and Places API (New). Keyed functionality needs the corresponding APIs enabled.
+
 ## Society services · 18 December 2026
 
 [Homepage](https://sakshikp1401-lab.github.io/SocietyShield/) · [Email registration](https://sakshikp1401-lab.github.io/SocietyShield/app/?join=1)
@@ -12,7 +18,7 @@ Open the verification link, save a password and sign in again. A matching invita
 
 Admin staff can assign flats and record owner or tenant status, a committee position and rental permission. An owner with a rented flat can invite a tenant only to that flat. Reassigning the owner or disabling rental permission cancels outstanding tenant invitations. Accepted tenants retain membership until separately managed. These records do not verify legal ownership.
 
-All societies have announcements, documents and history. Admin and committee members can post general, water and MSEB notices. The board refreshes every minute while visible. Utility posts are manual. Automatic readings require a provisioned source. SocietyShield operators can review service_requests in Supabase, verify the society and update the corresponding societies.redevelopment or sensor_water flag with privileged access. Reload the workspace to see changes. Existing workspaces retain redevelopment. A new registration can declare an ongoing project.
+All societies have announcements, documents and history. Every signed-in society member can post announcements including celebrations, events, water and electricity updates. The database records the author role and optional profile name. The board refreshes every minute while visible. Utility posts are manual. Automatic readings require a provisioned source. SocietyShield operators can review service_requests in Supabase, verify the society and update the corresponding societies.redevelopment or sensor_water flag with privileged access. Reload the workspace to see changes. Existing workspaces retain redevelopment. A new registration can declare an ongoing project.
 
 ## Milestone 6 · Wings, flat assignment and Hindi
 

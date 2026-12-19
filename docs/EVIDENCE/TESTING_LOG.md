@@ -62,3 +62,7 @@ The second live invitation reached password setup. After opening the link the da
 ## Member form rental eligibility
 
 Rental permission now appears only for owners with a selected or assigned flat. The production build passed with a bundle size warning. The local full run passed ten suites but a worker failed to start for the wing suite. The wing suite passed all three tests independently. All three dashboard tests passed including the added unassigned-owner case. Mock invitations only. No live member records changed.
+
+## Community navigation and posting
+
+The full 21 tests and two additional route and Maps tests passed. Production build passed with a 556 kB bundle warning. After correcting the mock participation response, Chrome passed at 1366 and 390 pixels using intercepted fictional member and admin sessions. Checks covered posting, Back, reload, profile, directions, documents, timeline, utilities and role visibility. No real announcement was published. Google API keys were unavailable, so keyed suggestions and automatic map rendering were not tested.

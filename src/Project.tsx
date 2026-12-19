@@ -65,12 +65,14 @@ type Props = {
   role?: string;
   guided?: boolean;
   basic?: boolean;
+  workspace?: boolean;
 };
 export default function Project({
   db,
   sid,
   role,
   basic = false,
+  workspace = false,
   guided = false,
 }: Props) {
   const staff = !!db && (role === "committee" || role === "admin");
@@ -308,6 +310,7 @@ export default function Project({
       <nav>
         {tabs.map((label, i) => {
           if (basic && i !== 1 && i !== 2) return null;
+          if (workspace && !basic && [1, 2, 7].includes(i)) return null;
           const Icon = icons[i];
           return (
             <button
@@ -338,6 +341,12 @@ export default function Project({
           tab={tab}
           mr={mr}
           go={(i) => {
+            if (workspace && [1, 2, 7].includes(i)) {
+              location.assign(
+                "?page=" + (i === 7 ? "announcements" : "documents"),
+              );
+              return;
+            }
             change(i);
             choose("");
             say("");
