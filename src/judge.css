@@ -8,10 +8,10 @@ header a {
   color: #096553;
   font-weight: 600;
 }
-body:has(.project) main {
+body:has(.project):not(:has(.shell)) main {
   margin-top: 24px;
 }
-body:has(.project) h1 {
+body:has(.project):not(:has(.shell)) h1 {
   margin: 8px 0;
 }
 .intro {

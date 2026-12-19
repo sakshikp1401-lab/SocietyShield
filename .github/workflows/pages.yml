@@ -21,6 +21,8 @@ jobs:
       - run: npm test
       - name: Build authenticated workspace
         env:
+          VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
+          VITE_CONTACT_PHONE: ${{ vars.VITE_CONTACT_PHONE }}
           VITE_GEOAPIFY_KEY: ${{ vars.VITE_GEOAPIFY_KEY }}
           VITE_GOOGLE_MAPS_KEY: ${{ vars.VITE_GOOGLE_MAPS_KEY }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
@@ -30,6 +32,9 @@ jobs:
           [[ "$VITE_SUPABASE_PUBLISHABLE_KEY" == sb_publishable_* ]]
           npm run build -- --base=/SocietyShield/app/
       - run: npm run demo
+        env:
+          VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
+          VITE_CONTACT_PHONE: ${{ vars.VITE_CONTACT_PHONE }}
       - run: |
           mkdir release/demo
           mv release/index.html release/demo/index.html

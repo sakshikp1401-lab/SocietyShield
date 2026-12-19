@@ -1,5 +1,8 @@
+import { useEffect, useRef, useState } from "react";
+import { Brand, Footer } from "./Brand";
 import {
-  ShieldCheck,
+  X,
+  ArrowUpRight,
   ArrowRight,
   Building2,
   Droplets,
@@ -59,122 +62,236 @@ const services = [
     "Look back at decisions and see when records changed.",
   ],
 ] as const;
+const details: Record<string, string[]> = {
+  Announcements: [
+    "Any resident can post an update for the society. Choose several categories when an announcement covers more than one topic.",
+    "Neighbours see who posted it, their assigned flat when available, and the time. Recent updates also appear on Home.",
+  ],
+  "Members & tenants": [
+    "Admins invite residents by email and assign their flat, occupancy and society role. Committee members can have a position such as secretary or treasurer.",
+    "New residents set a password before signing in. Owners with rental permission can invite their tenants.",
+  ],
+  "Wings & flats": [
+    "Enter wing names, floors and flats per floor. Set a different layout for each wing and preview the numbers before creating the directory.",
+    "Select a flat to assign a named resident. Admins can record the household type and number of occupants separately from app accounts.",
+  ],
+  Redevelopment: [
+    "Follow eight stages, review competing developer offers and ask questions about individual proposals. Track meeting attendance, approvals and consent documents.",
+    "Compare promised milestones with reported progress and supporting documents. An admin can request access when the society is ready.",
+  ],
+  "Electricity updates": [
+    "Look for MSEB notices about planned maintenance or interruptions. Include the affected wings and expected restoration time when you post an update.",
+    "Residents can share local reports. Automatic utility alerts require a connected provider feed.",
+  ],
+  "Water supply": [
+    "Share changes to supply hours, tank cleaning schedules and temporary interruptions on the community board.",
+    "Society admins can request optional tank monitoring. Sensor alerts require connected hardware.",
+  ],
+  "Document vault": [
+    "Search by title or category to find meeting minutes, reports and agreements. Review earlier versions when a file changes.",
+    "Admins and committee members upload PDFs and decide which files residents can see. Restricted files stay within the committee and admin team.",
+  ],
+  "Society location": [
+    "During registration, search by society name and city. Pick a suggestion, check the address and correct it before confirming.",
+    "If a building is missing from search, enter the address manually. Residents can open directions from Society details.",
+  ],
+  "Activity history": [
+    "Open Activity log under Documents to review recorded changes in your society.",
+    "Use the dates and entries to follow updates and check when records were added. Access to restricted documents remains limited.",
+  ],
+};
+type Service = (typeof services)[number];
+function ServiceDialog({
+  service,
+  close,
+}: {
+  service: Service;
+  close: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [Icon, title] = service;
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="serviceDialog"
+      aria-labelledby="serviceTitle"
+      onClose={close}
+      onClick={(e) => {
+        if (e.target === ref.current) ref.current.close();
+      }}
+    >
+      <div>
+        <div className="flex justify-between items-center">
+          <Icon className="serviceIcon" />
+          <button
+            aria-label="Close details"
+            onClick={() => ref.current?.close()}
+          >
+            <X size={21} />
+          </button>
+        </div>
+        <h2 id="serviceTitle">{title}</h2>
+        {details[title].map((text) => (
+          <p key={text}>{text}</p>
+        ))}
+        <a className="cta" href={workspaceUrl() + "?join=1"}>
+          Join SocietyShield <ArrowRight size={18} />
+        </a>
+      </div>
+    </dialog>
+  );
+}
+function Skyline() {
+  return (
+    <svg className="skyline" viewBox="0 0 510 370" aria-hidden="true">
+      <defs>
+        <linearGradient id="face" x2="0" y2="1">
+          <stop stopColor="#d7fffa" />
+          <stop offset="1" stopColor="#56bdbf" />
+        </linearGradient>
+        <pattern
+          id="windows"
+          width="28"
+          height="34"
+          patternUnits="userSpaceOnUse"
+        >
+          <rect width="16" height="21" x="6" y="5" rx="1" fill="#124566" />
+          <path d="M14 5v21" stroke="#6aabb5" />
+          <path d="M2 22h24v6H2" fill="#e6fffa" />
+        </pattern>
+      </defs>
+      <circle cx="321" cy="163" r="145" fill="#35dfd4" opacity=".09" />
+      <circle
+        cx="321"
+        cy="163"
+        r="121"
+        fill="none"
+        stroke="#9cfff5"
+        opacity=".24"
+      />
+      <circle cx="363" cy="85" r="39" fill="#baf5e9" />
+      {[38, 98, 405, 459].map((x, i) => (
+        <path
+          key={x}
+          d={"M" + x + " 365v-" + [125, 174, 202, 137][i] + "h54V365Z"}
+          fill="#20617a"
+        />
+      ))}
+      {[
+        [176, 50, 112],
+        [325, 155, 84],
+        [65, 180, 84],
+      ].map(([x, y, w]) => (
+        <g key={x} transform={"translate(" + x + " " + y + ")"}>
+          <path d={"M" + w + " 0l42 20v340H" + w} fill="#157d8d" />
+          <rect width={w} height="342" fill="url(#face)" />
+          <rect width={w} y="12" height="316" fill="url(#windows)" />
+          <path
+            d={"M-5 0h" + (w + 5) + "l45 20"}
+            stroke="#7ae4db"
+            strokeWidth="7"
+            fill="none"
+          />
+          {Array.from({ length: 8 }, (_, i) => (
+            <rect
+              key={i}
+              x={w + 11}
+              y={34 * i + 34}
+              height="16"
+              width="10"
+              fill="#084267"
+            />
+          ))}
+        </g>
+      ))}
+      <path d="M0 370Q120 305 274 337T510 290V370Z" fill="#072641" />
+      {[46, 99, 169, 306, 421, 470].map((x, i) => (
+        <g key={x}>
+          <ellipse
+            cx={x}
+            cy={317 - (i % 3) * 10}
+            rx={19 + (i % 2) * 6}
+            ry={39 + (i % 3) * 8}
+            fill={i % 2 ? "#0ea5a5" : "#076476"}
+          />
+          <path d={"M" + x + " 310v56"} stroke="#07354f" strokeWidth="4" />
+        </g>
+      ))}
+      <path d="M0 370Q190 328 510 365V370" fill="#0e5164" />
+    </svg>
+  );
+}
 export function Home() {
   const base = workspaceUrl();
+  const [active, select] = useState<Service | null>(null);
   return (
     <div className="welcome">
       <header>
-        <strong>
-          <ShieldCheck size={30} />
-          SocietyShield
-        </strong>
+        <Brand />
         <nav aria-label="Main navigation">
           <a href="#services">Services</a>
+          <a href="#contact">Contact</a>
           <a href={base + "?login=1"}>Log in</a>
-          <a className="signUp" href={base + "?join=1"}>
+          <a className="cta" href={base + "?join=1"}>
             Sign up
           </a>
         </nav>
       </header>
-      <main className="!my-10">
-        <section className="welcomeHero grid md:grid-cols-[1.1fr_1fr] items-center">
-          <div className="p-7 lg:p-12">
-            <small>COOPERATIVE HOUSING · MAHARASHTRA</small>
+      <main>
+        <section className="welcomeHero">
+          <div>
+            <small>Cooperative housing · Maharashtra</small>
             <h1>
               Your society,
               <br />
               <em>in one place.</em>
             </h1>
             <p>
-              From today’s water schedule to your next redevelopment meeting,
-              stay connected to the people and decisions shaping your home.
+              Catch up on neighbourhood news, find society documents and follow
+              redevelopment from the first proposal to possession.
             </p>
-            <a
-              className="inline-flex items-center gap-3 rounded-xl bg-[#075647] text-white py-4 px-5 my-3"
-              href={base + "?join=1"}
-            >
-              Join SocietyShield <ArrowRight size={19} />
-            </a>
-            <div>
-              <a
-                className="underline underline-offset-4"
-                href={new URL("../demo/", base).href}
-              >
+            <div className="heroLinks">
+              <a className="cta" href={base + "?join=1"}>
+                Join SocietyShield <ArrowRight size={18} />
+              </a>
+              <a href={new URL("../demo/", base).href}>
                 Explore the redevelopment demo
               </a>
             </div>
           </div>
-          <svg
-            viewBox="0 0 450 400"
-            aria-hidden="true"
-            className="w-full self-end"
-          >
-            <circle cx="297" cy="122" r="83" fill="#ffcc76" />
-            <path
-              fill="#97cbb7"
-              d="M0 320 Q160 113 322 247 T480 205 V400 H0Z"
-            />
-            {[95, 230, 342].map((x, i) => (
-              <g
-                key={x}
-                transform={"translate(" + x + " " + [146, 64, 193][i] + ")"}
-              >
-                <rect
-                  x="-10"
-                  y="-10"
-                  width="105"
-                  height="340"
-                  fill={i === 1 ? "#fff8e4" : "#f3b58c"}
-                />
-                <path d="M95 -10l36 20v310H95" fill="#307970" />
-                {Array.from({ length: 6 }, (_, n) => (
-                  <g key={n} transform={"translate(0 " + (n * 48 + 8) + ")"}>
-                    {[0, 30, 60].map((k) => (
-                      <rect
-                        key={k}
-                        x={k}
-                        width="18"
-                        height="26"
-                        fill="#194952"
-                      />
-                    ))}
-                    <path d="M-4 20h88v9H-4" fill="#68ac99" />
-                  </g>
-                ))}
-              </g>
-            ))}
-            <path d="M0 371 Q127 330 246 371 T450 342V400H0Z" fill="#1e7262" />
-            {[43, 90, 204, 366, 420].map((x, i) => (
-              <g key={x}>
-                <ellipse
-                  cx={x}
-                  cy={320 + i * 6}
-                  rx="27"
-                  ry={60 - i * 5}
-                  fill={i % 2 ? "#469474" : "#124f4d"}
-                />
-                <path
-                  d={"M" + x + " 315v74"}
-                  stroke="#dfb471"
-                  strokeWidth="5"
-                />
-              </g>
-            ))}
-          </svg>
+          <Skyline />
         </section>
-        <h2 id="services" className="!mt-12">
-          Services for your society
-        </h2>
-        <section className="catalog grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map(([Icon, title, description]) => (
-            <article key={title}>
-              <Icon size={28} />
-              <h3 className="text-xl font-bold mt-4">{title}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
+        <h2 id="services">Services for your society</h2>
+        <section
+          className="catalog grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          aria-labelledby="services"
+        >
+          {services.map((service) => {
+            const [Icon, title, description] = service;
+            return (
+              <button
+                type="button"
+                key={title}
+                aria-haspopup="dialog"
+                aria-label={title}
+                onClick={() => select(service)}
+              >
+                <Icon className="serviceIcon" />
+                <ArrowUpRight className="serviceArrow" size={20} />
+                <strong>{title}</strong>
+                <span>{description}</span>
+              </button>
+            );
+          })}
         </section>
       </main>
+      <Footer />
+      {active && <ServiceDialog service={active} close={() => select(null)} />}
     </div>
   );
 }

@@ -1,11 +1,11 @@
-body:has(.project) {
+body:has(.project):not(:has(.shell)) {
   background: #f2f6f5;
 }
-body:has(.project) main {
+body:has(.project):not(:has(.shell)) main {
   margin: 34px auto 80px;
   width: min(94%, 1200px);
 }
-body:has(.project) h1 {
+body:has(.project):not(:has(.shell)) h1 {
   font-size: clamp(30px, 4vw, 46px);
 }
 .project .bar {

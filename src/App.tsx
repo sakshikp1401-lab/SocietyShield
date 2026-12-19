@@ -1,3 +1,4 @@
+import { Brand, Footer } from "./Brand";
 import { WorkspaceNav, Overview, SocietyMap, usePage } from "./WorkspaceNav";
 import { Services } from "./Services";
 import { Register } from "./Places";
@@ -11,7 +12,7 @@ import { Members, Inbox } from "./Members";
 import { PublicStatus } from "./Board";
 import { useState, useEffect, type FormEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
-import { ShieldCheck, Building2, ArrowRight, Clock3 } from "lucide-react";
+import { Building2, ArrowRight, Clock3 } from "lucide-react";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -103,9 +104,7 @@ function Application() {
   return (
     <>
       <header>
-        <strong>
-          <ShieldCheck size={30} /> SocietyShield
-        </strong>
+        <Brand />
         {!demo && !user && <Language />}
         {user ? (
           <>
@@ -204,6 +203,7 @@ function Application() {
           </>
         )}
       </main>
+      <Footer />
     </>
   );
 }

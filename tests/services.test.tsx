@@ -66,3 +66,54 @@ test("an announcement can have multiple categories", () => {
     new FormData(container.querySelector("form")!).getAll("category"),
   ).toEqual(["Event", "Water"]);
 });
+
+test("all nine service cards open distinct details and dismiss", () => {
+  const show = vi.fn(function (this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  });
+  const close = vi.fn(function (this: HTMLDialogElement) {
+    this.removeAttribute("open");
+  });
+  const proto = HTMLDialogElement.prototype;
+  const before = [proto.showModal, proto.close] as const;
+  proto.showModal = show;
+  proto.close = close;
+  try {
+    render(<Home />);
+    const cards = screen
+      .getAllByRole("button")
+      .filter((el) => el.getAttribute("aria-haspopup") === "dialog");
+    expect(cards).toHaveLength(9);
+    const content = new Set<string>();
+    for (const card of cards) {
+      fireEvent.click(card);
+      const dialog = screen.getByRole("dialog", {
+        name: card.getAttribute("aria-label")!,
+      });
+      expect(dialog.querySelectorAll("p")).toHaveLength(2);
+      content.add(dialog.querySelector("p")!.textContent!);
+      fireEvent.click(screen.getByLabelText("Close details"));
+      fireEvent(dialog, new Event("close"));
+      expect(screen.queryByRole("dialog")).toBeNull();
+    }
+    expect(content.size).toBe(9);
+    expect(screen.getByAltText("SocietyShield")).toBeTruthy();
+  } finally {
+    [proto.showModal, proto.close] = before;
+  }
+});
+
+test("footer contacts use public email and Indian phone links", () => {
+  vi.stubEnv("VITE_CONTACT_EMAIL", "hello@example.invalid");
+  vi.stubEnv("VITE_CONTACT_PHONE", "0000000000");
+  try {
+    render(<Home />);
+    const footer = screen.getByRole("contentinfo");
+    expect(
+      footer.querySelector('a[href="mailto:hello@example.invalid"]'),
+    ).toBeTruthy();
+    expect(footer.querySelector('a[href="tel:+910000000000"]')).toBeTruthy();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

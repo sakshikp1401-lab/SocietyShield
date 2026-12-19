@@ -1,3 +1,4 @@
+import { Brand, Footer } from "./Brand";
 import {
   tr,
   hindi,
@@ -7,20 +8,18 @@ import {
   workspaceUrl,
 } from "./language";
 import { createRoot } from "react-dom/client";
-import { ShieldCheck, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import Project from "./Project";
 import "./style.css";
 import "./judge.css";
+import "./brand.css";
 
 function Release() {
   useLanguage();
   return (
     <>
       <header>
-        <strong>
-          <ShieldCheck size={29} />
-          SocietyShield
-        </strong>
+        <Brand />
         {location.protocol !== "file:" && (
           <a href="../app/?login=1">{tr("Sign in")}</a>
         )}
@@ -45,6 +44,7 @@ function Release() {
         </p>
         <Project guided />
       </main>
+      <Footer />
     </>
   );
 }

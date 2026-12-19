@@ -1,0 +1,363 @@
+:root {
+  --night: #082540;
+  --teal: #007b80;
+  --mist: #e2f6f5;
+  --ink: #425c72;
+}
+body,
+body:has(.shell),
+body:has(.project):not(:has(.shell)) {
+  background: #f5f8fb;
+  color: var(--night);
+}
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+#root,
+.welcome {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+#root > header,
+.welcome header {
+  background: white;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px max(5%, (100% - 1180px)/2);
+  border-bottom: 1px solid #dfe9ee;
+}
+.brandLogo {
+  position: relative;
+  width: 190px;
+  aspect-ratio: 3.4;
+  overflow: hidden;
+  flex: none;
+}
+.brandLogo img {
+  position: absolute;
+  width: 112%;
+  max-width: none;
+  left: -6.5%;
+  top: -64%;
+  height: auto;
+}
+#root:has(.shell) > header {
+  padding: 9px 3%;
+  height: 72px;
+}
+.shell .rail,
+.project .bar {
+  background: var(--night);
+}
+.shell .rail nav a[aria-current],
+.shell .mark,
+.identity > div:first-child {
+  background: #9debe0;
+  color: var(--night);
+}
+.shell .overview {
+  background: linear-gradient(115deg, var(--night), #06596d);
+}
+body p {
+  color: var(--ink);
+}
+small,
+em,
+.link,
+summary,
+svg,
+.quick button svg {
+  color: var(--teal);
+}
+button {
+  background-color: var(--teal);
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #139fa6;
+  outline-offset: 4px;
+}
+.shell .project .bar {
+  background: white;
+  color: var(--night);
+  border: 1px solid #dce6ed;
+  box-shadow: none;
+  gap: 12px;
+  padding: 18px;
+}
+.shell .project .bar h2,
+.shell .project .bar small {
+  color: var(--night);
+}
+.shell .project .bar button,
+.shell .project .bar button svg {
+  background: var(--teal);
+  color: white;
+}
+.shell .project .bar input,
+.shell .project .bar select {
+  margin: 0;
+  color: var(--night);
+}
+.welcome main {
+  width: min(90%, 1180px);
+  margin: 32px auto 68px;
+}
+.welcome header nav,
+.heroLinks,
+.cta,
+.siteFoot a,
+.siteFoot address,
+.siteFoot > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.welcome header nav {
+  gap: clamp(16px, 3vw, 36px);
+  font-size: 16px;
+  font-weight: 600;
+}
+.welcome a:hover,
+.siteFoot a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.cta {
+  display: inline-flex;
+  padding: 12px 19px;
+  border-radius: 10px;
+  gap: 12px;
+  background: var(--teal);
+  color: white;
+  font-weight: 650;
+}
+.cta svg {
+  color: inherit;
+}
+.welcomeHero {
+  display: grid;
+  grid-template-columns: 1.22fr 1fr;
+  overflow: hidden;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 95% 90%, #12687a, transparent 60%),
+    linear-gradient(110deg, #061e39, #0b3958);
+  color: white;
+  align-items: center;
+}
+.welcomeHero > div {
+  padding: clamp(30px, 4vw, 58px) 0 clamp(30px, 4vw, 58px)
+    clamp(30px, 4vw, 58px);
+}
+.welcomeHero h1 {
+  font-size: clamp(46px, 5.2vw, 72px);
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  margin: 18px 0;
+}
+.welcomeHero small,
+.welcomeHero em {
+  color: #68e4d6;
+}
+.welcomeHero small {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.welcomeHero p {
+  color: #dce9f3;
+  max-width: 49ch;
+  font-size: clamp(16px, 1.4vw, 18px);
+}
+.skyline {
+  width: 100%;
+  align-self: end;
+}
+.heroLinks {
+  gap: 16px 22px;
+  margin-top: 26px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.heroLinks .cta {
+  background: #59e1d1;
+  color: var(--night);
+  font-size: 16px;
+  padding: 14px 18px;
+}
+.heroLinks a:last-child {
+  border-bottom: 1px solid #a6d8df;
+}
+#services {
+  margin: 46px 0 24px;
+  font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -0.04em;
+  scroll-margin-top: 20px;
+}
+.catalog button {
+  display: block;
+  text-align: left;
+  align-content: start;
+  position: relative;
+  padding: 24px;
+  background: white;
+  color: var(--night);
+  border: 1px solid #dce6ec;
+  border-radius: 16px;
+  box-shadow: 0 3px 8px #06244304;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.catalog button:hover,
+.catalog button:focus-visible {
+  filter: none;
+  border-color: #2da7a7;
+  box-shadow: 0 10px 22px #092d4810;
+}
+.serviceIcon {
+  color: var(--teal);
+  background: var(--mist);
+  width: 46px;
+  height: 46px;
+  padding: 11px;
+  border-radius: 13px;
+}
+.serviceArrow {
+  position: absolute;
+  right: 22px;
+  top: 25px;
+  color: #608098;
+}
+.catalog button:hover .serviceArrow {
+  color: var(--teal);
+}
+.catalog strong {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+  margin: 16px 0 6px;
+  font-weight: 650;
+}
+.catalog span {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.serviceDialog {
+  margin: auto;
+  border: none;
+  padding: 0;
+  color: var(--night);
+  background: white;
+  width: min(92vw, 505px);
+  max-height: 88dvh;
+  overflow: auto;
+  border-radius: 20px;
+  box-shadow: 0 22px 80px #00142750;
+}
+.serviceDialog > div {
+  padding: clamp(22px, 4vw, 36px);
+}
+.serviceDialog::backdrop {
+  background: #03182ec2;
+  backdrop-filter: blur(4px);
+}
+.serviceDialog button {
+  color: var(--night);
+  background: #edf4f8;
+  padding: 10px;
+  border-radius: 50%;
+}
+.serviceDialog .cta {
+  margin-top: 10px;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+.siteFoot {
+  margin-top: auto;
+  background: var(--night);
+  color: #d6e4f1;
+  padding: 26px 5%;
+  font-size: 14px;
+}
+.siteFoot > div {
+  max-width: 1180px;
+  margin: auto;
+  gap: 16px;
+  justify-content: space-between;
+}
+.siteFoot address {
+  font-style: normal;
+  gap: 16px 28px;
+}
+.siteFoot a {
+  gap: 8px;
+  color: white;
+  overflow-wrap: anywhere;
+}
+.siteFoot svg {
+  color: #67e8d7;
+}
+@media (max-width: 800px) {
+  .welcomeHero {
+    grid-template-columns: 1fr;
+  }
+  .welcomeHero > div {
+    padding: 32px 26px 0;
+  }
+  .skyline {
+    max-height: 210px;
+    width: auto;
+    max-width: 100%;
+    justify-self: end;
+  }
+  .welcome main {
+    margin: 18px auto 36px;
+  }
+  #services {
+    margin: 32px 0 18px;
+  }
+}
+@media (max-width: 620px) {
+  .welcome header {
+    justify-content: center;
+  }
+  .welcome header nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .welcome header .cta {
+    padding: 9px 14px;
+  }
+  .brandLogo {
+    width: 168px;
+  }
+  .welcomeHero small {
+    font-size: 10px;
+  }
+  .welcomeHero h1 {
+    font-size: clamp(33px, 9vw, 45px);
+  }
+  .welcomeHero > div {
+    padding: 26px 20px 0;
+  }
+  .catalog button {
+    padding: 20px;
+  }
+  .heroLinks {
+    gap: 12px;
+  }
+  .siteFoot address {
+    flex-direction: column;
+    align-items: start;
+  }
+}

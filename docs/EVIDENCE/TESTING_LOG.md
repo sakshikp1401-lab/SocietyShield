@@ -96,3 +96,7 @@ The disposable test admin issued one member invitation for A · 101 via member_d
 ## Household and announcement changes
 
 All 29 tests in 13 suites passed after extending the wing test fixture to handle the household query. The build succeeded with a 565.33 kB chunk warning. Tested names-only assignment, category selection, household counts, role isolation, cross-society rejection and forged flat rejection. Applied 20261219000200_households to the verified production target. The existing fictional notice resolved to Test Author, A · 102. The separate resident invitation remained unverified at last check.
+
+## Midnight blue and teal homepage
+
+All 31 tests across 13 suites passed. The app and standalone demo built successfully. Vite flagged the 570.11 kB JS chunk. Headless Chrome exercised all nine service dialogs at 1366, 390 and 320 CSS pixels, including Escape, outside click, close button, focus restoration, footer links and horizontal fit. Local checks used fictional contacts. Reviewed desktop and mobile homepage screenshots. Authenticated pages were not manually retested.

@@ -167,3 +167,7 @@ Society names for residents are scoped by membership. PostgreSQL verifies passwo
 ## Flat households and announcement bylines
 
 Admins maintain one optional household type and headcount per society, wing and flat. PostgreSQL checks the society role and the composite flat reference. Household details stay out of public and member-visible activity. Assignment options display saved names only. Announcement categories use a validated array. The server snapshots the signed-in author's assigned wing and flat on new notices. Older notices use documented assignments at publication when available.
+
+## Public catalogue and branding
+
+The home, account and demo headers use the supplied PNG. The demo inlines it to remain portable. Each of the nine service cards opens a native modal dialog. Workspace styles take precedence over standalone project page widths. The public contact links use VITE_CONTACT_EMAIL and VITE_CONTACT_PHONE repository variables, with the phone supplied as ten Indian digits. These values are public in published builds.

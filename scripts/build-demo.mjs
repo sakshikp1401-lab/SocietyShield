@@ -6,6 +6,7 @@ const output = await build({
   publicDir: false,
   build: {
     write: false,
+    assetsInlineLimit: 500000,
     cssCodeSplit: false,
     rollupOptions: { input: "src/judges.tsx", output: { format: "iife" } },
   },
