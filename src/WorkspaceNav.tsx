@@ -9,7 +9,6 @@ import {
   UserCircle,
   Zap,
   ChevronRight,
-  Plus,
   MapPin,
   ArrowUpRight,
   Menu,
@@ -27,13 +26,6 @@ const pages = [
   ["members", "Members & flats", "सदस्य और फ्लैट", "सदस्य व सदनिका", Users],
   ["society", "Society details", "सोसायटी विवरण", "सोसायटी माहिती", Building2],
   ["profile", "My profile", "मेरी प्रोफ़ाइल", "माझे प्रोफाइल", UserCircle],
-  [
-    "connect",
-    "Register or join",
-    "रजिस्टर करें या जुड़ें",
-    "नोंदणी करा किंवा सामील व्हा",
-    Plus,
-  ],
 ] as const;
 export type Page = (typeof pages)[number][0];
 export function pageFromUrl(): Page {

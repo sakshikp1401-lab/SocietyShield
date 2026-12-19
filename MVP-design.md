@@ -156,3 +156,10 @@ Run migration and integration tests against real PostgreSQL, plus browser tests 
 - **Pending** — Design approval and gates 1–5. Before live use name a verification operator, settle recovery and retention targets and confirm hosting and privacy requirements.
 - **Next** — Rental agreements and reminders, parking, file version history, additional roles and calendar.
 - **Later** — Redevelopment timeline, proposal comparison without automatic ranking, evidence-linked commitments, questions and review alerts. Then optional common-resource monitoring, AI, additional languages, billing and integrations.
+The local Maps preview uses Place.searchByText after three characters and a 750 ms pause. Errors retain the query for retry. Production registration keeps the Google autocomplete widget.
+
+## Society identity and address search
+
+The Pages build uses Geoapify autocomplete when configured without a Google browser key. Searches are limited to India and begin after three characters and a pause. Geoapify receives the query. Manual entry and address confirmation remain available. The Google Demo Key stays local.
+
+Society names for residents are scoped by membership. PostgreSQL verifies password session and role, derives announcement signatures, and resolves missing historical names from the original activity actor. Admins can select an existing flat for themselves and list their committee position without changing authorization. Members see administrator contact details within their society. The registration chooser is limited to accounts without memberships.

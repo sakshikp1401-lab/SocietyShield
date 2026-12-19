@@ -107,6 +107,9 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await db.exec(
       readFileSync("supabase/migrations/20261218000400_community.sql", "utf8"),
     );
+    await db.exec(
+      readFileSync("supabase/migrations/20261219000100_identity.sql", "utf8"),
+    );
     const session = async (method: string) =>
       db.query("select set_config('request.jwt.claims',$1,false)", [
         JSON.stringify({ amr: [{ method }] }),
@@ -364,6 +367,10 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await expect(
       assign("00000000-0000-4000-8000-000000000009"),
     ).rejects.toThrow();
+    await db.query(
+      "select save_identity($1,'Demo Admin','Secretary',$2,'G02','owner')",
+      [a, wing],
+    );
     await assign(users[3]);
     await as(2);
     await expect(assign(users[3])).rejects.toThrow(/Admin/);
@@ -385,7 +392,31 @@ test("two societies, three roles, scoped inserts and protected audit history", a
         "insert into board_entries(society_id,kind,title,body,evidence,parent) values($1,$2,'Test','Details',$3,$4) returning id",
         [a, kind, evidence, parent],
       );
+    await expect(db.query("select society_identity($1)", [b])).rejects.toThrow(
+      /Membership/,
+    );
+    await expect(
+      db.query(
+        "select save_identity($1,'Resident','Secretary',$2,'G02','owner')",
+        [a, wing],
+      ),
+    ).rejects.toThrow(/Admin/);
+    await db.query(
+      "select save_identity($1,'Demo Resident',null,null,null,null)",
+      [a],
+    );
+    expect(
+      (await db.query("select society_identity($1)->'admins' admins", [a]))
+        .rows[0],
+    ).toMatchObject({
+      admins: [
+        { name: "Demo Admin", office: "Secretary", flat: "North · G02" },
+      ],
+    });
     await board("Notice", null);
+    expect(
+      await rows("select posted_by from board_entries where kind='Notice'"),
+    ).toEqual([{ posted_by: "Demo Resident" }]);
     expect(
       await rows("select posted_role from board_entries where kind='Notice'"),
     ).toEqual([{ posted_role: "member" }]);
@@ -405,6 +436,10 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     const promise = (await board("Contract", first)).rows[0].id;
     await expect(board("Verified", null, promise)).rejects.toThrow();
     await board("Verified", first, promise);
+    await db.query(
+      "select save_identity($1,'Demo Committee',null,null,null,null)",
+      [a],
+    );
     await board("Notice", null);
     const shares = async (op: string, token: string | null = null) =>
       (

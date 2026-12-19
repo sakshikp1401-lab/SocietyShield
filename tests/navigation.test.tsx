@@ -4,6 +4,8 @@ import { pageFromUrl, parseEmbed } from "../src/WorkspaceNav";
 test("workspace routes survive a direct visit and unknown names use home", () => {
   history.replaceState(null, "", "/?page=profile");
   expect(pageFromUrl()).toBe("profile");
+  history.replaceState(null, "", "/?page=connect");
+  expect(pageFromUrl()).toBe("home");
   history.replaceState(null, "", "/?page=missing");
   expect(pageFromUrl()).toBe("home");
   history.replaceState(null, "", "/");

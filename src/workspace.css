@@ -272,3 +272,26 @@ body:has(.shell) main {
     max-width: 100%;
   }
 }
+
+@media (min-width: 941px) {
+  body:has(.shell) header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 72px;
+  }
+  body:has(.shell) main {
+    width: 100%;
+    margin: 0;
+    padding-right: 3vw;
+  }
+  .shell .rail {
+    top: 72px;
+    height: calc(100dvh - 72px);
+    max-height: none;
+    border-radius: 0;
+  }
+  .shell > :last-child {
+    padding-block: 26px 64px;
+  }
+}

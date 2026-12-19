@@ -1,6 +1,8 @@
 # SocietyShield
 
-Signed-out visitors at / and /app/ see the service catalogue. Use /app/?login=1 for login and /app/?join=1 for email signup. Returning signed-in users entering /app/ go to their workspace. To activate society search, enable Maps JavaScript API, Places API (New) and Maps Embed API. Restrict the browser key to those APIs and https://sakshikp1401-lab.github.io/*, set the VITE_GOOGLE_MAPS_KEY repository variable and rerun the Pages workflow. Browser keys are visible to visitors. Never use a server credential.
+For a local Google Maps Demo Key test, run `npm run dev -- --host 127.0.0.1` and open http://127.0.0.1:3000/maps-preview.html. Enter the key only on that page. The preview uses Google text search in the registration form with saving disabled. Reload to clear the key. Keep demo keys out of deployment settings.
+
+Signed-out visitors at / and /app/ see the service catalogue. Use /app/?login=1 for login and /app/?join=1 for email signup. Returning signed-in users entering /app/ go to their workspace. The no-card search option uses the VITE_GEOAPIFY_KEY Actions variable restricted to the Pages origin. It sends typed searches to Geoapify and includes provider attribution. Leave the Google variable unset for this option. For Google production search, enable Maps JavaScript API, Places API (New) and Maps Embed API. Restrict the browser key to those APIs and https://sakshikp1401-lab.github.io/*, set the VITE_GOOGLE_MAPS_KEY repository variable and rerun the Pages workflow. Browser keys are visible to visitors. Never use a server credential.
 
 The demo sign-in link returns to /app/. Email links allow password setup. Use your password to access the society. The workspace can accept water and electricity events from provisioned sources. See [Connecting a utility feed](docs/UTILITIES.md). No physical device or MSEDCL feed is provisioned.
 

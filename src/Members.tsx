@@ -60,6 +60,7 @@ export function Inbox({
   );
 }
 export function Members({
+  names,
   db,
   sid,
   name,
@@ -69,6 +70,7 @@ export function Members({
   db: SupabaseClient;
   sid: string;
   name: string;
+  names?: Record<string, string>;
   blocks: { id: string; name: string; flats: { number: string }[] }[];
   reload?: () => void;
 }) {
@@ -268,7 +270,8 @@ export function Members({
                 )
                 .map((l) => (
                   <p key={l.user_id}>
-                    {desk.members.find((p) => p.id === l.user_id)?.name ||
+                    {names?.[l.user_id] ||
+                      desk.members.find((p) => p.id === l.user_id)?.name ||
                       l.user_id.slice(0, 8)}
                   </p>
                 ))}
@@ -280,7 +283,8 @@ export function Members({
                 <option value="">{tr("Choose member")}</option>
                 {desk.members.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name || p.id.slice(0, 8)} · {p.role} {unitOf(p.id)}
+                    {names?.[p.id] || p.name || p.id.slice(0, 8)} · {p.role}{" "}
+                    {unitOf(p.id)}
                   </option>
                 ))}
               </select>
@@ -441,8 +445,8 @@ export function Members({
         <h3>{tr("Active members")}</h3>
         {desk.members.map((p) => (
           <div className="person" key={p.id}>
-            {p.name || "Account " + p.id.slice(0, 8)} · {p.role}{" "}
-            {unitOf(p.id) || p.unit}
+            {names?.[p.id] || p.name || "Account " + p.id.slice(0, 8)} ·{" "}
+            {p.role} {unitOf(p.id) || p.unit}
             {reload && (
               <Resident
                 db={db}

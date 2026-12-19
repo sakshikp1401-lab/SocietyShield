@@ -6,18 +6,26 @@ type Place = {
   fetchFields: (options: { fields: string[] }) => Promise<unknown>;
 };
 type Places = {
+  Place: {
+    searchByText(options: {
+      textQuery: string;
+      fields: string[];
+      maxResultCount: number;
+      region: string;
+    }): Promise<{ places: Place[] }>;
+  };
   PlaceAutocompleteElement: new (options: {
     includedRegionCodes: string[];
   }) => HTMLElement;
 };
 let loader: Promise<Places> | undefined;
-function places() {
+function places(apiKey: string) {
   return (loader ??= new Promise<Places>((resolve, reject) => {
     const script = document.createElement("script");
     script.referrerPolicy = "strict-origin-when-cross-origin";
     script.src =
       "https://maps.googleapis.com/maps/api/js?libraries=places&v=weekly&key=" +
-      encodeURIComponent(key);
+      encodeURIComponent(apiKey);
     script.onerror = reject;
     script.onload = () => {
       const lib = (
@@ -29,23 +37,172 @@ function places() {
     document.head.append(script);
   }));
 }
+function PlaceSearch({
+  geo,
+  apiKey,
+  select,
+}: {
+  geo: boolean;
+  apiKey: string;
+  select: (name: string, address: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<
+    Pick<Place, "displayName" | "formattedAddress">[]
+  >([]);
+  const [status, setStatus] = useState("");
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setResults([]);
+    setStatus("");
+    if (query.trim().length < 3) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setStatus("Searching…");
+      try {
+        if (geo) {
+          const params = new URLSearchParams({
+            text: query.trim(),
+            filter: "countrycode:in",
+            limit: "5",
+            format: "json",
+            apiKey,
+          });
+          const reply = await fetch(
+            "https://api.geoapify.com/v1/geocode/autocomplete?" + params,
+            { signal: controller.signal },
+          );
+          if (!reply.ok) throw new Error();
+          const data: {
+            results: {
+              name?: string;
+              address_line1: string;
+              formatted: string;
+            }[];
+          } = await reply.json();
+          if (!active) return;
+          const matches = data.results
+            .filter((r) => r.formatted && (r.name || r.address_line1))
+            .map((r) => ({
+              displayName: r.name || r.address_line1,
+              formattedAddress: r.formatted,
+            }));
+          setResults(matches);
+          setStatus(matches.length ? "" : "No matches. Try adding the city.");
+          return;
+        }
+        const lib = await places(apiKey);
+        const response = await lib.Place.searchByText({
+          textQuery: query.trim() + ", India",
+          fields: ["displayName", "formattedAddress"],
+          maxResultCount: 5,
+          region: "in",
+        });
+        if (!active) return;
+        setResults(response.places);
+        setStatus(
+          response.places.length ? "" : "No matches. Try adding the city.",
+        );
+      } catch (error) {
+        if (!active) return;
+        const code = (error as { code?: unknown } | null)?.code;
+        const reason =
+          typeof code === "string" && /^[A-Z_]{3,40}$/.test(code)
+            ? " (" + code + ")"
+            : "";
+        setStatus(
+          (geo ? "Address search failed" : "Google search failed") +
+            reason +
+            ". Try again or enter manually.",
+        );
+      }
+    }, 750);
+    return () => {
+      active = false;
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [apiKey, query, retry, geo]);
+  return (
+    <>
+      <label>
+        Society name and city
+        <input
+          value={query}
+          autoComplete="off"
+          placeholder="Type at least 3 characters"
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </label>
+      <p role="status">{status}</p>
+      {status.includes("search failed") && (
+        <button onClick={() => setRetry(retry + 1)}>Retry search</button>
+      )}
+      {results.length > 0 && (
+        <div className="placeResults">
+          {results.map((place, index) => (
+            <button
+              type="button"
+              key={index}
+              onClick={() =>
+                select(place.displayName ?? "", place.formattedAddress ?? "")
+              }
+            >
+              <strong>{place.displayName}</strong>
+              <span>{place.formattedAddress}</span>
+            </button>
+          ))}
+          <div className="text-right text-sm">
+            {geo ? (
+              <>
+                <a
+                  href="https://www.geoapify.com/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Powered by Geoapify
+                </a>{" "}
+                · ©{" "}
+                <a href="https://www.openstreetmap.org/copyright">
+                  OpenStreetMap contributors
+                </a>
+              </>
+            ) : (
+              "Google Maps"
+            )}
+          </div>
+        </div>
+      )}
+      <button className="link" onClick={() => select(query, "")}>
+        Enter manually
+      </button>
+    </>
+  );
+}
+
 export function Register({
   save,
+  apiKey = key,
+  demo = false,
 }: {
+  demo?: boolean;
+  apiKey?: string;
   save: (title: string, address: string, underway: boolean) => Promise<void>;
 }) {
   const [name, setName] = useState(""),
     [address, setAddress] = useState(""),
     [busy, setBusy] = useState(false),
     [failed, setFailed] = useState(false);
-  const [manual, enterManually] = useState(!key);
+  const geo = !demo && !apiKey && import.meta.env.VITE_GEOAPIFY_KEY;
+  const [manual, enterManually] = useState(!apiKey && !geo);
   const [searching, loading] = useState(false);
   const revision = useRef(0);
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!key || manual || failed) return;
+    if (demo || !apiKey || manual || failed) return;
     let active = true;
-    void places()
+    void places(apiKey)
       .then(({ PlaceAutocompleteElement }) => {
         if (!active) return;
         const widget = new PlaceAutocompleteElement({
@@ -87,12 +244,27 @@ export function Register({
       active = false;
       container?.replaceChildren();
     };
-  }, [manual, failed]);
+  }, [manual, failed, apiKey, demo]);
   return (
     <article>
       <h2>Register your society</h2>
-      <p>You’ll become its administrator. Next, add wings, floors and flats.</p>
-      {!manual && !failed && (
+      {!demo && (
+        <p>
+          You’ll become its administrator. Next, add wings, floors and flats.
+        </p>
+      )}
+      {(demo || geo) && !manual && (
+        <PlaceSearch
+          geo={!!geo}
+          apiKey={geo || apiKey}
+          select={(title, location) => {
+            setName(title);
+            setAddress(location);
+            enterManually(true);
+          }}
+        />
+      )}
+      {!demo && !geo && !manual && !failed && (
         <>
           <b>Society name</b>
           <p>
@@ -114,13 +286,13 @@ export function Register({
           </button>
         </>
       )}
-      {manual && key && !failed && (
+      {manual && (apiKey || geo) && !failed && (
         <button
           type="button"
           className="link"
           onClick={() => enterManually(false)}
         >
-          Search Google Maps again
+          Search again
         </button>
       )}
       {failed && <p>Search unavailable. Enter the address manually.</p>}

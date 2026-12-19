@@ -70,3 +70,12 @@ The full 21 tests and two additional route and Maps tests passed. Production bui
 ## Public homepage and Places selection
 
 All 24 tests in 13 suites passed. Production build passed with a 557.15 kB chunk warning. A simulated Places selection populated the name and address and required confirmation. Google production credentials were unavailable, so live predictions remain unverified.
+
+## Local Maps preview
+
+25 tests passed in 13 suites, including simulated Places selection with both key sources. Production build passed with a 558.36 kB chunk warning. Local HTML and TSX returned HTTP 200. No live Google predictions or hosted changes verified by this run.
+Local Maps retry change. All 26 tests passed across 13 suites including simulated denial, retained input, retry and selection. Build passed with a 559.99 kB chunk warning. Live Google results remain unverified.
+
+## Society identity and no-card address search
+
+All 27 tests across 13 suites passed including two societies, three roles, cross-society profile rejection, a named announcement and simulated Geoapify selection. Production build passed with a 562.65 kB bundle warning. Geoapify returned a result for a fictional query using the Pages origin. The Google demo selected name and address successfully per user report. Verified the production target and applied only 20261219000100_identity.sql. No signed-in production member data was used in tests. Search coverage varies by provider.

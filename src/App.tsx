@@ -232,6 +232,14 @@ function Workspace({
   const [loaded, mark] = useState(false);
   const [list, setList] = useState<Society[]>([]);
   const [sid, select] = useState(initial);
+  const [identity, identify] = useState<{
+    sid: string;
+    members?: Record<string, string>;
+    admins?: { name: string; office: string; flat: string }[];
+    authors?: Record<string, string>;
+    name?: string;
+  }>();
+  const directory = identity?.sid === sid ? identity : undefined;
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [myFlat, setMyFlat] = useState("");
   const [msg, status] = useState("");
@@ -264,6 +272,10 @@ function Workspace({
         );
         return;
       }
+      const directoryResult = await db.rpc("society_identity", { sid });
+      if (!alive) return;
+      if (directoryResult.error) status(directoryResult.error.message);
+      else identify({ ...directoryResult.data, sid });
       sessionStorage.setItem("society:" + user, sid);
       const r = await db
         .from("buildings")
@@ -344,11 +356,7 @@ function Workspace({
     <>
       {loaded && (
         <details open>
-          <summary>
-            {list.length
-              ? "Register or join another society"
-              : "Choose how to get started"}
-          </summary>
+          <summary>Choose how to get started</summary>
           <div className="grid md:grid-cols-2 gap-4 my-5">
             <button onClick={() => choose("register")}>
               Register your society <ArrowRight />
@@ -447,7 +455,7 @@ function Workspace({
       }
     >
       {msg && <p role="status">{msg}</p>}
-      {page === "connect" && connect}
+
       {page === "home" && (
         <Overview
           name={society.name}
@@ -459,6 +467,31 @@ function Workspace({
           active={society.redevelopment}
         />
       )}
+      {page === "society" && (
+        <article>
+          <h2>Society administrators</h2>
+          {directory?.admins?.map((a, i) => (
+            <p key={i}>
+              <b>{a.name || "Name pending"}</b> · Admin ·{" "}
+              {a.office || "No committee position listed"} ·{" "}
+              {a.flat || "Flat unassigned"}
+            </p>
+          ))}
+        </article>
+      )}
+      {admin &&
+        (page === "home" || page === "members") &&
+        directory &&
+        (!directory.name || !myFlat) && (
+          <article>
+            <h2>Complete your administrator profile</h2>
+            <p>
+              Save your name and committee position. Once flats are created,
+              select your own flat.
+            </p>
+            <button onClick={() => go("profile")}>Edit my profile</button>
+          </article>
+        )}
       {page === "society" && (
         <SocietyMap
           db={db}
@@ -473,6 +506,7 @@ function Workspace({
       )}
       {page === "members" && current?.role === "admin" && (
         <Members
+          names={directory?.members}
           reload={() => refresh((v) => v + 1)}
           key={sid}
           db={db}
@@ -485,8 +519,11 @@ function Workspace({
       {(["home", "announcements", "utilities", "profile"].includes(page) ||
         (page === "redevelopment" && !society.redevelopment)) && (
         <Services
+          identity={directory}
           key={sid + page}
           page={page}
+          blocks={blocks}
+          reload={() => refresh((v) => v + 1)}
           email={email}
           changePassword={changePassword}
           role={current.role}

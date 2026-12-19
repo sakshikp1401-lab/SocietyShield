@@ -30,11 +30,11 @@ export function Tenure({
   const [owner, setOwner] = useState(profile?.occupancy !== "tenant");
   return (
     <>
-      {role === "committee" && (
+      {(role === "committee" || role === "admin") && (
         <label>
           Committee position
           <input
-            required
+            required={role === "committee"}
             name="position_title"
             maxLength={60}
             defaultValue={profile?.position_title ?? ""}
@@ -150,6 +150,9 @@ export function Services(
     admin: boolean;
     page: string;
     email: string;
+    identity?: { name?: string; authors?: Record<string, string> };
+    blocks: { id: string; name: string; flats: { number: string }[] }[];
+    reload: () => void;
     role: string;
     changePassword: () => void;
     active: boolean;
@@ -158,16 +161,9 @@ export function Services(
   },
 ) {
   const { db, sid, admin, page, active, water } = props;
-  const { profile } = useProfile(props);
-  const [display, rename] = useState("");
-  useEffect(() => {
-    if (page === "profile")
-      void db.auth
-        .getUser()
-        .then(({ data }) =>
-          rename(data.user?.user_metadata?.display_name ?? ""),
-        );
-  }, [page, db]);
+  const { profile, refresh } = useProfile(props);
+  const [draft, rename] = useState<string>();
+  const display = draft ?? props.identity?.name ?? "";
   const [items, set] = useState<Notice[]>([]),
     [requested, requests] = useState<string[]>([]),
     [msg, say] = useState(""),
@@ -236,6 +232,15 @@ export function Services(
           {page === "announcements" && (
             <details>
               <summary className="compose">+ New announcement</summary>
+              {props.identity && !props.identity.name && (
+                <p>
+                  Save your name in{" "}
+                  <a className="underline" href="?page=profile">
+                    My profile
+                  </a>{" "}
+                  before posting.
+                </p>
+              )}
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
@@ -304,8 +309,10 @@ export function Services(
                 </strong>
                 <p className="whitespace-pre-wrap">{n.body}</p>
                 <span className="byline">
-                  {n.posted_by || "Society"} · {n.posted_role || "notice"}{" "}
-                  ·{" "}
+                  {n.posted_by ||
+                    props.identity?.authors?.[n.id] ||
+                    "Name unavailable"}{" "}
+                  · {n.posted_role || "notice"} ·{" "}
                 </span>
                 <time className="text-sm">
                   {new Date(n.created_at).toLocaleString("en-IN", {
@@ -335,15 +342,26 @@ export function Services(
             onSubmit={async (e) => {
               e.preventDefault();
               wait(true);
-              const r = await db.auth.updateUser({
-                data: { display_name: display.trim() },
+              const form = new FormData(e.currentTarget);
+              const [wing, unit] = JSON.parse(String(form.get("flat") || "[]"));
+              const r = await db.rpc("save_identity", {
+                sid,
+                label: display.trim(),
+                office: form.get("office"),
+                wing: wing ?? null,
+                unit: unit ?? null,
+                tenure: form.get("tenure"),
               });
+              if (!r.error) {
+                props.reload();
+                refresh();
+              }
               say(r.error?.message ?? "Profile saved.");
               wait(false);
             }}
           >
             <label>
-              Display name for future announcements
+              Full name shown in this society
               <input
                 value={display}
                 maxLength={60}
@@ -351,6 +369,55 @@ export function Services(
                 onChange={(e) => rename(e.target.value)}
               />
             </label>
+            {admin && (
+              <>
+                <label>
+                  Committee position (optional)
+                  <input
+                    name="office"
+                    key={profile?.position_title}
+                    defaultValue={profile?.position_title || ""}
+                    maxLength={60}
+                    placeholder="Chairperson, Secretary, Treasurer…"
+                  />
+                </label>
+                <label>
+                  Occupancy
+                  <select
+                    name="tenure"
+                    key={profile?.occupancy}
+                    required
+                    defaultValue={profile?.occupancy || ""}
+                  >
+                    <option value="">Select occupancy</option>
+                    <option value="owner">Owner</option>
+                    <option value="tenant">Tenant</option>
+                  </select>
+                </label>
+                <label>
+                  My flat
+                  <select name="flat">
+                    <option value="">{props.flat || "No flat assigned"}</option>
+                    {props.blocks.map((b) => (
+                      <optgroup key={b.id} label={b.name}>
+                        {b.flats.map((f) => (
+                          <option
+                            key={f.number}
+                            value={JSON.stringify([b.id, f.number])}
+                          >
+                            {b.name} · {f.number}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                </label>
+                <p>
+                  Your name, committee position and assigned flat appear in
+                  Society details.
+                </p>
+              </>
+            )}
             <button disabled={busy || !display.trim()}>Save profile</button>
           </form>
           <button className="link" onClick={props.changePassword}>
