@@ -25,6 +25,11 @@ test("selecting a flat preselects it for invitation and links an active account"
     from: () => ({
       select: () => ({
         eq: () => ({
+          eq: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: null, error: null }),
+            }),
+          }),
           order: () => ({ range: async () => ({ data: [], error: null }) }),
         }),
       }),

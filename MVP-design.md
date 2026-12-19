@@ -163,3 +163,7 @@ The local Maps preview uses Place.searchByText after three characters and a 750 
 The Pages build uses Geoapify autocomplete when configured without a Google browser key. Searches are limited to India and begin after three characters and a pause. Geoapify receives the query. Manual entry and address confirmation remain available. The Google Demo Key stays local.
 
 Society names for residents are scoped by membership. PostgreSQL verifies password session and role, derives announcement signatures, and resolves missing historical names from the original activity actor. Admins can select an existing flat for themselves and list their committee position without changing authorization. Members see administrator contact details within their society. The registration chooser is limited to accounts without memberships.
+
+## Flat households and announcement bylines
+
+Admins maintain one optional household type and headcount per society, wing and flat. PostgreSQL checks the society role and the composite flat reference. Household details stay out of public and member-visible activity. Assignment options display saved names only. Announcement categories use a validated array. The server snapshots the signed-in author's assigned wing and flat on new notices. Older notices use documented assignments at publication when available.

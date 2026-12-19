@@ -79,3 +79,20 @@ Local Maps retry change. All 26 tests passed across 13 suites including simulate
 ## Society identity and no-card address search
 
 All 27 tests across 13 suites passed including two societies, three roles, cross-society profile rejection, a named announcement and simulated Geoapify selection. Production build passed with a 562.65 kB bundle warning. Geoapify returned a result for a fictional query using the Pages origin. The Google demo selected name and address successfully per user report. Verified the production target and applied only 20261219000100_identity.sql. No signed-in production member data was used in tests. Search coverage varies by provider.
+
+## Live Pages registration and author verification (3937e78)
+
+Headless Chrome used one isolated, preconfirmed fictional account on the deployed site. The app required initial password setup. After a test harness attempted to edit the read-only verified email, the disposable credential was reset via the admin API and the test resumed with normal password sign-in. No email delivery was tested.
+
+- Selecting a live Geoapify result populated both editable fields exactly. Replaced both with fictional values before registration.
+- Created one wing with two flats. The admin saved Secretary and A · 102. The assigned flat and name persisted after reload, and Society details listed the name, position and flat.
+- Published a fictional notice. The author name and admin role appeared after a reload on Announcements and on Home.
+- Signed out. The isolated test records remain. No real member workspace was modified. No separate resident session was tested.
+
+## Live resident invitation follow-up
+
+The disposable test admin issued one member invitation for A · 101 via member_desk and send-invitation. The service reported success. Before verification the password requirement remained active, with no membership or assigned unit. Inbox delivery, the first screen and post-login resident view remain unconfirmed. The existing notice carries Test Author and admin. All 27 regression tests and the build passed with the existing chunk-size warning.
+
+## Household and announcement changes
+
+All 29 tests in 13 suites passed after extending the wing test fixture to handle the household query. The build succeeded with a 565.33 kB chunk warning. Tested names-only assignment, category selection, household counts, role isolation, cross-society rejection and forged flat rejection. Applied 20261219000200_households to the verified production target. The existing fictional notice resolved to Test Author, A · 102. The separate resident invitation remained unverified at last check.

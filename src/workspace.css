@@ -295,3 +295,24 @@ body:has(.shell) main {
     padding-block: 26px 64px;
   }
 }
+
+.desk label.noticeChoice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #c4d8d6;
+  border-radius: 20px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.desk label.noticeChoice:has(:checked) {
+  background: #def7ef;
+  border-color: #147762;
+  color: #115447;
+}
+.desk label.noticeChoice input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #076451;
+}

@@ -2,7 +2,34 @@ import { Utilities } from "./Utilities";
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Droplets, Zap, Megaphone } from "lucide-react";
+const labels = {
+  General: "General",
+  Celebration: "Birthday or celebration",
+  Event: "Community event",
+  Water: "Water supply",
+  MSEB: "MSEB electricity",
+};
+export function NoticeCategories() {
+  return (
+    <fieldset className="mb-4">
+      <legend className="font-semibold">
+        Categories · select all that apply
+      </legend>
+      <div className="flex flex-wrap gap-2 mt-2">
+        {Object.entries(labels).map(([value, text]) => (
+          <label key={value} className="noticeChoice">
+            <input type="checkbox" name="category" value={value} />
+            {text}
+          </label>
+        ))}
+      </div>
+      <p className="text-sm">Leave all unchecked for General.</p>
+    </fieldset>
+  );
+}
 type Notice = {
+  categories: (keyof typeof labels)[];
+  posted_flat: string | null;
   posted_by: string | null;
   posted_role: string | null;
   id: string;
@@ -173,7 +200,9 @@ export function Services(
     if (page === "announcements" || page === "home") {
       const { data, error } = await db
         .from("board_entries")
-        .select("id,title,body,created_at,posted_by,posted_role")
+        .select(
+          "id,title,body,created_at,posted_by,posted_role,posted_flat,categories",
+        )
         .eq("society_id", sid)
         .eq("kind", "Notice")
         .order("created_at", { ascending: false })
@@ -250,7 +279,10 @@ export function Services(
                   const { error } = await db.from("board_entries").insert({
                     society_id: sid,
                     kind: "Notice",
-                    title: String(d.get("category")) + d.get("title"),
+                    title: d.get("title"),
+                    categories: d.has("category")
+                      ? d.getAll("category")
+                      : ["General"],
                     body: d.get("body"),
                   });
                   say(error?.message ?? "Published");
@@ -261,18 +293,7 @@ export function Services(
                   wait(false);
                 }}
               >
-                <label>
-                  Category
-                  <select name="category">
-                    <option value="">General</option>
-                    <option value="Celebration · ">
-                      Birthday or celebration
-                    </option>
-                    <option value="Event · ">Community event</option>
-                    <option value="Water · ">Water supply</option>
-                    <option value="MSEB · ">MSEB electricity</option>
-                  </select>
-                </label>
+                <NoticeCategories />
                 <input
                   name="title"
                   required
@@ -299,6 +320,16 @@ export function Services(
                 className="border-t border-teal-100 py-4 mt-4"
                 key={n.id}
               >
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {n.categories?.map((c) => (
+                    <span
+                      key={c}
+                      className="rounded-full px-3 py-1 text-xs bg-teal-50 text-teal-900"
+                    >
+                      {labels[c]}
+                    </span>
+                  ))}
+                </div>
                 <strong>
                   {n.title.startsWith("Water · ") ? (
                     <Droplets />
@@ -312,7 +343,8 @@ export function Services(
                   {n.posted_by ||
                     props.identity?.authors?.[n.id] ||
                     "Name unavailable"}{" "}
-                  · {n.posted_role || "notice"} ·{" "}
+                  {n.posted_flat && <>· {n.posted_flat} </>}·{" "}
+                  {n.posted_role || "notice"} ·{" "}
                 </span>
                 <time className="text-sm">
                   {new Date(n.created_at).toLocaleString("en-IN", {

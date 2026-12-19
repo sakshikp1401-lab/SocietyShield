@@ -110,6 +110,9 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await db.exec(
       readFileSync("supabase/migrations/20261219000100_identity.sql", "utf8"),
     );
+    await db.exec(
+      readFileSync("supabase/migrations/20261219000200_households.sql", "utf8"),
+    );
     const session = async (method: string) =>
       db.query("select set_config('request.jwt.claims',$1,false)", [
         JSON.stringify({ amr: [{ method }] }),
@@ -372,7 +375,24 @@ test("two societies, three roles, scoped inserts and protected audit history", a
       [a, wing],
     );
     await assign(users[3]);
+    const household = (sid: string, type: string, n: number) =>
+      db.query(
+        "insert into flat_households values($1,$2,'G01',$3,$4) on conflict(society_id,building_id,flat) do update set household_type=excluded.household_type,residents=excluded.residents",
+        [sid, wing, type, n],
+      );
+    await household(a, "Family", 4);
+    await household(a, "Bachelors", 2);
+    await expect(household(a, "Vacant", 1)).rejects.toThrow();
+    await expect(household(a, "Family", 0)).rejects.toThrow();
+    await expect(household(b, "Family", 1)).rejects.toThrow();
+    expect(
+      await rows("select household_type,residents from flat_households"),
+    ).toEqual([{ household_type: "Bachelors", residents: 2 }]);
+    await as(1);
+    expect(await rows("select * from flat_households")).toEqual([]);
+    await expect(household(a, "Family", 1)).rejects.toThrow();
     await as(2);
+    expect(await rows("select * from flat_households")).toEqual([]);
     await expect(assign(users[3])).rejects.toThrow(/Admin/);
     expect(await rows("select * from member_units")).toHaveLength(0);
     await as(3);
@@ -413,7 +433,28 @@ test("two societies, three roles, scoped inserts and protected audit history", a
         { name: "Demo Admin", office: "Secretary", flat: "North · G02" },
       ],
     });
-    await board("Notice", null);
+    await expect(household(a, "Family", 3)).rejects.toThrow();
+    expect(await rows("select * from flat_households")).toEqual([]);
+    const notice = (tags: string[]) =>
+      db.query(
+        "insert into board_entries(society_id,kind,title,body,categories) values($1,'Notice','Test','Details',$2)",
+        [a, tags],
+      );
+    await expect(notice(["Invalid"])).rejects.toThrow();
+    await expect(
+      db.query(
+        "insert into board_entries(society_id,kind,title,body,posted_flat) values($1,'Notice','Test','Details','Fake')",
+        [a],
+      ),
+    ).rejects.toThrow();
+    await notice(["Event", "Celebration"]);
+    expect(
+      await rows(
+        "select posted_flat,categories from board_entries where kind='Notice'",
+      ),
+    ).toEqual([
+      { posted_flat: "North · G02", categories: ["Event", "Celebration"] },
+    ]);
     expect(
       await rows("select posted_by from board_entries where kind='Notice'"),
     ).toEqual([{ posted_by: "Demo Resident" }]);

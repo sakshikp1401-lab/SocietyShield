@@ -147,3 +147,60 @@ test("owner without a flat can be invited without rental permission", async () =
     }),
   );
 });
+
+test("flat selection shows names only and saves household counts independently", async () => {
+  const chain = {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    range: vi.fn().mockResolvedValue({ data: [] }),
+    maybeSingle: vi.fn().mockResolvedValue({ data: null }),
+    upsert: vi.fn().mockReturnThis(),
+    single: vi.fn().mockResolvedValue({ error: null }),
+  };
+  const db = {
+    from: () => chain,
+    rpc: vi.fn().mockResolvedValue({
+      data: {
+        pending: [],
+        members: [
+          { id: "secret-id", name: null, role: "admin" },
+          { id: "private-id", name: null, role: "member" },
+        ],
+      },
+    }),
+  } as unknown as SupabaseClient;
+  render(
+    <Members
+      db={db}
+      names={{ "secret-id": "Demo Person" }}
+      sid="S"
+      name="Test"
+      reload={() => {}}
+      blocks={[{ id: "B", name: "B", flats: [{ number: "101" }] }]}
+    />,
+  );
+  fireEvent.click(screen.getByText("101"));
+  await screen.findByRole("option", { name: "Demo Person" });
+  const chooser = screen.getByLabelText("Choose member") as HTMLSelectElement;
+  expect(Array.from(chooser.options, (o) => o.text)).toEqual([
+    "Choose member",
+    "Demo Person",
+  ]);
+  expect(document.body.textContent).not.toMatch(/secret-i|private-/);
+  fireEvent.change(screen.getByLabelText("Household type"), {
+    target: { value: "Family" },
+  });
+  fireEvent.change(screen.getByLabelText("Number of residents"), {
+    target: { value: "4" },
+  });
+  fireEvent.click(screen.getByText("Save household"));
+  await screen.findByText("Household saved.");
+  expect(chain.upsert).toHaveBeenCalledWith({
+    society_id: "S",
+    building_id: "B",
+    flat: "101",
+    household_type: "Family",
+    residents: 4,
+  });
+});

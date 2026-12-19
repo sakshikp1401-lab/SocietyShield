@@ -52,3 +52,17 @@ test("basic workspace includes documents and omits redevelopment", () => {
   expect(screen.getByText("Document vault")).toBeTruthy();
   expect(screen.queryByText("Compare offers")).toBeNull();
 });
+
+import { NoticeCategories } from "../src/Services";
+test("an announcement can have multiple categories", () => {
+  const { container } = render(
+    <form>
+      <NoticeCategories />
+    </form>,
+  );
+  fireEvent.click(screen.getByLabelText("Community event"));
+  fireEvent.click(screen.getByLabelText("Water supply"));
+  expect(
+    new FormData(container.querySelector("form")!).getAll("category"),
+  ).toEqual(["Event", "Water"]);
+});

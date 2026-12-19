@@ -1,3 +1,4 @@
+import { Household } from "./Household";
 import { Tenure, Resident, type Profile } from "./Services";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useState, useEffect, type FormEvent } from "react";
@@ -272,7 +273,7 @@ export function Members({
                   <p key={l.user_id}>
                     {names?.[l.user_id] ||
                       desk.members.find((p) => p.id === l.user_id)?.name ||
-                      l.user_id.slice(0, 8)}
+                      "Name pending"}
                   </p>
                 ))}
               <select
@@ -281,13 +282,25 @@ export function Members({
                 onChange={(e) => person(e.target.value)}
               >
                 <option value="">{tr("Choose member")}</option>
-                {desk.members.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {names?.[p.id] || p.name || p.id.slice(0, 8)} · {p.role}{" "}
-                    {unitOf(p.id)}
-                  </option>
-                ))}
+                {desk.members
+                  .filter((p) => names?.[p.id]?.trim() || p.name?.trim())
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {names?.[p.id]?.trim() || p.name.trim()}
+                    </option>
+                  ))}
               </select>
+              {desk.members.some(
+                (p) => !names?.[p.id]?.trim() && !p.name?.trim(),
+              ) && (
+                <p>
+                  Only named members can be selected. Save your name in{" "}
+                  <a href="?page=profile" className="underline">
+                    My profile
+                  </a>{" "}
+                  or ask the member to complete theirs.
+                </p>
+              )}
               <div className="actions">
                 <button disabled={!member || busy} onClick={assign}>
                   {tr("Assign")} {chosen.label}
@@ -303,6 +316,13 @@ export function Members({
                   {tr("Invite")} · {chosen.label}
                 </button>
               </div>
+              <Household
+                key={JSON.stringify([sid, chosen.building, chosen.flat])}
+                db={db}
+                sid={sid}
+                building={chosen.building}
+                flat={chosen.flat}
+              />
             </>
           )}
           <div role="status">{directoryMsg}</div>
@@ -445,8 +465,8 @@ export function Members({
         <h3>{tr("Active members")}</h3>
         {desk.members.map((p) => (
           <div className="person" key={p.id}>
-            {names?.[p.id] || p.name || "Account " + p.id.slice(0, 8)} ·{" "}
-            {p.role} {unitOf(p.id) || p.unit}
+            {names?.[p.id] || p.name || "Name pending"} · {p.role}{" "}
+            {unitOf(p.id) || p.unit}
             {reload && (
               <Resident
                 db={db}
