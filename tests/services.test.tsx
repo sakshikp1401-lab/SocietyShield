@@ -123,14 +123,14 @@ test("install choices include the signed Android download and web app help", () 
     "dialog.installSheet",
   ) as HTMLDialogElement;
   expect(dialog.querySelector("a")?.getAttribute("href")).toMatch(
-    /android-v1\.1\/SocietyShield\.apk$/,
+    /android-v1\.2\/SocietyShield\.apk$/,
   );
   expect(dialog.textContent).toContain("Add to Home Screen");
   expect(screen.getByRole("button", { name: "Get the app" })).toBeTruthy();
 });
 
 test("installed Android app hides the redundant install dialog", () => {
-  const ua = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("WebView SocietyShield/1.1");
+  const ua = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("WebView SocietyShield/1.");
   try {
     render(<Home />);
     expect(screen.queryByRole("button", { name: "Get the app" })).toBeNull();

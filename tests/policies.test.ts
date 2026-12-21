@@ -119,6 +119,11 @@ test("two societies, three roles, scoped inserts and protected audit history", a
         "utf8",
       ),
     );
+    for (const file of ["00100_alerts", "00200_agreements", "00300_chat"]) {
+      await db.exec(
+        readFileSync("supabase/migrations/202612200" + file + ".sql", "utf8"),
+      );
+    }
     const session = async (method: string) =>
       db.query("select set_config('request.jwt.claims',$1,false)", [
         JSON.stringify({ amr: [{ method }] }),
@@ -483,7 +488,55 @@ test("two societies, three roles, scoped inserts and protected audit history", a
         [a, JSON.stringify({ en: { body: "override" } })],
       ),
     ).rejects.toThrow();
+    const inbox = async (s = a, tags: string[] | null = null) =>
+      (
+        await db.query<{ box: { unread: number } }>(
+          "select alert_inbox($1,$2) box",
+          [s, tags],
+        )
+      ).rows[0].box;
+    await as(2);
+    await inbox(a, ["Water"]);
+    await expect(inbox(b)).rejects.toThrow();
+    await as(3);
     await notice(["Event", "Celebration"]);
+    expect((await inbox()).unread).toBe(0);
+    await as(0);
+    expect((await inbox()).unread).toBe(1);
+    await db.query("select alert_inbox($1,null,null,true)", [a]);
+    expect((await inbox()).unread).toBe(0);
+    await as(2);
+    expect((await inbox()).unread).toBe(0);
+    const chat = async (s: string, op: string, payload: object) =>
+      (
+        await db.query<{
+          feed: { id: string; responses: { people: number }[] }[];
+        }>("select community_chat($1,$2,$3) feed", [
+          s,
+          op,
+          JSON.stringify(payload),
+        ])
+      ).rows[0].feed;
+    const chatId = (
+      await chat(a, "post", { body: "Party?", attendance: true })
+    )[0].id;
+    await expect(chat(b, "list", {})).rejects.toThrow();
+    await expect(chat(a, "vote", { id: chatId, choice: 5 })).rejects.toThrow();
+    await expect(
+      db.query("select rental_schedule($1,$2,'{}')", [a, users[0]]),
+    ).rejects.toThrow();
+    await as(1);
+    expect((await inbox()).unread).toBe(1);
+    await expect(chat(b, "vote", { id: chatId, choice: 1 })).rejects.toThrow();
+    await chat(a, "vote", { id: chatId, choice: 1, people: 3 });
+    await chat(a, "react", { id: chatId, reaction: "👍" });
+    const changed = await chat(a, "vote", { id: chatId, choice: 2 });
+    expect(changed[0].responses).toHaveLength(1);
+    expect(changed[0].responses[0].people).toBe(0);
+    expect(await chat(a, "post", { id: chatId, body: "Great" })).toHaveLength(
+      2,
+    );
+    await as(3);
     expect(
       await rows(
         "select posted_flat,categories from board_entries where kind='Notice'",

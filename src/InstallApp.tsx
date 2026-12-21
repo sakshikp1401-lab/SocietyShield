@@ -38,7 +38,7 @@ export function InstallApp() {
       window.removeEventListener("appinstalled", done);
     };
   }, []);
-  if (installed || navigator.userAgent.includes("SocietyShield/1.1")) return null;
+  if (installed || navigator.userAgent.includes("SocietyShield/1.")) return null;
   return (
     <>
       <button
@@ -82,7 +82,7 @@ export function InstallApp() {
             </p>
             <a
               className="cta"
-              href="https://github.com/sakshikp1401-lab/SocietyShield/releases/download/android-v1.1/SocietyShield.apk"
+              href="https://github.com/sakshikp1401-lab/SocietyShield/releases/download/android-v1.2/SocietyShield.apk"
             >
               <Download size={17} />
               {tr("Download Android APK")}

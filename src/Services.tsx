@@ -244,7 +244,26 @@ export function Services(
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) say(error.message);
-      else set(data ?? []);
+      else {
+        const target = new URLSearchParams(location.search).get("notice");
+        const all = data ?? [];
+        if (
+          page === "announcements" &&
+          target &&
+          /^[a-f0-9-]{36}$/.test(target) &&
+          !all.some((n) => n.id === target)
+        ) {
+          const extra = await db
+            .from("board_entries")
+            .select("*")
+            .eq("society_id", sid)
+            .eq("kind", "Notice")
+            .eq("id", target)
+            .maybeSingle();
+          if (extra.data) all.unshift(extra.data);
+        }
+        set(all);
+      }
     }
     if (admin && (page === "redevelopment" || page === "utilities")) {
       const r = await db
@@ -261,6 +280,10 @@ export function Services(
     }, 60000);
     return () => clearInterval(timer);
   }, [sid, page]);
+  useEffect(() => {
+    if (location.hash.startsWith("#n-"))
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [items.length]);
   async function request(service: string) {
     const r = await db
       .from("service_requests")
@@ -375,6 +398,7 @@ export function Services(
                 {records.map((n) => (
                   <section
                     className="border-t border-teal-100 py-4 mt-4"
+                    id={"n-" + n.id}
                     key={n.id}
                   >
                     <div className="flex flex-wrap gap-2 mb-2">

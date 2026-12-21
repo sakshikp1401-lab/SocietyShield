@@ -1,3 +1,7 @@
+import { Alerts, disconnectAlerts } from "./Alerts";
+import { Chat } from "./Chat";
+import { Agreements } from "./Agreements";
+import "./community.css";
 import { Directory } from "./Directory";
 import { InstallApp } from "./InstallApp";
 import { Brand, Footer } from "./Brand";
@@ -113,13 +117,20 @@ function Application() {
   return (
     <>
       <header>
-        <Brand />
+        <Brand signedIn={Boolean(user)} />
         {!demo && !user && <Language />}
         {user ? (
           <>
             <div className="accountActions">
               <InstallApp />
-              <button onClick={() => db?.auth.signOut()}>
+              <button
+                onClick={async () => {
+                  if (db) {
+                    await disconnectAlerts(db).catch(() => {});
+                    await db.auth.signOut();
+                  }
+                }}
+              >
                 {tr("Sign out")}
               </button>
             </div>
@@ -289,7 +300,9 @@ function Workspace({
       setList(result.data);
       mark(true);
       if (!sid) {
-        const last = sessionStorage.getItem("society:" + user);
+        const last =
+          new URLSearchParams(location.search).get("sid") ||
+          sessionStorage.getItem("society:" + user);
         select(
           result.data.find((s) => s.society_id === last)?.society_id ??
             result.data[0]?.society_id ??
@@ -456,6 +469,7 @@ function Workspace({
       role={current.role}
       flat={myFlat}
       admin={admin}
+      alerts={<Alerts key={sid} db={db} sid={sid} />}
       selector={
         <>
           {list.length > 1 && (
@@ -563,6 +577,10 @@ function Workspace({
           active={society.redevelopment}
           water={society.sensor_water}
         />
+      )}
+      {page === "chat" && <Chat db={db} sid={sid} key={sid} />}
+      {(page === "profile" || page === "members") && (
+        <Agreements db={db} sid={sid} key={sid + version} />
       )}
       {page === "home" && <QuickLinks active={society.redevelopment} go={go} />}
       {(page === "documents" ||

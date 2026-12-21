@@ -120,6 +120,13 @@ PDF bytes (up to 5 MiB) live in a private PostgreSQL table so document metadata,
 
 Choose **Get the app** on Home. The installable web app opens the live workspace in a standalone window. On iPhone or iPad, use Safari's Share menu and Add to Home Screen. On compatible desktop and Android browsers use the install prompt or the browser menu.
 
-[Android APK v1.1](https://github.com/sakshikp1401-lab/SocietyShield/releases/download/android-v1.1/SocietyShield.apk) requires Android 8+, current Android System WebView and internet access. Install over v1.0 and sign in once inside the app. Email links may open in your browser. Complete password setup there and return to the app to sign in. Long-press the icon for Announcements and Documents. Supply authored translations on devices without local translation support.
+[Android APK v1.2](https://github.com/sakshikp1401-lab/SocietyShield/releases/download/android-v1.2/SocietyShield.apk) requires Android 8+, current Android System WebView and internet access. Install over v1.0 and sign in once inside the app. Email links may open in your browser. Complete password setup there and return to the app to sign in. Long-press the icon for Announcements and Documents. Supply authored translations on devices without local translation support.
 
 Android builds use PowerShell 7, Android Studio JBR and SDK 36. Run android/build.ps1 with the original signing credentials on this Windows account. The CreateSigningKey switch is for a first build only. Keep the original signing key and password backed up securely outside the repository. Windows protects the local password file with DPAPI. Increment the version code and update the download URL for a new release.
+
+## Notifications, rental agreements and chat
+Open the bell and select Enable on this device. Grant permission separately on each supported browser or Android installation. Category choices apply to new alerts for the selected society across devices. Notifications show generic text until you sign in. Android runs periodic checks at a requested 15-minute interval. Battery restrictions, force-stop and network conditions can delay them. To remove a device, turn off alerts on it before uninstalling.
+
+Assign the tenant and owner to the same flat. Mark the owner's flat rented. In My profile or the admin Members page, find Rental agreements, record the joining and start dates, enter the term in months, check the expiry and save. End the schedule when the tenancy ends. For an informal headcount, choose Community chat and Attendance poll. A Yes vote includes the voter and their guests. Each resident should count their party only once.
+
+Deploy deliver-alerts with gateway JWT verification disabled and the independent database dispatcher check in place. Keep SS_VAPID_PRIVATE in server secrets. SS_VAPID_PUBLIC must match src/pushKey.ts. Build Android with the public Supabase client key in .env.local. Never bundle a service key.

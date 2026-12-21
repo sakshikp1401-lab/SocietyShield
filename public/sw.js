@@ -21,3 +21,29 @@ self.addEventListener("fetch", (event) => {
     ),
   );
 });
+
+self.addEventListener("install", (e) => e.waitUntil(self.skipWaiting()));
+self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("push", (e) => {
+  const { sid, notice, renewal } = e.data.json();
+  const url = new URL(self.registration.scope);
+  url.searchParams.set("page", renewal ? "profile" : "announcements");
+  url.searchParams.set("sid", sid);
+  url.searchParams.set("notice", notice);
+  url.hash = renewal ? "rental" : "n-" + notice;
+  e.waitUntil(
+    self.registration.showNotification("SocietyShield", {
+      body: renewal
+        ? "Rental agreement renewal reminder"
+        : "New society announcement",
+      tag: notice,
+      icon: new URL("icon-192.png", self.registration.scope).href,
+      data: url.href,
+    }),
+  );
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  if (e.notification.data?.startsWith(self.registration.scope))
+    e.waitUntil(self.clients.openWindow(e.notification.data));
+});

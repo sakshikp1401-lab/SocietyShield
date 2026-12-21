@@ -1,6 +1,13 @@
 package in.societyshield.resident;
 
-import android.app.Activity;
+import android.app.*;
+import android.app.job.*;
+import android.content.*;
+import android.content.pm.PackageManager;
+import java.net.*;
+import java.io.*;
+import java.util.*;
+import org.json.*;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
@@ -43,7 +50,7 @@ public final class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        settings.setUserAgentString(settings.getUserAgentString()+" SocietyShield/1.1");
+        settings.setUserAgentString(settings.getUserAgentString()+" SocietyShield/1.2");
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req){
                 Uri u=req.getUrl();
@@ -69,6 +76,7 @@ public final class MainActivity extends Activity {
                 port.setWebMessageCallback(new WebMessagePort.WebMessageCallback(){
                     @Override public void onMessage(WebMessagePort from, WebMessage msg){
                         String data=msg.getData();
+                        if(from==port && data!=null && data.startsWith("alerts:")){configure(data.substring(7));return;}
                         if(from!=port || pending!=null || data==null || data.length()>6990510 || !data.startsWith("JVBERi0"))return;
                         try {
                             pending=Base64.decode(data,Base64.DEFAULT);
@@ -95,7 +103,94 @@ public final class MainActivity extends Activity {
         String action=getIntent().getAction();
         String page="in.societyshield.ANNOUNCEMENTS".equals(action)?"announcements":
             "in.societyshield.DOCUMENTS".equals(action)?"documents":"home";
+        String deep=getIntent().getStringExtra("target");
+        if(deep!=null && deep.matches("^(profile|announcements)&sid=[0-9a-f-]{36}&notice=[0-9a-f-]{36}#(rental|n-[0-9a-f-]{36})$"))page=deep;
         web.loadUrl(BASE+"?page="+page);
+    }
+    private static final String PREF="ss-alerts";
+    private static final String CHANNEL="society";
+    private String requested;
+    private void answer(boolean success){
+        if(port!=null)port.postMessage(new WebMessage(success?"ok":"denied"));
+    }
+    private void configure(String token){
+        JobScheduler scheduler=getSystemService(JobScheduler.class);
+        NotificationManager nm=getSystemService(NotificationManager.class);
+        SharedPreferences prefs=getSharedPreferences(PREF,MODE_PRIVATE);
+        if("off".equals(token)){
+            requested=null;
+            scheduler.cancel(42);
+            prefs.edit().clear().commit();
+            nm.cancelAll();
+            answer(true);
+            return;
+        }
+        if(!token.matches("[a-f0-9-]{36}")){answer(false);return;}
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL,"Announcements and renewals",NotificationManager.IMPORTANCE_DEFAULT));
+        if(android.os.Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
+            requested=token;
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},42);
+            return;
+        }
+        if(!nm.areNotificationsEnabled()||nm.getNotificationChannel(CHANNEL).getImportance()==NotificationManager.IMPORTANCE_NONE){answer(false);return;}
+        prefs.edit().clear().putString("token",token).commit();
+        int result=scheduler.schedule(new JobInfo.Builder(42,new ComponentName(this,AlertJob.class))
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).setPeriodic(15*60*1000L).build());
+        answer(result==JobScheduler.RESULT_SUCCESS);
+    }
+    @Override public void onRequestPermissionsResult(int code,String[] names,int[] grants){
+        super.onRequestPermissionsResult(code,names,grants);
+        if(code==42){
+            String token=requested;requested=null;
+            if(token!=null && grants.length>0 && grants[0]==PackageManager.PERMISSION_GRANTED)configure(token);
+            else answer(false);
+        }
+    }
+    public static final class AlertJob extends JobService{
+        private volatile boolean stopped;
+        @Override public boolean onStopJob(JobParameters p){stopped=true;return true;}
+        @Override public boolean onStartJob(JobParameters p){
+            stopped=false;
+            new Thread(()->{
+                boolean retry=false;
+                try{poll();}catch(Exception e){retry=true;}
+                finally{if(!stopped)jobFinished(p,retry);}
+            }).start();
+            return true;
+        }
+        private void poll() throws Exception{
+            SharedPreferences prefs=getSharedPreferences(PREF,MODE_PRIVATE);
+            String token=prefs.getString("token",null);
+            if(token==null)return;
+            HttpURLConnection con=(HttpURLConnection)new URL("https://ktsquzhndcchdbomywwx.supabase.co/rest/v1/rpc/alert_poll").openConnection();
+            con.setInstanceFollowRedirects(false);
+            con.setConnectTimeout(10000);con.setReadTimeout(15000);con.setDoOutput(true);
+            con.setRequestProperty("apikey",ClientConfig.KEY);
+            con.setRequestProperty("Content-Type","application/json");
+            JSONArray items;
+            try{
+                try(OutputStream out=con.getOutputStream()){out.write(new JSONObject().put("token",token).toString().getBytes("UTF-8"));}
+                try(Scanner in=new Scanner(con.getInputStream(),"UTF-8")){items=new JSONArray(in.useDelimiter("\\A").next());}
+            }finally{con.disconnect();}
+            NotificationManager nm=getSystemService(NotificationManager.class);
+            if(!nm.areNotificationsEnabled())return;
+            Set<String> seen=prefs.getStringSet("seen",Collections.emptySet()), now=new HashSet<>();
+            for(int i=0;i<items.length();i++){
+                if(stopped||!token.equals(prefs.getString("token",null)))return;
+                JSONObject item=items.getJSONObject(i);
+                String id=item.getString("notice"),sid=item.getString("sid");
+                boolean rental=item.getBoolean("renewal");
+                now.add(id);
+                if(seen.contains(id))continue;
+                String target=(rental?"profile":"announcements")+"&sid="+sid+"&notice="+id+(rental?"#rental":"#n-"+id);
+                Intent launch=new Intent(this,MainActivity.class).setAction(id).putExtra("target",target);
+                PendingIntent tap=PendingIntent.getActivity(this,0,launch,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+                nm.notify(id,1,new Notification.Builder(this,CHANNEL).setSmallIcon(android.R.drawable.ic_dialog_info)
+                    .setContentTitle("SocietyShield").setContentText(rental?"Rental agreement renewal reminder":"New society announcement")
+                    .setContentIntent(tap).setAutoCancel(true).build());
+            }
+            prefs.edit().putStringSet("seen",now).apply();
+        }
     }
     private void message(String msg){Toast.makeText(this,msg,Toast.LENGTH_LONG).show();}
     @Override protected void onActivityResult(int code,int result,Intent data){

@@ -6,6 +6,7 @@ import {
   Building2,
   FolderOpen,
   Megaphone,
+  MessageCircle,
   HardHat,
   UserCircle,
   Zap,
@@ -21,6 +22,7 @@ import "./workspace.css";
 const pages = [
   ["home", "Home", "होम", "मुख्यपृष्ठ", Home],
   ["announcements", "Announcements", "घोषणाएँ", "सूचना", Megaphone],
+  ["chat", "Community chat", "सामुदायिक चैट", "समुदाय गप्पा", MessageCircle],
   ["redevelopment", "Redevelopment", "पुनर्विकास", "पुनर्विकास", HardHat],
   ["documents", "Documents", "दस्तावेज़", "कागदपत्रे", FolderOpen],
   ["utilities", "Water & power", "पानी और बिजली", "पाणी व वीज", Zap],
@@ -52,6 +54,7 @@ export function WorkspaceNav({
   go,
   admin,
   name,
+  alerts,
   children,
   selector,
   flat,
@@ -61,6 +64,7 @@ export function WorkspaceNav({
   go: (p: Page) => void;
   admin: boolean;
   name: string;
+  alerts?: ReactNode;
   children: ReactNode;
   selector: ReactNode;
   flat: string;
@@ -124,6 +128,7 @@ export function WorkspaceNav({
       <div className="desk">
         <div className="pageTop">
           <h1>{title}</h1>
+          {alerts}
           <Language />
         </div>
         {children}

@@ -1,11 +1,15 @@
 import { tr, useLanguage } from "./language";
 import logo from "./societyshield.png";
 import { Mail, Phone } from "lucide-react";
-export function Brand() {
+export function Brand({ signedIn = false }: { signedIn?: boolean }) {
   return (
-    <div className="brandLogo">
+    <a
+      className="brandLogo"
+      href={signedIn ? "?page=home" : "?home"}
+      aria-label={"SocietyShield · " + tr("Home")}
+    >
       <img src={logo} alt="SocietyShield" width="1536" height="1024" />
-    </div>
+    </a>
   );
 }
 export function Footer() {

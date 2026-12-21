@@ -18,7 +18,10 @@ try {
   Copy-Item ../public/icon-192.png res/drawable-nodpi/shield.png -Force
   Invoke-AndroidTool "$tools\aapt2.exe" @('compile','--dir','res','-o','out/res.zip')
   Invoke-AndroidTool "$tools\aapt2.exe" @('link','-I',$platform,'--manifest','AndroidManifest.xml','-o','out/unsigned.apk','out/res.zip')
-  Invoke-AndroidTool "$bin\javac.exe" @('--release','11','-classpath',$platform,'-d','out','MainActivity.java')
+  $key = ((Get-Content ../.env.local | Where-Object { $_ -match '^VITE_SUPABASE_PUBLISHABLE_KEY=' }) -split '=',2)[1].Trim().Trim('"')
+  if ($key -notmatch '^sb_publishable_[a-zA-Z0-9_-]+$') { throw 'Expected Supabase publishable key' }
+  ('package in.societyshield.resident; final class ClientConfig { static final String KEY="'+$key+'"; }') | Set-Content -Encoding ascii out/ClientConfig.java
+  Invoke-AndroidTool "$bin\javac.exe" @('--release','11','-classpath',$platform,'-d','out','MainActivity.java','out/ClientConfig.java')
   $classes = @(Get-ChildItem 'out/in/societyshield/resident/MainActivity*.class' | Select-Object -ExpandProperty FullName)
   Invoke-AndroidTool "$bin\java.exe" (@('-cp',"$tools\lib\d8.jar",'com.android.tools.r8.D8','--release','--min-api','26','--lib',$platform,'--output','out') + $classes)
   Invoke-AndroidTool "$bin\jar.exe" @('uf','out/unsigned.apk','-C','out','classes.dex')
