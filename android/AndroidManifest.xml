@@ -1,9 +1,13 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.societyshield.resident" android:versionCode="3" android:versionName="1.2">
- <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
  <uses-permission android:name="android.permission.INTERNET"/>
  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
  <application android:label="SocietyShield" android:icon="@drawable/shield" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false">
+  <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false"/>
+  <meta-data android:name="firebase_analytics_collection_enabled" android:value="false"/>
+  <service android:name=".PushService" android:exported="false">
+   <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter>
+  </service>
   <service android:name=".MainActivity$AlertJob" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
   <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize" android:enableOnBackInvokedCallback="false">
    <intent-filter>

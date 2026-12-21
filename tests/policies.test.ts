@@ -124,6 +124,16 @@ test("two societies, three roles, scoped inserts and protected audit history", a
         readFileSync("supabase/migrations/202612200" + file + ".sql", "utf8"),
       );
     }
+    await db.exec(`create table private.push_dispatch(key uuid primary key);
+    insert into private.push_dispatch values('10000000-0000-4000-8000-000000000001');
+    create table private.test_wakes(id serial);
+    create function private.send_web() returns void language sql as $$insert into private.test_wakes default values$$;`);
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/20261221000100_mobile_push.sql",
+        "utf8",
+      ),
+    );
     const session = async (method: string) =>
       db.query("select set_config('request.jwt.claims',$1,false)", [
         JSON.stringify({ amr: [{ method }] }),
@@ -499,7 +509,41 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await inbox(a, ["Water"]);
     await expect(inbox(b)).rejects.toThrow();
     await as(3);
+    await as(0);
+    const phone = (
+      await db.query<{ id: string }>(
+        "select alert_register(gen_random_uuid(),'android') id",
+      )
+    ).rows[0].id;
+    await expect(
+      db.query("select connect_android_push(gen_random_uuid(),repeat('x',50))"),
+    ).rejects.toThrow();
+    await db.query("select connect_android_push($1,repeat('a',50))", [phone]);
+    await db.query("select connect_android_push($1,repeat('b',50))", [phone]);
+    await as(3);
     await notice(["Event", "Celebration"]);
+    await db.exec("reset role");
+    expect(await rows("select * from private.test_wakes")).toHaveLength(1);
+    const pushJobs = (
+      await db.query<{
+        jobs: { registration: string; device: string; notice: string }[];
+      }>("select dispatch_web('10000000-0000-4000-8000-000000000001') jobs")
+    ).rows[0].jobs;
+    expect(pushJobs).toHaveLength(1);
+    expect(pushJobs[0].registration).toBe("b".repeat(50));
+    await db.query(
+      "select dispatch_web('10000000-0000-4000-8000-000000000001',$1)",
+      [JSON.stringify([{ ...pushJobs[0], status: "expired" }])],
+    );
+    expect(await rows("select * from private.android_push")).toHaveLength(0);
+    expect(
+      (
+        await db.query<{ items: unknown[] }>("select alert_poll($1) items", [
+          phone,
+        ])
+      ).rows[0].items,
+    ).toHaveLength(1);
+    await db.exec("set role authenticated");
     expect((await inbox()).unread).toBe(0);
     await as(0);
     expect((await inbox()).unread).toBe(1);

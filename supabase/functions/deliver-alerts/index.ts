@@ -1,3 +1,4 @@
+import { wake } from "./firebase.ts";
 import webpush from "npm:web-push@3.6.7";
 const env = (name: string) => Deno.env.get(name)!;
 webpush.setVapidDetails(
@@ -7,6 +8,7 @@ webpush.setVapidDetails(
 );
 type Job = {
   device: string;
+  registration?: string;
   notice: string;
   sid: string;
   renewal: boolean;
@@ -34,34 +36,59 @@ Deno.serve(async (req) => {
     return (await response.json()) as Job[];
   }
   try {
+    if (req.headers.get("x-fcm-check") === "validate") {
+      await rpc([]);
+      const status = await wake();
+      return Response.json({ status }, { status: status === "ok" ? 200 : 502 });
+    }
     const jobs = await rpc();
     const results = await Promise.all(
-      jobs.map(async ({ device, notice, sid, renewal, subscription }) => {
-        let status = "ok";
-        try {
-          const u = new URL(subscription.endpoint);
-          if (
-            u.protocol !== "https:" ||
-            u.port ||
-            u.username ||
-            u.password ||
-            !/^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[\w-]+\.notify\.windows\.com|([\w-]+\.)?push\.apple\.com)$/.test(
-              u.hostname,
+      jobs.map(
+        async ({
+          device,
+          notice,
+          sid,
+          renewal,
+          subscription,
+          registration,
+        }) => {
+          let status = "ok";
+          try {
+            if (registration) {
+              status = await wake(registration);
+              return {
+                device,
+                notice,
+                status,
+                registration: status === "expired" ? registration : undefined,
+              };
+            }
+            const u = new URL(subscription.endpoint);
+            if (
+              u.protocol !== "https:" ||
+              u.port ||
+              u.username ||
+              u.password ||
+              !/^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[\w-]+\.notify\.windows\.com|([\w-]+\.)?push\.apple\.com)$/.test(
+                u.hostname,
+              )
             )
-          )
-            throw { statusCode: 410 };
-          await webpush.sendNotification(
-            subscription,
-            JSON.stringify({ notice, sid, renewal }),
-            { TTL: 86400, timeout: 12000 },
-          );
-        } catch (e) {
-          status = [404, 410].includes((e as { statusCode: number }).statusCode)
-            ? "gone"
-            : "retry";
-        }
-        return { device, notice, status };
-      }),
+              throw { statusCode: 410 };
+            await webpush.sendNotification(
+              subscription,
+              JSON.stringify({ notice, sid, renewal }),
+              { TTL: 86400, timeout: 12000 },
+            );
+          } catch (e) {
+            status = [404, 410].includes(
+              (e as { statusCode: number }).statusCode,
+            )
+              ? "gone"
+              : "retry";
+          }
+          return { device, notice, status };
+        },
+      ),
     );
     await rpc(results);
     return Response.json({

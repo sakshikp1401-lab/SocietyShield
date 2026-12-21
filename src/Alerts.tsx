@@ -14,7 +14,7 @@ type Item = {
   translations: Record<string, { title: string }>;
 };
 type Box = { unread: number; enabled: boolean; items: Item[]; tags: string[] };
-const android = navigator.userAgent.includes("SocietyShield/1.2");
+const android = /SocietyShield\/1\.[23]/.test(navigator.userAgent);
 function device() {
   let id = localStorage.getItem("ss-installation");
   if (!id) {
@@ -155,7 +155,7 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
                 "या उपकरणावर सुरू करा",
               )}
         </button>
-        {android && (
+        {navigator.userAgent.includes("SocietyShield/1.2") && (
           <p>
             {t(
               "Android checks periodically. Alerts can be delayed.",

@@ -16,16 +16,18 @@ Push-Location $PSScriptRoot
 try {
   New-Item -ItemType Directory -Force out | Out-Null
   Copy-Item ../public/icon-192.png res/drawable-nodpi/shield.png -Force
-  Invoke-AndroidTool "$tools\aapt2.exe" @('compile','--dir','res','-o','out/res.zip')
-  Invoke-AndroidTool "$tools\aapt2.exe" @('link','-I',$platform,'--manifest','AndroidManifest.xml','-o','out/unsigned.apk','out/res.zip')
   $key = ((Get-Content ../.env.local | Where-Object { $_ -match '^VITE_SUPABASE_PUBLISHABLE_KEY=' }) -split '=',2)[1].Trim().Trim('"')
   if ($key -notmatch '^sb_publishable_[a-zA-Z0-9_-]+$') { throw 'Expected Supabase publishable key' }
   ('package in.societyshield.resident; final class ClientConfig { static final String KEY="'+$key+'"; }') | Set-Content -Encoding ascii out/ClientConfig.java
-  Invoke-AndroidTool "$bin\javac.exe" @('--release','11','-classpath',$platform,'-d','out','MainActivity.java','out/ClientConfig.java')
-  $classes = @(Get-ChildItem 'out/in/societyshield/resident/MainActivity*.class' | Select-Object -ExpandProperty FullName)
-  Invoke-AndroidTool "$bin\java.exe" (@('-cp',"$tools\lib\d8.jar",'com.android.tools.r8.D8','--release','--min-api','26','--lib',$platform,'--output','out') + $classes)
-  Invoke-AndroidTool "$bin\jar.exe" @('uf','out/unsigned.apk','-C','out','classes.dex')
-  Invoke-AndroidTool "$tools\zipalign.exe" @('-f','4','out/unsigned.apk','out/aligned.apk')
+  $env:ANDROID_HOME=$sdk
+  $gradle=Get-ChildItem "$env:USERPROFILE\.gradle\wrapper\dists\gradle-9.3.1-all" -Filter gradle.bat -Recurse | Select-Object -First 1
+  if (!$gradle -or !(Test-Path out/google-services.json)) {throw 'Gradle 9.3.1 and Firebase Android configuration required'}
+  New-Item -ItemType Directory -Force out/source | Out-Null
+  Copy-Item MainActivity.java,PushService.java,out/ClientConfig.java -Destination out/source -Force
+  Invoke-AndroidTool $gradle.FullName @('assembleRelease','--console=plain')
+  $apk=Get-ChildItem build/outputs/apk/release/*-unsigned.apk | Select-Object -First 1
+  if (!$apk) {throw 'Unsigned release missing'}
+  Copy-Item $apk.FullName out/aligned.apk -Force
   if ($CreateSigningKey -and !(Test-Path $store) -and !(Test-Path $credential)) {
     New-Item -ItemType Directory -Force $vault | Out-Null
     $env:SS_SIGNING_PASSWORD = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(36))

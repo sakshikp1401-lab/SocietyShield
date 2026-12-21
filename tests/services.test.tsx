@@ -123,7 +123,7 @@ test("install choices include the signed Android download and web app help", () 
     "dialog.installSheet",
   ) as HTMLDialogElement;
   expect(dialog.querySelector("a")?.getAttribute("href")).toMatch(
-    /android-v1\.2\/SocietyShield\.apk$/,
+    /android-v1\.3\/SocietyShield\.apk$/,
   );
   expect(dialog.textContent).toContain("Add to Home Screen");
   expect(screen.getByRole("button", { name: "Get the app" })).toBeTruthy();
