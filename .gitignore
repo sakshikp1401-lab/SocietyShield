@@ -23,3 +23,5 @@ android/.gradle/
 android/build/
 android/local.properties
 android/google-services.json
+
+scripts/mail-settings/supabase/.temp/

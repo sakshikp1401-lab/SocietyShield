@@ -129,3 +129,7 @@ All 32 regression tests passed after limiting the service-card count to the cata
 - Verified the approved Firebase project and Android application registration. The deployed worker authenticated as the send-only sender. Firebase accepted the validation-only request with HTTP 200. No resident message was sent by the probe.
 - npm test -- --maxWorkers=2 --testTimeout=90000 passed 41 tests across 15 files. The database test registered a synthetic Android device, rejected an invalid device, rotated the registration, exercised immediate dispatch, simulated an expired token and verified the fallback. npm run build succeeded with the existing bundle-size warning.
 - Gradle release build completed and the signature verified under APK schemes v2 and v3. Inspected the packaged receiver, client app ID and POST_NOTIFICATIONS. No attached Android target or installed emulator was available. A physical closed-app delivery and notification tap still require testing.
+
+## Android 1.4 and rental agreements
+
+Production build passed with a bundle size warning. All 41 tests across 15 files passed, including fictional multi-society policy checks, rental access, overdue alerts and chat. Android signed build verified locally. Device delivery, sound and lock-screen display need a real phone. The mail script passed local link checks for three templates. Inbox placement remains unverified.

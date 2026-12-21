@@ -26,6 +26,11 @@ export function InstallApp() {
       Boolean((navigator as Navigator & { standalone?: boolean }).standalone),
   );
   useEffect(() => {
+    if (
+      new URLSearchParams(location.search).get("download") === "1" &&
+      !modal.current?.open
+    )
+      modal.current?.showModal();
     const ready = () => setAvailable(Boolean(pending));
     const done = () => {
       modal.current?.close();
@@ -38,7 +43,11 @@ export function InstallApp() {
       window.removeEventListener("appinstalled", done);
     };
   }, []);
-  if (installed || navigator.userAgent.includes("SocietyShield/1.")) return null;
+  if (
+    (installed || navigator.userAgent.includes("SocietyShield/1.")) &&
+    !new URLSearchParams(location.search).has("download")
+  )
+    return null;
   return (
     <>
       <button
@@ -82,7 +91,7 @@ export function InstallApp() {
             </p>
             <a
               className="cta"
-              href="https://github.com/sakshikp1401-lab/SocietyShield/releases/download/android-v1.3/SocietyShield.apk"
+              href="https://github.com/sakshikp1401-lab/SocietyShield/releases/download/android-v1.4/SocietyShield.apk"
             >
               <Download size={17} />
               {tr("Download Android APK")}

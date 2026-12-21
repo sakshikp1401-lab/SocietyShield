@@ -1,3 +1,4 @@
+import { AgreementFiles } from "./AgreementFiles";
 import { Alerts, disconnectAlerts } from "./Alerts";
 import { Chat } from "./Chat";
 import { Agreements } from "./Agreements";
@@ -577,6 +578,9 @@ function Workspace({
           active={society.redevelopment}
           water={society.sensor_water}
         />
+      )}
+      {(page === "profile" || page === "members") && (
+        <AgreementFiles db={db} sid={sid} key={"file" + sid + version} />
       )}
       {page === "chat" && <Chat db={db} sid={sid} key={sid} />}
       {(page === "profile" || page === "members") && (

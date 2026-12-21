@@ -5,6 +5,7 @@ import { publicPushKey } from "./pushKey";
 import { useLanguage, tr } from "./language";
 import { nativeAlerts } from "./androidPdf";
 type Item = {
+  kind?: string;
   id: string;
   title: string;
   seen: boolean;
@@ -14,7 +15,7 @@ type Item = {
   translations: Record<string, { title: string }>;
 };
 type Box = { unread: number; enabled: boolean; items: Item[]; tags: string[] };
-const android = /SocietyShield\/1\.[23]/.test(navigator.userAgent);
+const android = /SocietyShield\/1\.[234]/.test(navigator.userAgent);
 function device() {
   let id = localStorage.getItem("ss-installation");
   if (!id) {
@@ -188,6 +189,7 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
             Water: tr("Water supply"),
             MSEB: tr("MSEB electricity"),
             Renewal: renewal,
+            Chat: t("Community chat", "सामुदायिक चैट", "समुदाय गप्पा"),
           }).map(([key, label]) => (
             <label key={key}>
               <input
@@ -225,12 +227,20 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
             className={item.seen ? "" : "fresh"}
             href={
               "?page=" +
-              (item.expiry ? "profile" : "announcements") +
+              (item.expiry || item.kind === "agreement"
+                ? "profile"
+                : ["chat", "reply", "poll"].includes(item.kind || "")
+                  ? "chat"
+                  : "announcements") +
               "&sid=" +
               sid +
               "&notice=" +
               item.id +
-              (item.expiry ? "#rental" : "#n-" + item.id)
+              (item.kind === "agreement"
+                ? "#agreements"
+                : item.expiry
+                  ? "#rental"
+                  : "#n-" + item.id)
             }
           >
             {item.expiry

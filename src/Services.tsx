@@ -535,7 +535,7 @@ export function Services(
           <button className="link" onClick={props.changePassword}>
             {tr("Change password")}
           </button>
-          {props.flat && (
+          {props.flat && profile && !profile.rented && (
             <MyHousehold key={props.flat} db={db} sid={sid} flat={props.flat} />
           )}
           <small>{tr("RESIDENCY")}</small>

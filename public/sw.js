@@ -25,17 +25,32 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("install", (e) => e.waitUntil(self.skipWaiting()));
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", (e) => {
-  const { sid, notice, renewal } = e.data.json();
+  const { sid, notice, renewal, preview: p = {} } = e.data.json();
+  const chat = ["chat", "reply", "poll"].includes(p.kind),
+    agreement = p.kind === "agreement";
+  const label =
+    {
+      chat: "Community chat",
+      reply: "Chat reply",
+      poll: "New poll",
+      agreement: "Rental agreement",
+      renewal: "Agreement renewal",
+    }[p.kind] || "Announcement";
+  const title = (p.society || "SocietyShield") + " · " + label;
+  const body = [p.sender, p.summary, chat ? null : p.snippet]
+    .filter(Boolean)
+    .join(" · ");
   const url = new URL(self.registration.scope);
-  url.searchParams.set("page", renewal ? "profile" : "announcements");
+  url.searchParams.set(
+    "page",
+    chat ? "chat" : agreement || renewal ? "profile" : "announcements",
+  );
   url.searchParams.set("sid", sid);
   url.searchParams.set("notice", notice);
-  url.hash = renewal ? "rental" : "n-" + notice;
+  url.hash = agreement ? "agreements" : renewal ? "rental" : "n-" + notice;
   e.waitUntil(
-    self.registration.showNotification("SocietyShield", {
-      body: renewal
-        ? "Rental agreement renewal reminder"
-        : "New society announcement",
+    self.registration.showNotification(title, {
+      body: body || label,
       tag: notice,
       icon: new URL("icon-192.png", self.registration.scope).href,
       data: url.href,

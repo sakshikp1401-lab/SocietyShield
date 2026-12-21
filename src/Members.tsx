@@ -43,6 +43,10 @@ export function Inbox({
       op: "accept",
       details: { id: p.id },
     });
+    if (error?.code === "PS101") {
+      location.assign("?invite=" + p.id);
+      return;
+    }
     if (error) return say(error.message);
     set((list) => list.filter((i) => i.id !== p.id));
     join(p.sid);

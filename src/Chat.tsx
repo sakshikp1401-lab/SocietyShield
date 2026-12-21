@@ -25,11 +25,23 @@ export function Chat({ db, sid }: { db: SupabaseClient; sid: string }) {
     [reply, to] = useState(""),
     [busy, wait] = useState(false),
     [error, say] = useState(false);
+  const raw = new URLSearchParams(location.search).get("notice") || "";
+  const focus = /^[a-f0-9-]{36}$/.test(raw) ? raw : undefined;
+  useEffect(() => {
+    if (focus && feed?.length)
+      document
+        .getElementById("n-" + focus)
+        ?.scrollIntoView({ block: "center" });
+  }, [focus, Boolean(feed?.length)]);
   const seq = useRef(0);
   async function run(op = "list", payload: object = {}) {
     const n = ++seq.current;
     if (op !== "list") wait(true);
-    const r = await db.rpc("community_chat", { sid, op, payload });
+    const r = await db.rpc("community_chat", {
+      sid,
+      op,
+      payload: { ...payload, focus },
+    });
     if (n === seq.current) {
       say(!!r.error);
       if (!r.error) set(r.data);
@@ -47,7 +59,7 @@ export function Chat({ db, sid }: { db: SupabaseClient; sid: string }) {
   function bubble(p: Post) {
     const mine = p.responses.find((v) => v.mine);
     return (
-      <div className="bubble" key={p.id}>
+      <div id={"n-" + p.id} className="bubble" key={p.id}>
         <b>{p.name || tr("Member")}</b>{" "}
         <small>{new Date(p.created).toLocaleString(lang + "-IN")}</small>
         <p className="whitespace-pre-wrap">{p.body}</p>

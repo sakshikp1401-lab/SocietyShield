@@ -1,0 +1,13 @@
+project_id = "societyshield"
+
+[auth.email.template.confirmation]
+subject = "Confirm your SocietyShield email"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.invite]
+subject = "Your invitation to join SocietyShield"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.magic_link]
+subject = "Open your SocietyShield invitation"
+content_path = "./supabase/templates/magic_link.html"

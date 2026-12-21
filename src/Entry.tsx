@@ -1,3 +1,4 @@
+import { AgreementFiles } from "./AgreementFiles";
 import { tr } from "./language";
 import { useEffect, useState, type ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -17,6 +18,7 @@ export function Entry({
   const [state, set] = useState<"checking" | "password" | "error" | "ready">(
     "checking",
   );
+  const [agreement, show] = useState("");
   const [sid, select] = useState("");
   const lang = useLanguage();
   function check() {
@@ -40,6 +42,7 @@ export function Entry({
           set("error");
           return;
         }
+        show(data?.agreement ?? "");
         if (data?.password) {
           set("password");
           return;
@@ -92,5 +95,14 @@ export function Entry({
       </article>
     );
   if (state === "checking") return <p role="status">…</p>;
+  if (agreement)
+    return (
+      <>
+        <AgreementFiles db={client} invite={agreement} resume={check} />
+        <button className="link" onClick={() => show("")}>
+          {tr("Home")}
+        </button>
+      </>
+    );
   return children(sid);
 }

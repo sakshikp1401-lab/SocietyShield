@@ -7,6 +7,7 @@ webpush.setVapidDetails(
   env("SS_VAPID_PRIVATE"),
 );
 type Job = {
+  preview?: Record<string, string>;
   device: string;
   registration?: string;
   notice: string;
@@ -49,6 +50,7 @@ Deno.serve(async (req) => {
           notice,
           sid,
           renewal,
+          preview,
           subscription,
           registration,
         }) => {
@@ -76,7 +78,7 @@ Deno.serve(async (req) => {
               throw { statusCode: 410 };
             await webpush.sendNotification(
               subscription,
-              JSON.stringify({ notice, sid, renewal }),
+              JSON.stringify({ notice, sid, renewal, preview }),
               { TTL: 86400, timeout: 12000 },
             );
           } catch (e) {

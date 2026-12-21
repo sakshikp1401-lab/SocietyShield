@@ -134,6 +134,13 @@ test("two societies, three roles, scoped inserts and protected audit history", a
         "utf8",
       ),
     );
+    for (const file of [
+      "20261222000100_community_alerts",
+      "20261222000200_agreement_files",
+    ])
+      await db.exec(
+        readFileSync("supabase/migrations/" + file + ".sql", "utf8"),
+      );
     const session = async (method: string) =>
       db.query("select set_config('request.jwt.claims',$1,false)", [
         JSON.stringify({ amr: [{ method }] }),
@@ -570,7 +577,7 @@ test("two societies, three roles, scoped inserts and protected audit history", a
       db.query("select rental_schedule($1,$2,'{}')", [a, users[0]]),
     ).rejects.toThrow();
     await as(1);
-    expect((await inbox()).unread).toBe(1);
+    expect((await inbox()).unread).toBe(2);
     await expect(chat(b, "vote", { id: chatId, choice: 1 })).rejects.toThrow();
     await chat(a, "vote", { id: chatId, choice: 1, people: 3 });
     await chat(a, "react", { id: chatId, reaction: "👍" });
@@ -665,6 +672,65 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await as(3);
     const tid = (await tenant()).rows[0].id as string;
     await send(a, tid);
+    await expect(db.query("select my_household($1,2)", [a])).rejects.toThrow(
+      /occupants/,
+    );
+    await db.exec(
+      "begin; reset role; insert into auth.users(id,email,email_confirmed_at,encrypted_password) values('00000000-0000-4000-8000-000000000010','guest@example.org',now(),null); update auth.users set encrypted_password='new' where email='guest@example.org';set role authenticated; set request.uid='00000000-0000-4000-8000-000000000010'",
+    );
+    expect((await enter(tid)).rows).toEqual([{ result: { agreement: tid } }]);
+    expect(await rows("select * from memberships")).toEqual([]);
+    await db.query(
+      "select agreement_files(null,$1,'request',((now() at time zone 'Asia/Kolkata')::date+3)::text)",
+      [tid],
+    );
+    await as(1);
+    await db.query(
+      "select agreement_files($1,$2,'approve',((now() at time zone 'Asia/Kolkata')::date+3)::text)",
+      [a, tid],
+    );
+    await db.exec("set request.uid='00000000-0000-4000-8000-000000000010'");
+    expect((await enter(tid)).rows).toEqual([{ result: { society: a } }]);
+    await db.exec(
+      "reset role; select private.agreement_remind((now() at time zone 'Asia/Kolkata')::date+4); select private.agreement_remind((now() at time zone 'Asia/Kolkata')::date+4);",
+    );
+    expect(
+      await rows(
+        "select recipient from private.alerts where summary like 'Agreement overdue%'",
+      ),
+    ).toHaveLength(3);
+    await db.exec("rollback");
+    await as(3);
+    const fileAction = (action: string, value: string | null = null) =>
+      db.query<{ v: unknown }>("select agreement_files($1,$2,$3,$4) v", [
+        a,
+        tid,
+        action,
+        value,
+      ]);
+    await as(2);
+    await expect(fileAction("download")).rejects.toThrow();
+    await as(3);
+    await expect(fileAction("upload", "aGVsbG8=")).rejects.toThrow();
+    const due = (
+      await db.query<{ day: string }>(
+        "select ((now() at time zone 'Asia/Kolkata')::date + 7)::text as day",
+      )
+    ).rows[0].day;
+    await fileAction("request", due);
+    await expect(fileAction("approve", due)).rejects.toThrow();
+    await as(1);
+    await fileAction("approve", due);
+    const pdf = Buffer.from("%PDF-1.4\nFictional document\n%%EOF").toString(
+      "base64",
+    );
+    await expect(fileAction("upload", pdf)).rejects.toThrow();
+    await as(3);
+    await fileAction("upload", pdf);
+    expect((await fileAction("download")).rows[0].v).toBe(pdf);
+    await as(1);
+    await expect(fileAction("download")).rejects.toThrow();
+    await as(3);
     await expect(
       db.query(
         "insert into service_requests(society_id,service) values($1,'water')",

@@ -130,3 +130,13 @@
     flex-basis: 100%;
   }
 }
+
+.bubble:target {
+  background: #dcfaf4;
+  outline: 6px solid #dcfaf4;
+  border-radius: 8px;
+  scroll-margin-top: 100px;
+}
+#agreements {
+  scroll-margin-top: 100px;
+}

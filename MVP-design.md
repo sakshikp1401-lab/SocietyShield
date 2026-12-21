@@ -190,3 +190,7 @@ Leases are scoped to assigned tenants. The tenant, assigned owner marked rented 
 
 ### Android 1.3 delivery
 The Android app registers a Firebase Messaging token from societyshield-webapp only after local device opt-in. Existing Android 1.2 installs opt in by upgrading and reopening if previously enabled. Device registration uses the existing opaque alert_poll capability. Token refresh, re-registration and cascade on disconnect keep a single mapping. After new inbox rows, the statement trigger queues opted-in phones and requests immediate dispatch. The existing minute scheduler retries failed attempts and drains additional batches of 30. The server-only SS_FCM_SENDER secret is a base64 service account credential scoped to cloudmessaging.messages.create. A high-priority data message signals sync only. The app checks current unread IDs before notifying and deduplicates with the periodic job. Chrome Web Push, authentication and Maps stay independent. The protected x-fcm-check validation path sends only a validate_only request to Google.
+
+## Chat notifications and rental agreements
+
+The database creates alerts per recipient. Firebase wakes Android to fetch previews. Desktop notifications may show message text. Rental PDFs live in private database storage. Only the tenant, assigned renting owner and society admin can read them. Committee members can approve an extension without reading the document. New tenant entry requires a file or a valid extension. Expired extensions trigger weekly reminders and preserve membership.

@@ -50,7 +50,7 @@ public final class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        settings.setUserAgentString(settings.getUserAgentString()+" SocietyShield/1.3");
+        settings.setUserAgentString(settings.getUserAgentString()+" SocietyShield/1.4");
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req){
                 Uri u=req.getUrl();
@@ -100,16 +100,26 @@ public final class MainActivity extends Activity {
                 return true;
             }
         });
+        channels(getSystemService(NotificationManager.class));
         PushService.refresh(this);
         String action=getIntent().getAction();
         String page="in.societyshield.ANNOUNCEMENTS".equals(action)?"announcements":
             "in.societyshield.DOCUMENTS".equals(action)?"documents":"home";
         String deep=getIntent().getStringExtra("target");
-        if(deep!=null && deep.matches("^(profile|announcements)&sid=[0-9a-f-]{36}&notice=[0-9a-f-]{36}#(rental|n-[0-9a-f-]{36})$"))page=deep;
+        if(deep!=null && deep.matches("^(profile|announcements|chat)&sid=[0-9a-f-]{36}&notice=[0-9a-f-]{36}#(rental|agreements|n-[0-9a-f-]{36})$"))page=deep;
         web.loadUrl(BASE+"?page="+page);
     }
     private static final String PREF="ss-alerts";
-    private static final String CHANNEL="society";
+    private static final String CHANNEL="society_updates_v2";
+    private static final String CHAT="community_chat";
+    private static void channels(NotificationManager nm) {
+        for(String id:new String[]{CHANNEL,CHAT}){
+            NotificationChannel c=new NotificationChannel(id,id.equals(CHAT)?"Community chat":"Announcements and agreements",NotificationManager.IMPORTANCE_HIGH);
+            c.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
+            c.enableVibration(true);
+            nm.createNotificationChannel(c);
+        }
+    }
     private String requested;
     private void answer(boolean success){
         if(port!=null)port.postMessage(new WebMessage(success?"ok":"denied"));
@@ -128,7 +138,7 @@ public final class MainActivity extends Activity {
             return;
         }
         if(!token.matches("[a-f0-9-]{36}")){answer(false);return;}
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL,"Announcements and renewals",NotificationManager.IMPORTANCE_DEFAULT));
+        channels(nm);
         if(android.os.Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
             requested=token;
             requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},42);
@@ -178,6 +188,7 @@ public final class MainActivity extends Activity {
             }finally{con.disconnect();}
             NotificationManager nm=context.getSystemService(NotificationManager.class);
             if(!nm.areNotificationsEnabled())return;
+            channels(nm);
             Set<String> seen=prefs.getStringSet("seen",Collections.emptySet()), now=new HashSet<>();
             for(int i=0;i<items.length();i++){
                 if(!token.equals(prefs.getString("token",null)))return;
@@ -186,11 +197,31 @@ public final class MainActivity extends Activity {
                 boolean rental=item.getBoolean("renewal");
                 now.add(id);
                 if(seen.contains(id))continue;
-                String target=(rental?"profile":"announcements")+"&sid="+sid+"&notice="+id+(rental?"#rental":"#n-"+id);
+                JSONObject preview=item.optJSONObject("preview");
+                if(preview==null)preview=new JSONObject();
+                String kind=preview.optString("kind",rental?"renewal":"announcement");
+                boolean chat=kind.equals("chat")||kind.equals("reply")||kind.equals("poll");
+                boolean agreement=kind.equals("agreement");
+                String heading=chat?(kind.equals("poll")?"New poll":kind.equals("reply")?"Chat reply":"Community chat"):
+                    agreement?"Rental agreement":rental?"Agreement renewal":"Announcement";
+                String society=preview.optString("society","SocietyShield");
+                String sender=preview.isNull("sender")?"":preview.optString("sender")+" · ";
+                String summary=preview.isNull("summary")?heading:preview.optString("summary");
+                String body=sender+summary;
+                if(!chat&&!preview.isNull("snippet"))body+="\n"+preview.optString("snippet");
+                String channel=chat?CHAT:CHANNEL;
+                String target=(chat?"chat":agreement||rental?"profile":"announcements")+"&sid="+sid+"&notice="+id+(agreement?"#agreements":rental?"#rental":"#n-"+id);
                 Intent launch=new Intent(context,MainActivity.class).setAction(id).putExtra("target",target);
                 PendingIntent tap=PendingIntent.getActivity(context,0,launch,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
-                nm.notify(id,1,new Notification.Builder(context,CHANNEL).setSmallIcon(android.R.drawable.ic_dialog_info)
-                    .setContentTitle("SocietyShield").setContentText(rental?"Rental agreement renewal reminder":"New society announcement")
+                Notification hidden=new Notification.Builder(context,channel)
+                    .setSmallIcon(R.drawable.ic_stat_shield).setContentTitle("SocietyShield")
+                    .setContentText("Open the app to view your update").build();
+                nm.notify(id,1,new Notification.Builder(context,channel)
+                    .setSmallIcon(R.drawable.ic_stat_shield).setColor(0xff007f78)
+                    .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(hidden)
+                    .setCategory(chat?Notification.CATEGORY_MESSAGE:Notification.CATEGORY_EVENT)
+                    .setContentTitle(society+" · "+heading).setContentText(body)
+                    .setStyle(new Notification.BigTextStyle().bigText(body))
                     .setContentIntent(tap).setAutoCancel(true).build());
             }
             prefs.edit().putStringSet("seen",now).apply();
