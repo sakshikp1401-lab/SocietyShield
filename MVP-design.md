@@ -194,3 +194,11 @@ The Android app registers a Firebase Messaging token from societyshield-webapp o
 ## Chat notifications and rental agreements
 
 The database creates alerts per recipient. Firebase wakes Android to fetch previews. Desktop notifications may show message text. Rental PDFs live in private database storage. Only the tenant, assigned renting owner and society admin can read them. Committee members can approve an extension without reading the document. New tenant entry requires a file or a valid extension. Expired extensions trigger weekly reminders and preserve membership.
+
+## Milestone 7 · Platform administration
+
+The private platform_admins table references verified Auth user IDs. Provision and revoke individual rows only through trusted database operations. A recreated account does not inherit privileges by email. The platform_access RPC returns only the caller's entitlement and latest application. platform_manage requires a password session and a provisioned ID. It lists pending applicants, society names and addresses, membership and flat counts, module flags and open service requests. It grants no society membership or access to private content.
+
+New registrations queue in private.registrations. Approval locks the request and creates the society and applicant admin membership atomically. A declined applicant sees the reason and can submit again. Existing societies stay active. The platform log records the actor, target, action and time. Membership totals count memberships across societies.
+
+Announcements use a restrictive board policy. Chat and PDF procedures check the society flag before delegating to private implementations. Vault metadata uses restrictive RLS. Turning off redevelopment revokes existing public status links. Sensor activation controls water telemetry and requires a configured device. Core services, historical audit records, previously delivered alerts and downloaded files remain available. Refresh a workspace to reflect navigation changes.

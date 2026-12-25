@@ -50,6 +50,7 @@ export function usePage() {
   return { page, go };
 }
 export function WorkspaceNav({
+  disabled = [],
   page,
   go,
   admin,
@@ -60,6 +61,7 @@ export function WorkspaceNav({
   flat,
   role,
 }: {
+  disabled?: string[];
   page: Page;
   go: (p: Page) => void;
   admin: boolean;
@@ -106,7 +108,7 @@ export function WorkspaceNav({
         </button>
         <nav aria-label={tr("Workspace")} data-open={open}>
           {pages.map(([p, en, hi, mr, Icon]) =>
-            p === "members" && !admin ? null : (
+            disabled.includes(p) || (p === "members" && !admin) ? null : (
               <a
                 key={p}
                 href={"?page=" + p}
@@ -137,6 +139,7 @@ export function WorkspaceNav({
   );
 }
 export function Overview({
+  notices = true,
   name,
   flat,
   go,
@@ -148,6 +151,7 @@ export function Overview({
   flat: string;
   go: (p: Page) => void;
   admin: boolean;
+  notices?: boolean;
   count: number;
   wings: number;
 }) {
@@ -171,11 +175,21 @@ export function Overview({
             </span>
           </div>
           <button
-            onClick={() => go(admin && !count ? "members" : "announcements")}
+            onClick={() =>
+              go(
+                admin && !count
+                  ? "members"
+                  : notices
+                    ? "announcements"
+                    : "society",
+              )
+            }
           >
             {admin && !count
               ? tr("Set up wings & flats")
-              : tr("View announcements")}
+              : notices
+                ? tr("View announcements")
+                : tr("Society details")}
             <ChevronRight size={17} />
           </button>
         </div>
@@ -201,18 +215,24 @@ export function Overview({
   );
 }
 export function QuickLinks({
+  disabled = [],
   go,
   active,
 }: {
   go: (p: Page) => void;
+  disabled?: string[];
   active: boolean;
 }) {
   return (
     <>
       <div className="quick">
         {pages
-          .filter(([p]) =>
-            ["documents", "utilities", "redevelopment", "society"].includes(p),
+          .filter(
+            ([p]) =>
+              !disabled.includes(p) &&
+              ["documents", "utilities", "redevelopment", "society"].includes(
+                p,
+              ),
           )
           .map(([p, label, , , Icon]) => (
             <button key={p} onClick={() => go(p)}>

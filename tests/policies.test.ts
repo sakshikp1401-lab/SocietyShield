@@ -804,6 +804,93 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await expect(db.exec("select * from flats")).rejects.toThrow(
       /permission denied/,
     );
+    await db.exec("reset role");
+    await db.exec(
+      readFileSync("supabase/migrations/20261223000100_platform.sql", "utf8"),
+    );
+    await db.exec(
+      "insert into private.platform_admins values ('00000000-0000-4000-8000-000000000005');set role anon",
+    );
+    await expect(rows("select platform_manage()")).rejects.toThrow();
+    await db.exec("set role authenticated");
+    for (const i of [0, 1, 2]) {
+      await as(i);
+      await expect(rows("select platform_manage()")).rejects.toThrow(
+        /Super Admin/,
+      );
+      await expect(
+        rows("insert into private.platform_admins values(auth.uid())"),
+      ).rejects.toThrow();
+    }
+    await as(0);
+    await expect(rows("select create_society('Bypass')")).rejects.toThrow();
+    const apply = () =>
+      db.query<{ ticket: string }>(
+        "select register_society('Orchid','Demo street',false) ticket",
+      );
+    const ticket = (await apply()).rows[0].ticket;
+    await expect(apply()).rejects.toThrow(/pending/);
+    expect(
+      await rows(`select * from societies where id='${ticket}'`),
+    ).toHaveLength(0);
+    const operator = () =>
+      db.exec("set request.uid='00000000-0000-4000-8000-000000000005'");
+    await operator();
+    await session("otp");
+    await expect(rows("select platform_manage()")).rejects.toThrow();
+    await session("password");
+    expect(
+      await rows("select platform_access()->>'operator' as allowed"),
+    ).toEqual([{ allowed: "true" }]);
+    await rows(`select platform_manage('${ticket}','approve')`);
+    await expect(
+      rows(`select platform_manage('${ticket}','approve')`),
+    ).rejects.toThrow();
+    await expect(
+      rows(`select platform_manage('${ticket}','bogus',true)`),
+    ).rejects.toThrow();
+    await expect(rows(`select community_chat('${ticket}')`)).rejects.toThrow();
+    for (const name of [
+      "chat",
+      "documents",
+      "announcements",
+      "water",
+      "redevelopment",
+    ])
+      await rows(`select platform_manage('${a}','${name}',false)`);
+    await as(0);
+    expect(
+      await rows(`select role from memberships where society_id='${ticket}'`),
+    ).toEqual([{ role: "admin" }]);
+    await expect(rows(`select community_chat('${a}')`)).rejects.toThrow(
+      /unavailable/,
+    );
+    await expect(
+      rows(`select publish_pdf('${a}',null,'x','x',false,'x','x')`),
+    ).rejects.toThrow(/unavailable/);
+    expect(
+      await rows(
+        `select * from board_entries where society_id='${a}' and kind='Notice'`,
+      ),
+    ).toHaveLength(0);
+    expect(
+      await rows(`select * from vault_versions where society_id='${a}'`),
+    ).toHaveLength(0);
+    await as(1);
+    await rows(`select community_chat('${b}')`);
+    const declined = (await apply()).rows[0].ticket;
+    await operator();
+    await rows(
+      `select platform_manage('${declined}','decline',null,'Check address')`,
+    );
+    await rows(`select platform_manage('${a}','chat',true)`);
+    await as(1);
+    expect(
+      await rows(
+        "select platform_access()->'application'->>'reason' as reason",
+      ),
+    ).toEqual([{ reason: "Check address" }]);
+    await rows(`select community_chat('${a}')`);
   } finally {
     await db.close();
   }

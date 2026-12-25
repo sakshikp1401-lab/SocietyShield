@@ -258,7 +258,7 @@ export function Register({
       {!demo && (
         <p>
           {tr(
-            "You’ll become its administrator. Next, add wings, floors and flats.",
+            "After SocietyShield approves your registration, you can add wings, floors and flats.",
           )}
         </p>
       )}
@@ -365,7 +365,7 @@ export function Register({
             <input type="checkbox" name="underway" />{" "}
             {tr("Redevelopment is already underway")}
           </label>
-          <button disabled={busy}>{tr("Register and set up flats")}</button>
+          <button disabled={busy}>{tr("Submit for approval")}</button>
         </form>
       )}
     </article>

@@ -331,10 +331,8 @@ export const messages: Record<string, [string, string]> = {
     "नाव व पत्ता बरोबर असल्याची मी खात्री केली आहे",
   ],
   "Redevelopment is already underway": ["पुनर्विकास चल रहा है", "पुनर्विकास सुरू आहे"],
-  "Register and set up flats": [
-    "पंजीकरण करके फ्लैट बनाएँ",
-    "नोंदणी करून सदनिका तयार करा",
-  ],
+  "Submit for approval": ["अनुमोदन के लिए भेजें","मंजुरीसाठी पाठवा"],
+  "After SocietyShield approves your registration, you can add wings, floors and flats.": ["SocietyShield की मंजूरी के बाद आप विंग, मंज़िलें और फ़्लैट जोड़ सकते हैं।","SocietyShield च्या मंजुरीनंतर तुम्ही विंग, मजले आणि सदनिका जोडू शकता."],
   "All wings": ["सभी विंग", "सर्व विंग"],
   "Start at 0 for ground-floor flats G01, G02 or at 1 for 101, 102. Count every residential floor, including the first.":
     [

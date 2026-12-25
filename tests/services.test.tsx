@@ -27,10 +27,10 @@ test("registration requires reconfirming changed addresses", async () => {
   const confirm = () => screen.getByLabelText(/I confirm/);
   fireEvent.click(confirm());
   fill("Full address", "Sample Street 2");
-  fireEvent.click(screen.getByText("Register and set up flats"));
+  fireEvent.click(screen.getByText("Submit for approval"));
   expect(save).not.toHaveBeenCalled();
   fireEvent.click(confirm());
-  fireEvent.click(screen.getByText("Register and set up flats"));
+  fireEvent.click(screen.getByText("Submit for approval"));
   expect(save).toHaveBeenCalledWith(
     "Fictional Gardens",
     "Sample Street 2",

@@ -1,3 +1,4 @@
+import { Platform,PendingRegistration } from "./Platform";
 import { AgreementFiles } from "./AgreementFiles";
 import { Alerts, disconnectAlerts } from "./Alerts";
 import { Chat } from "./Chat";
@@ -23,7 +24,7 @@ import { tr, hindi, Language, useLanguage } from "./language";
 import Project from "./Project";
 import { Members, Inbox } from "./Members";
 import { PublicStatus } from "./Board";
-import { useState, useEffect, type FormEvent } from "react";
+import { useContext,useState, useEffect, type FormEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { Building2, ArrowRight, Clock3 } from "lucide-react";
 
@@ -50,6 +51,9 @@ type Society = {
     map_embed: string | null;
     redevelopment: boolean;
     sensor_water: boolean;
+    chat_enabled: boolean;
+    notices_enabled: boolean;
+    documents_enabled: boolean;
   };
 };
 type Block = { id: string; name: string; flats: { number: string }[] };
@@ -109,7 +113,7 @@ function Application() {
     !joining &&
     !route.has("login") &&
     !route.has("invite") &&
-    !route.has("page")
+    !route.has("platform") && !route.has("page")
   ) {
     if (!ready)
       return <main role="status">{tr("Opening SocietyShield…")}</main>;
@@ -162,12 +166,14 @@ function Application() {
                 onPasswordSaved={() => setSetupEmail(verified)}
               >
                 {(sid) => (
-                  <Workspace
-                    user={user}
-                    initial={sid}
-                    email={verified}
-                    changePassword={() => setChange(true)}
-                  />
+                  <Platform db={db!}>
+                    <Workspace
+                      user={user}
+                      initial={sid}
+                      email={verified}
+                      changePassword={() => setChange(true)}
+                    />
+                  </Platform>
                 )}
               </Entry>
             )
@@ -264,6 +270,7 @@ function Workspace({
   email: string;
   changePassword: () => void;
 }) {
+  const pending=useContext(PendingRegistration);
   const { page: requested, go } = usePage();
   const [choice, choose] = useState<"register" | "join" | null>(null);
   const [loaded, mark] = useState(false);
@@ -289,7 +296,7 @@ function Workspace({
       const result = await db
         .from("memberships")
         .select(
-          "society_id,role,societies(name,address,redevelopment,sensor_water,map_embed)",
+          "society_id,role,societies(name,address,redevelopment,sensor_water,map_embed,chat_enabled,notices_enabled,documents_enabled)",
         )
         .eq("user_id", user)
         .returns<Society[]>();
@@ -397,18 +404,18 @@ function Workspace({
         <details open>
           <summary>{tr("Choose how to get started")}</summary>
           <div className="grid md:grid-cols-2 gap-4 my-5">
-            <button onClick={() => choose("register")}>
+            <button disabled={pending} onClick={() => choose("register")}>
               {tr("Register your society")} <ArrowRight />
             </button>
             <button onClick={() => choose("join")}>
               {tr("Join a society")} <ArrowRight />
             </button>
           </div>
-          {choice === "register" && (
+          {!pending && choice === "register" && (
             <Register
               save={async (title, location_text, underway) => {
                 if (!db) return;
-                const { data, error } = await db.rpc("register_society", {
+                const { error } = await db.rpc("register_society", {
                   title,
                   location_text,
                   underway,
@@ -419,11 +426,7 @@ function Workspace({
                 }
                 setBlocks([]);
                 setMyFlat("");
-                select(data);
-                go("members");
-                choose(null);
-                status("Society registered. Add your wings and flats.");
-                refresh((v) => v + 1);
+                location.reload();
               }}
             />
           )}
@@ -461,9 +464,19 @@ function Workspace({
     );
   const society = current.societies,
     admin = current.role === "admin",
-    page = requested === "members" && !admin ? "society" : requested;
+    disabled = [
+      society.chat_enabled === false ? "chat" : "",
+      society.notices_enabled === false ? "announcements" : "",
+      society.documents_enabled === false ? "documents" : "",
+    ],
+    page = disabled.includes(requested)
+      ? "home"
+      : requested === "members" && !admin
+        ? "society"
+        : requested;
   return (
     <WorkspaceNav
+      disabled={disabled}
       page={page}
       go={go}
       name={society.name}
@@ -499,6 +512,7 @@ function Workspace({
 
       {page === "home" && (
         <Overview
+          notices={society.notices_enabled}
           name={society.name}
           flat={myFlat}
           go={go}
@@ -559,26 +573,27 @@ function Workspace({
         />
       )}
 
-      {(["home", "announcements", "utilities", "profile"].includes(page) ||
-        (page === "redevelopment" && !society.redevelopment)) && (
-        <Services
-          identity={directory}
-          key={sid + page}
-          page={page}
-          blocks={blocks}
-          reload={() => refresh((v) => v + 1)}
-          email={email}
-          changePassword={changePassword}
-          role={current.role}
-          sid={sid}
-          user={user}
-          db={db}
-          flat={myFlat}
-          admin={admin}
-          active={society.redevelopment}
-          water={society.sensor_water}
-        />
-      )}
+      {(page !== "home" || society.notices_enabled !== false) &&
+        (["home", "announcements", "utilities", "profile"].includes(page) ||
+          (page === "redevelopment" && !society.redevelopment)) && (
+          <Services
+            identity={directory}
+            key={sid + page}
+            page={page}
+            blocks={blocks}
+            reload={() => refresh((v) => v + 1)}
+            email={email}
+            changePassword={changePassword}
+            role={current.role}
+            sid={sid}
+            user={user}
+            db={db}
+            flat={myFlat}
+            admin={admin}
+            active={society.redevelopment}
+            water={society.sensor_water}
+          />
+        )}
       {(page === "profile" || page === "members") && (
         <AgreementFiles db={db} sid={sid} key={"file" + sid + version} />
       )}
@@ -586,7 +601,13 @@ function Workspace({
       {(page === "profile" || page === "members") && (
         <Agreements db={db} sid={sid} key={sid + version} />
       )}
-      {page === "home" && <QuickLinks active={society.redevelopment} go={go} />}
+      {page === "home" && (
+        <QuickLinks
+          disabled={disabled}
+          active={society.redevelopment}
+          go={go}
+        />
+      )}
       {(page === "documents" ||
         (page === "redevelopment" && society.redevelopment)) && (
         <Project

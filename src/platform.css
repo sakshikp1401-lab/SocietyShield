@@ -1,0 +1,139 @@
+.operatorBar {
+  background: #082540;
+  text-align: right;
+  padding: 8px 4%;
+}
+.operatorBar a,
+.platformTop a {
+  color: #adfff1;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  text-decoration: underline;
+}
+.applicationStatus,
+.platform {
+  width: min(1080px, 94%);
+  margin: 24px auto;
+  color: #082540;
+}
+.applicationStatus {
+  padding: 20px;
+  background: #e1f6f5;
+  border-left: 4px solid #08786e;
+}
+.platformTop,
+.platformTools,
+.reviewActions,
+.platform h3,
+.platformModules label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.platformTop {
+  background: #082540;
+  color: white;
+  border-radius: 16px;
+  padding: 24px;
+  justify-content: space-between;
+}
+.platformTop h1 {
+  font-size: clamp(24px, 4vw, 34px);
+  color: white;
+  letter-spacing: -0.03em;
+  margin: 6px 0;
+}
+.platformTop small {
+  color: #84eddf;
+}
+.platformStats,
+.platformModules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(188px, 100%), 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.platformStats div,
+.platform article,
+.platformModules label {
+  background: white;
+  border: 1px solid #cedfe8;
+  border-radius: 12px;
+  padding: 16px;
+}
+.platformStats strong {
+  display: block;
+  font-size: 28px;
+  color: #006b64;
+}
+.platformTools input {
+  flex: 2 1 230px;
+}
+.platformTools select {
+  flex: 1 1 170px;
+}
+.platform h2 {
+  margin: 26px 0 8px;
+  font-size: 21px;
+}
+.platform article {
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.platform article p,
+.platform [role="status"] {
+  margin: 8px 0;
+}
+.platformModules label {
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 12px;
+  background: #f5fafb;
+}
+.platformModules small {
+  display: block;
+  color: #08695e;
+}
+.platformModules input[role="switch"] {
+  appearance: none;
+  cursor: pointer;
+  min-width: 38px;
+  width: 38px;
+  height: 22px;
+  padding: 0;
+  border-radius: 20px;
+  background: #64748b;
+  border: none;
+}
+.platformModules input:before {
+  content: "";
+  display: block;
+  background: white;
+  border-radius: 50%;
+  margin: 3px;
+  width: 16px;
+  height: 16px;
+}
+.platformModules input:checked {
+  background: #00776c;
+}
+.platformModules input:checked:before {
+  transform: translateX(16px);
+}
+.platform .decline {
+  background: white;
+  color: #982436;
+  border: 1px solid currentColor;
+}
+@media (max-width: 550px) {
+  .platformStats {
+    grid-template-columns: 1fr 1fr;
+    font-size: 13px;
+  }
+  .platformModules {
+    grid-template-columns: 1fr;
+  }
+}

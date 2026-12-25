@@ -48,10 +48,10 @@ test.each([undefined, "preview-key"])(
       );
       await screen.findByDisplayValue("Example Gardens");
       expect(screen.getByDisplayValue("Test Lane, Pune, India")).toBeTruthy();
-      fireEvent.click(screen.getByText("Register and set up flats"));
+      fireEvent.click(screen.getByText("Submit for approval"));
       expect(save).not.toHaveBeenCalled();
       fireEvent.click(screen.getByLabelText(/I confirm/));
-      fireEvent.click(screen.getByText("Register and set up flats"));
+      fireEvent.click(screen.getByText("Submit for approval"));
       expect(save).toHaveBeenCalledWith(
         "Example Gardens",
         "Test Lane, Pune, India",
