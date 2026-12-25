@@ -891,6 +891,109 @@ test("two societies, three roles, scoped inserts and protected audit history", a
       ),
     ).toEqual([{ reason: "Check address" }]);
     await rows(`select community_chat('${a}')`);
+    await db.exec("reset role");
+    await db.exec(
+      readFileSync("supabase/migrations/20261223000200_family.sql", "utf8"),
+    );
+    await db.exec("set role anon");
+    await expect(rows(`select family_desk('${ticket}')`)).rejects.toThrow();
+    await db.exec("set role authenticated");
+    const family = async (op: string, details: object = {}, soc = ticket) =>
+      (
+        await db.query<{
+          item: {
+            eligible: boolean;
+            delivery: string;
+            family: { id: string; state: string }[];
+            contacts: unknown[];
+            contact: unknown;
+          };
+        }>("select family_desk($1,$2,$3) item", [
+          soc,
+          op,
+          JSON.stringify(details),
+        ])
+      ).rows[0].item;
+    await as(0);
+    await db.exec(`insert into buildings values ('${ticket}','${ticket}','Blue');
+      insert into flats values ('${ticket}','${ticket}','201'),('${ticket}','${ticket}','202');
+      insert into memberships values ('${ticket}','${users[2]}','member'),('${ticket}','${users[1]}','committee');
+      select assign_unit('${ticket}','${users[2]}','${ticket}','201');
+      select set_residency('${ticket}','${users[2]}','owner',false,null)`);
+    const relative = {
+      name: "Aster",
+      relation: "Sibling",
+      email: "fresh@example.org",
+      role: "admin",
+      unit: "202",
+    };
+    await as(2);
+    await expect(family("list", {}, b)).rejects.toThrow();
+    await expect(family("contact", { phone: "oops" })).rejects.toThrow();
+    await family("contact", {
+      phone: "1234567890",
+      emergency_name: "Oak",
+      emergency_phone: "1234567891",
+    });
+    const request = (await family("request", relative)).family[0];
+    await expect(family("request", relative)).rejects.toThrow();
+    await expect(family("approve", request)).rejects.toThrow();
+    await as(1);
+    await expect(family("review")).rejects.toThrow();
+    await expect(family("approve", request, b)).rejects.toThrow();
+    expect((await family("list")).family).toHaveLength(0);
+    await as(0);
+    expect((await family("review")).contacts).toHaveLength(1);
+    const invited = await family("approve", request);
+    await expect(family("approve", request)).rejects.toThrow();
+    await rows(`select invite_recipient('${ticket}','${invited.delivery}')`);
+    await operator();
+    await session("otp");
+    expect(
+      await rows(`select enter_workspace('${invited.delivery}') result`),
+    ).toEqual([{ result: { password: true } }]);
+    await session("password");
+    await rows(`select enter_workspace('${invited.delivery}')`);
+    expect(
+      await rows(
+        `select role,flat from memberships join member_units using(society_id,user_id) where society_id='${ticket}' and user_id=auth.uid()`,
+      ),
+    ).toEqual([{ role: "member", flat: "201" }]);
+    expect((await family("list")).eligible).toBe(false);
+    await expect(family("request", relative)).rejects.toThrow();
+    await as(2);
+    expect((await family("list")).family[0].state).toBe("Joined");
+    expect((await family("contact", {})).contact).toBeNull();
+    const another = (
+      await family("request", { ...relative, email: "new@example.org" })
+    ).family[0];
+    await as(0);
+    await family("approve", another);
+    await rows(
+      `select assign_unit('${ticket}','${users[2]}','${ticket}','202')`,
+    );
+    await rows(
+      `select set_residency('${ticket}','${users[2]}','owner',true,null)`,
+    );
+    await as(2);
+    expect((await family("list")).family[0].state).toBe("Cancelled");
+    await expect(family("request", relative)).rejects.toThrow();
+    await as(0);
+    await rows(`select set_residency('${ticket}','${users[2]}','tenant',false,null)`);
+    await as(2);
+    const sibling={...relative,email:"relative@example.org"};
+    const pendingFamily=(await family("request",sibling)).family[0];
+    await family("cancel",pendingFamily);
+    await as(0);
+    await expect(family("approve",pendingFamily)).rejects.toThrow();
+    await as(2);
+    const resubmitted=(await family("request",sibling)).family[0];
+    await as(0);
+    await family("decline",resubmitted);
+    await as(2);
+    expect((await family("list")).family[0].state).toBe("Declined");
+    await expect(rows("select * from private.contact_cards")).rejects.toThrow();
+    await expect(rows("select * from private.family_requests")).rejects.toThrow();
   } finally {
     await db.close();
   }

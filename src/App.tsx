@@ -1,4 +1,5 @@
-import { Platform,PendingRegistration } from "./Platform";
+import { Family } from "./Family";
+import { Platform, PendingRegistration } from "./Platform";
 import { AgreementFiles } from "./AgreementFiles";
 import { Alerts, disconnectAlerts } from "./Alerts";
 import { Chat } from "./Chat";
@@ -24,7 +25,7 @@ import { tr, hindi, Language, useLanguage } from "./language";
 import Project from "./Project";
 import { Members, Inbox } from "./Members";
 import { PublicStatus } from "./Board";
-import { useContext,useState, useEffect, type FormEvent } from "react";
+import { useContext, useState, useEffect, type FormEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { Building2, ArrowRight, Clock3 } from "lucide-react";
 
@@ -113,7 +114,8 @@ function Application() {
     !joining &&
     !route.has("login") &&
     !route.has("invite") &&
-    !route.has("platform") && !route.has("page")
+    !route.has("platform") &&
+    !route.has("page")
   ) {
     if (!ready)
       return <main role="status">{tr("Opening SocietyShield…")}</main>;
@@ -270,7 +272,7 @@ function Workspace({
   email: string;
   changePassword: () => void;
 }) {
-  const pending=useContext(PendingRegistration);
+  const pending = useContext(PendingRegistration);
   const { page: requested, go } = usePage();
   const [choice, choose] = useState<"register" | "join" | null>(null);
   const [loaded, mark] = useState(false);
@@ -559,6 +561,15 @@ function Workspace({
           embed={society.map_embed}
           admin={admin}
           reload={() => refresh((n) => n + 1)}
+        />
+      )}
+      {(page === "profile" || (page === "members" && admin)) && (
+        <Family
+          db={db}
+          sid={sid}
+          flat={myFlat}
+          key={"family" + sid + page + version}
+          review={page === "members"}
         />
       )}
       {page === "members" && current?.role === "admin" && (

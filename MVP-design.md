@@ -202,3 +202,11 @@ The private platform_admins table references verified Auth user IDs. Provision a
 New registrations queue in private.registrations. Approval locks the request and creates the society and applicant admin membership atomically. A declined applicant sees the reason and can submit again. Existing societies stay active. The platform log records the actor, target, action and time. Membership totals count memberships across societies.
 
 Announcements use a restrictive board policy. Chat and PDF procedures check the society flag before delegating to private implementations. Vault metadata uses restrictive RLS. Turning off redevelopment revokes existing public status links. Sensor activation controls water telemetry and requires a configured device. Core services, historical audit records, previously delivered alerts and downloaded files remain available. Refresh a workspace to reflect navigation changes.
+
+## Milestone 8 · Family membership and contacts
+
+Resident owners and tenants with assigned units may request individual accounts for adult relatives. A society admin must review the request before the existing invitation worker sends email. The server derives the building and flat from the host and fixes the role to member. A family invitation creates no owner, tenant, agreement or committee privileges. It does not alter the household headcount. Nameplates use the existing flat directory.
+
+Outstanding requests close on reassignment, unassignment or a switch to rented-out ownership. Joined relatives are independent society members. An admin should review existing assignments when a family moves. Family accounts intended for adults rely on the applicant and administrator to confirm eligibility.
+
+Optional contact cards are scoped to a society and readable by their owner and society administrators. Submitting empty fields removes the card. Contact numbers and relationship details stay out of the family activity event. The invitation system retains its existing admin audit records.
