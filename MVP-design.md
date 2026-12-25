@@ -210,3 +210,9 @@ Resident owners and tenants with assigned units may request individual accounts 
 Outstanding requests close on reassignment, unassignment or a switch to rented-out ownership. Joined relatives are independent society members. An admin should review existing assignments when a family moves. Family accounts intended for adults rely on the applicant and administrator to confirm eligibility.
 
 Optional contact cards are scoped to a society and readable by their owner and society administrators. Submitting empty fields removes the card. Contact numbers and relationship details stay out of the family activity event. The invitation system retains its existing admin audit records.
+
+## Milestone 9 — Complaints and service requests
+
+Each society starts with complaints enabled. The platform operator can switch the module off per society while preserving records. The complaint_desk RPC checks membership, password readiness and module availability. A reporter, society administrator or assigned committee member can read the ticket and its history. Only administrators assign work. Administrators and assigned committee members can start or resolve it. Resolution and reopening require notes, and only the reporter reopens a ticket.
+
+A request can include one photo. The client converts it to JPEG, resizing to at most 1600 pixels on the long side. Private Postgres storage keeps the image and ticket in one transaction with a 2 MiB image limit. The list omits photos and descriptions. Event updates lock the ticket and use the existing alert queue with a separate Complaints preference. Saved category selections are preserved. Complaint alerts omit free text and images. This workflow is separate from platform service activation requests.

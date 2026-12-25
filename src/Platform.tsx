@@ -5,6 +5,7 @@ import { useLanguage } from "./language";
 import "./platform.css";
 
 const modules = {
+  complaints: "Complaints & requests",
   announcements: "Announcements",
   chat: "Chat & polls",
   documents: "Document vault",
@@ -24,7 +25,7 @@ type Access = {
   operator?: boolean;
   application?: { name: string; state: string; reason: string };
 };
-export const PendingRegistration=createContext(false);
+export const PendingRegistration = createContext(false);
 export function Platform({
   db,
   children,
@@ -82,7 +83,9 @@ export function Platform({
           </button>
         </section>
       )}
-      <PendingRegistration.Provider value={a?.state==="pending"}>{children}</PendingRegistration.Provider>
+      <PendingRegistration.Provider value={a?.state === "pending"}>
+        {children}
+      </PendingRegistration.Provider>
     </>
   );
 }

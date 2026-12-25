@@ -189,6 +189,11 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
             Water: tr("Water supply"),
             MSEB: tr("MSEB electricity"),
             Renewal: renewal,
+            Complaints: t(
+              "Complaints & requests",
+              "शिकायतें और अनुरोध",
+              "तक्रारी व विनंत्या",
+            ),
             Chat: t("Community chat", "सामुदायिक चैट", "समुदाय गप्पा"),
           }).map(([key, label]) => (
             <label key={key}>
@@ -218,7 +223,11 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
         )}
         {box && !box.items.length && (
           <p>
-            {t("No notifications yet", "अभी कोई सूचना नहीं", "अद्याप सूचना नाहीत")}
+            {t(
+              "No notifications yet",
+              "अभी कोई सूचना नहीं",
+              "अद्याप सूचना नाहीत",
+            )}
           </p>
         )}
         {box?.items.map((item) => (
@@ -231,7 +240,9 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
                 ? "profile"
                 : ["chat", "reply", "poll"].includes(item.kind || "")
                   ? "chat"
-                  : "announcements") +
+                  : item.kind === "complaint"
+                    ? "complaints"
+                    : "announcements") +
               "&sid=" +
               sid +
               "&notice=" +

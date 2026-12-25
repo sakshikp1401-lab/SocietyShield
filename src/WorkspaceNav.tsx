@@ -6,6 +6,7 @@ import {
   Building2,
   FolderOpen,
   Megaphone,
+  ClipboardList,
   MessageCircle,
   HardHat,
   UserCircle,
@@ -22,6 +23,13 @@ import "./workspace.css";
 const pages = [
   ["home", "Home", "होम", "मुख्यपृष्ठ", Home],
   ["announcements", "Announcements", "घोषणाएँ", "सूचना", Megaphone],
+  [
+    "complaints",
+    "Complaints & requests",
+    "शिकायतें और अनुरोध",
+    "तक्रारी व विनंत्या",
+    ClipboardList,
+  ],
   ["chat", "Community chat", "सामुदायिक चैट", "समुदाय गप्पा", MessageCircle],
   ["redevelopment", "Redevelopment", "पुनर्विकास", "पुनर्विकास", HardHat],
   ["documents", "Documents", "दस्तावेज़", "कागदपत्रे", FolderOpen],

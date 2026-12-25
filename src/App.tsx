@@ -1,3 +1,4 @@
+import { Complaints } from "./Complaints";
 import { Family } from "./Family";
 import { Platform, PendingRegistration } from "./Platform";
 import { AgreementFiles } from "./AgreementFiles";
@@ -52,6 +53,7 @@ type Society = {
     map_embed: string | null;
     redevelopment: boolean;
     sensor_water: boolean;
+    complaints_enabled: boolean;
     chat_enabled: boolean;
     notices_enabled: boolean;
     documents_enabled: boolean;
@@ -278,6 +280,33 @@ function Workspace({
   const [loaded, mark] = useState(false);
   const [list, setList] = useState<Society[]>([]);
   const [sid, select] = useState(initial);
+  // Earlier Android clients route unknown notification types to announcements.
+  useEffect(() => {
+    const url = new URL(location.href),
+      id = url.searchParams.get("notice");
+    if (
+      !db ||
+      !sid ||
+      requested !== "announcements" ||
+      url.searchParams.get("sid") !== sid ||
+      !id ||
+      !/^[a-f0-9-]{36}$/i.test(id)
+    )
+      return;
+    let active = true;
+    void db
+      .rpc("complaint_desk", { sid, op: "locate", details: { id } })
+      .then(({ data }) => {
+        if (active && data && location.href === url.href) {
+          url.searchParams.set("page", "complaints");
+          url.hash = "";
+          location.replace(url.href);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [sid, requested, db]);
   const [identity, identify] = useState<{
     sid: string;
     members?: Record<string, string>;
@@ -298,7 +327,7 @@ function Workspace({
       const result = await db
         .from("memberships")
         .select(
-          "society_id,role,societies(name,address,redevelopment,sensor_water,map_embed,chat_enabled,notices_enabled,documents_enabled)",
+          "society_id,role,societies(name,address,redevelopment,sensor_water,map_embed,complaints_enabled,chat_enabled,notices_enabled,documents_enabled)",
         )
         .eq("user_id", user)
         .returns<Society[]>();
@@ -467,6 +496,7 @@ function Workspace({
   const society = current.societies,
     admin = current.role === "admin",
     disabled = [
+      society.complaints_enabled === false ? "complaints" : "",
       society.chat_enabled === false ? "chat" : "",
       society.notices_enabled === false ? "announcements" : "",
       society.documents_enabled === false ? "documents" : "",
@@ -607,6 +637,9 @@ function Workspace({
         )}
       {(page === "profile" || page === "members") && (
         <AgreementFiles db={db} sid={sid} key={"file" + sid + version} />
+      )}
+      {page === "complaints" && (
+        <Complaints db={db} sid={sid} role={current.role} key={sid} />
       )}
       {page === "chat" && <Chat db={db} sid={sid} key={sid} />}
       {(page === "profile" || page === "members") && (

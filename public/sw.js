@@ -30,6 +30,7 @@ self.addEventListener("push", (e) => {
     agreement = p.kind === "agreement";
   const label =
     {
+      complaint: "Complaints & requests",
       chat: "Community chat",
       reply: "Chat reply",
       poll: "New poll",
@@ -43,7 +44,13 @@ self.addEventListener("push", (e) => {
   const url = new URL(self.registration.scope);
   url.searchParams.set(
     "page",
-    chat ? "chat" : agreement || renewal ? "profile" : "announcements",
+    p.kind === "complaint"
+      ? "complaints"
+      : chat
+        ? "chat"
+        : agreement || renewal
+          ? "profile"
+          : "announcements",
   );
   url.searchParams.set("sid", sid);
   url.searchParams.set("notice", notice);

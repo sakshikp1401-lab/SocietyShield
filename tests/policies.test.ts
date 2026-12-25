@@ -979,21 +979,115 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     expect((await family("list")).family[0].state).toBe("Cancelled");
     await expect(family("request", relative)).rejects.toThrow();
     await as(0);
-    await rows(`select set_residency('${ticket}','${users[2]}','tenant',false,null)`);
+    await rows(
+      `select set_residency('${ticket}','${users[2]}','tenant',false,null)`,
+    );
     await as(2);
-    const sibling={...relative,email:"relative@example.org"};
-    const pendingFamily=(await family("request",sibling)).family[0];
-    await family("cancel",pendingFamily);
+    const sibling = { ...relative, email: "relative@example.org" };
+    const pendingFamily = (await family("request", sibling)).family[0];
+    await family("cancel", pendingFamily);
     await as(0);
-    await expect(family("approve",pendingFamily)).rejects.toThrow();
+    await expect(family("approve", pendingFamily)).rejects.toThrow();
     await as(2);
-    const resubmitted=(await family("request",sibling)).family[0];
+    const resubmitted = (await family("request", sibling)).family[0];
     await as(0);
-    await family("decline",resubmitted);
+    await family("decline", resubmitted);
     await as(2);
     expect((await family("list")).family[0].state).toBe("Declined");
     await expect(rows("select * from private.contact_cards")).rejects.toThrow();
-    await expect(rows("select * from private.family_requests")).rejects.toThrow();
+    await expect(
+      rows("select * from private.family_requests"),
+    ).rejects.toThrow();
+    await db.exec("reset role");
+    await db.exec(
+      readFileSync("supabase/migrations/20261223000300_complaints.sql", "utf8"),
+    );
+    await db.exec("set role anon");
+    await expect(rows(`select complaint_desk('${ticket}')`)).rejects.toThrow();
+    await db.exec("set role authenticated");
+    const issue = async <T = string>(
+      op: string,
+      details: object = {},
+      soc = ticket,
+    ) =>
+      (
+        await db.query<{ result: T }>(
+          "select complaint_desk($1,$2,$3) result",
+          [soc, op, JSON.stringify(details)],
+        )
+      ).rows[0].result;
+    const draft = {
+      title: "Test leak",
+      category: "Plumbing",
+      place: "Lobby",
+      body: "Private test",
+      priority: "Urgent",
+    };
+    await as(2);
+    await expect(
+      issue("create", { ...draft, photo: "AAAAAAAAAAAAAAAA" }),
+    ).rejects.toThrow();
+    const photo = "/9j/AAAAAAAAAP/Z";
+    const issueId = await issue("create", {
+      ...draft,
+      photo,
+      assignee: users[2],
+    });
+    const ref = { id: issueId };
+    expect((await issue<{ tickets: unknown[] }>("list")).tickets).toHaveLength(
+      1,
+    );
+    await expect(issue("start", ref)).rejects.toThrow();
+    await expect(
+      issue("assign", { ...ref, assignee: users[1] }),
+    ).rejects.toThrow();
+    await operator();
+    await expect(issue("read", ref)).rejects.toThrow();
+    await as(1);
+    await expect(issue("read", ref)).rejects.toThrow();
+    await expect(issue("read", ref, b)).rejects.toThrow();
+    await as(0);
+    const alertResult = await db.query<{
+      item: { items: { id: string; kind: string }[] };
+    }>("select alert_inbox($1) item", [ticket]);
+    const alert = alertResult.rows[0].item.items.find(
+      (x) => x.kind === "complaint",
+    );
+    expect(alert).toBeTruthy();
+    expect(JSON.stringify(alert)).not.toContain("Test leak");
+    expect(await issue("locate", { id: alert!.id })).toBe(issueId);
+    expect((await issue<{ staff: unknown[] }>("list")).staff).toHaveLength(2);
+    await expect(
+      issue("assign", { ...ref, assignee: users[2] }),
+    ).rejects.toThrow();
+    await expect(
+      issue("assign", { ...ref, assignee: users[3] }),
+    ).rejects.toThrow();
+    await issue("assign", { ...ref, assignee: users[1] });
+    await as(1);
+    await issue("start", ref);
+    await issue("comment", { ...ref, note: "Checking" });
+    await expect(issue("resolve", ref)).rejects.toThrow();
+    await issue("resolve", { ...ref, note: "Fixed" });
+    await expect(issue("reopen", { ...ref, note: "Again" })).rejects.toThrow();
+    await as(2);
+    await issue("reopen", { ...ref, note: "Still leaking" });
+    const record = await issue<{ photo: string; events: unknown[] }>(
+      "read",
+      ref,
+    );
+    expect(record.events).toHaveLength(6);
+    expect(record.photo).toBe(photo);
+    await expect(rows("select * from private.ticket_photos")).rejects.toThrow();
+    await as(0);
+    await issue("assign", { ...ref, assignee: users[0] });
+    await as(1);
+    await expect(issue("read", ref)).rejects.toThrow();
+    await operator();
+    await rows(`select platform_manage('${ticket}','complaints',false)`);
+    await as(2);
+    await expect(issue("list")).rejects.toThrow(/unavailable/);
+    await issue("list", {}, a);
   } finally {
     await db.close();
   }
