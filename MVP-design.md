@@ -256,3 +256,7 @@ Guard duty is independent of public.memberships. A society admin creates an emai
 Residents can issue a separate 24-hour visitor QR pass. The code is a bearer credential. Verification checks the society, current home assignment, resident status and expiry. Admission consumes the pass under a row lock and records entry in the existing visitor history. A pass does not verify a person's identity. Photo decoding runs locally. The alternate input accepts the same code.
 
 The desk shows seven days of activity plus uncollected parcels. Older records remain private. Gate staff record parcels, while the destination household acknowledges receipt. Emergency broadcasts use Visitors alert preferences and are not guaranteed delivery. They do not contact emergency responders.
+
+## Milestone 15 — Amenities
+
+Each society can enable amenities independently. The amenity_desk RPC verifies a password session and membership. Admins create venues and pause new reservations without changing existing ones. A venue row lock serializes bookings. Times are same-day IST intervals with exclusive ends. Capacity is a party size limit and the entire venue is reserved. Members see occupied times only for other parties. Admins and bookers see booking details and may cancel before the start. The display includes 30 days of recent history.

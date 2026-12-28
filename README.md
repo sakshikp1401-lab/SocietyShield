@@ -164,3 +164,7 @@ Assigned owners can enable Bills under the bell. Unpaid bills trigger reminders 
 2. The guard signs up with that address, verifies it, sets a password and signs in. Choose Activate guard account before registering or joining any society. Paste the code. Future sign-ins open the gate desk. Admins can revoke access under Security guards.
 3. Residents can create a single-use QR in Visitor pass. Share it only with the intended guest. At the gate, use Verify visitor pass to read a QR photo or enter the full pass code. Check the name and destination before admitting. Record departure in the visitor list.
 4. Log deliveries under Parcels and ask the household to confirm collection. Refresh desk to see the latest parcels and notices. Enable Visitors under the notification bell. Emergency alerts are supplemental only.
+
+## Amenities
+
+Admins add a clubhouse, gym, terrace, community hall or custom facility with capacity and opening hours. Choose a date up to 90 days ahead and check Reserved times. Book in India time. A booking reserves the whole space. Use My bookings to cancel before the start. Refresh for the latest availability.

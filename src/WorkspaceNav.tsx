@@ -8,6 +8,7 @@ import {
   Megaphone,
   CalendarDays,
   Wallet,
+  CalendarCheck,
   Receipt,
   DoorOpen,
   PlugZap,
@@ -37,6 +38,7 @@ const pages = [
     "सोसायटीचे हिशेब",
     Wallet,
   ],
+  ["amenities", "Amenities", "सुविधाएँ", "सुविधा", CalendarCheck],
   ["billing", "Maintenance bills", "रखरखाव बिल", "देखभाल बिले", Receipt],
   [
     "events",

@@ -1490,6 +1490,69 @@ test("two societies, three roles, scoped inserts and protected audit history", a
       await duty();
       await expect(ops("gate", "list")).rejects.toThrow();
       await expect(gate("list")).rejects.toThrow();
+      await db.exec("reset role");
+      await db.exec(
+        readFileSync(
+          "supabase/migrations/20261228000400_amenities.sql",
+          "utf8",
+        ),
+      );
+      await db.exec("set role authenticated");
+      const amen = async (op: string, details: object = {}, soc = ticket) =>
+        (
+          await db.query<{ result: unknown }>(
+            "select amenity_desk($1,$2,$3) result",
+            [soc, op, JSON.stringify(details)],
+          )
+        ).rows[0].result;
+      await expect(amen("list")).rejects.toThrow();
+      await as(0);
+      const venue = await amen("add", {
+        label: "Hall",
+        capacity: 12,
+        start: "08:00",
+        end: "21:00",
+      });
+      const slotDraft = {
+        venue,
+        day: new Date(Date.now() + 172800000).toISOString().slice(0, 10),
+        start: "10:00",
+        end: "11:00",
+        purpose: "Private booking",
+        people: 4,
+      };
+      await as(2);
+      await expect(amen("book", slotDraft, a)).rejects.toThrow();
+      await expect(
+        amen("book", { ...slotDraft, people: 13 }),
+      ).rejects.toThrow();
+      await expect(
+        amen("book", { ...slotDraft, start: "06:00" }),
+      ).rejects.toThrow();
+      const bookingId = await amen("book", slotDraft);
+      await as(1);
+      await expect(amen("toggle", { venue })).rejects.toThrow();
+      expect(JSON.stringify(await amen("list"))).not.toContain(
+        "Private booking",
+      );
+      await expect(amen("cancel", { id: bookingId })).rejects.toThrow();
+      await expect(
+        amen("book", { ...slotDraft, start: "09:00", end: "10:30" }),
+      ).rejects.toThrow();
+      await amen("book", { ...slotDraft, start: "11:00", end: "12:00" });
+      await as(2);
+      await amen("cancel", { id: bookingId });
+      await amen("book", slotDraft);
+      await as(0);
+      await amen("toggle", { venue });
+      await expect(
+        amen("book", { ...slotDraft, start: "14:00", end: "15:00" }),
+      ).rejects.toThrow();
+      await operator();
+      await rows("select platform_manage('" + ticket + "','amenities',false)");
+      await as(2);
+      await expect(amen("list")).rejects.toThrow();
+      await amen("list", {}, a);
     }
   } finally {
     await db.close();
