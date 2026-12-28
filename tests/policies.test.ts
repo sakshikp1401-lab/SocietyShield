@@ -1255,6 +1255,98 @@ test("two societies, three roles, scoped inserts and protected audit history", a
       }
       await as(2);
       await ops("events", "list", {}, a);
+      await db.exec("reset role");
+      await db.exec(
+        readFileSync("supabase/migrations/20261228000100_accounts.sql", "utf8"),
+      );
+      await db.exec("set role anon");
+      await expect(
+        rows("select society_accounts('" + ticket + "','report')"),
+      ).rejects.toThrow();
+      await db.exec("set role authenticated");
+      const today = new Date().toLocaleDateString("sv-SE", {
+          timeZone: "Asia/Kolkata",
+        }),
+        month = today.slice(0, 7);
+      type Report = {
+        income: number;
+        expense: number;
+        budget: number;
+        ledger: { id: string; reason: string | null }[];
+        receipts: unknown[];
+      };
+      const book = async <T = Report>(
+        op = "report",
+        extra: object = {},
+        soc = ticket,
+      ) =>
+        (
+          await db.query<{ result: T }>(
+            "select society_accounts($1,$2,$3) result",
+            [soc, op, JSON.stringify({ month, ...extra })],
+          )
+        ).rows[0].result;
+      const cost = {
+        category: "Repairs",
+        amount: "450.35",
+        reference: "FICTION-1",
+        memo: "Test repair",
+        posted: today,
+      };
+      await expect(book("Expense", cost)).rejects.toThrow();
+      expect((await book()).receipts).toEqual([]);
+      await operator();
+      await rows("select platform_manage('" + ticket + "','billing',true)");
+      await as(2);
+      expect((await book()).receipts).toHaveLength(1);
+      await as(1);
+      await expect(book("Budget", cost)).rejects.toThrow();
+      expect((await book()).receipts).toEqual([]);
+      await as(0);
+      await expect(
+        book("Income", { ...cost, category: "Maintenance" }),
+      ).rejects.toThrow();
+      await expect(
+        book("Expense", { ...cost, amount: "-1" }),
+      ).rejects.toThrow();
+      const voucher = await book<string>("Expense", cost);
+      await expect(book("Expense", cost)).rejects.toThrow();
+      await book("Income", {
+        ...cost,
+        category: "Interest",
+        amount: "100",
+        reference: "FICTION-2",
+      });
+      await book("Budget", cost);
+      await book("Budget", { ...cost, amount: "500" });
+      expect(await book()).toMatchObject({
+        income: 1350.5,
+        expense: 450.35,
+        budget: 500,
+      });
+      expect((await book("report", { period: "annual" })).budget).toBe(500);
+      await as(2);
+      expect(await book()).toMatchObject({ income: 1350.5, ledger: [] });
+      expect(JSON.stringify(await book())).not.toContain("Test repair");
+      await expect(
+        book("void", { id: voucher, reason: "x" }),
+      ).rejects.toThrow();
+      expect((await book("report", {}, a)).income).toBe(0);
+      await expect(
+        rows("select * from private.cash_entries"),
+      ).rejects.toThrow();
+      await as(0);
+      await expect(book("void", { id: voucher })).rejects.toThrow();
+      await book("void", { id: voucher, reason: "Duplicate" });
+      expect((await book()).expense).toBe(0);
+      expect((await book()).ledger.find((x) => x.id === voucher)?.reason).toBe(
+        "Duplicate",
+      );
+      await operator();
+      await rows("select platform_manage('" + ticket + "','accounts',false)");
+      await as(2);
+      await expect(book()).rejects.toThrow(/unavailable/);
+      await book("report", {}, a);
     }
   } finally {
     await db.close();

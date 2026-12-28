@@ -232,3 +232,11 @@ Four independent feature switches protect gate entry, maintenance billing, meeti
 Admins and committee act as gate staff. A current resident assigned to the destination flat can approve or deny a visit unless marked as a renting owner. Staff record arrival within 30 minutes of the request and departure afterward. Parking visits remain separate. No automatic gate hardware control is included.
 
 Billing is manual and per flat. Only society administrators issue bills, cancel unpaid charges or record full payments with a reference. Current assigned owners and admins can view the flat's bills including earlier records. Meetings allow one editable response per account until the meeting starts. Only totals and the viewer's own response are shown. Staff outage reports have an estimated restoration time and remain open until staff confirm restoration or cancel. These reports are independent of optional provider telemetry.
+
+## Milestone 12 — Society accounts
+
+The accounts_enabled switch controls a password-protected society_accounts RPC. Private cash entries and monthly spending plans have RLS enabled with no client grants. Admins record non-maintenance income, expenses and budget revisions. Each live manual reference must be unique within a society, ignoring case. A void retains the entry, actor, time and reason and removes its value from totals. Corrections restate the original period. The latest budget revision per month and category applies.
+
+Reports use cash movements in INR. A maintenance bill contributes once on its first Paid history date in Asia/Kolkata. Billing remains the source of truth. Disabling billing preserves income totals but suppresses receipts and payment references. All members can see category totals. Only society admins can see the ledger. Maintenance receipts follow the existing admin and current assigned owner policy. CSV includes summary data only. Print mode isolates a selected report or receipt.
+
+Monthly reports cover calendar months. Annual mode covers the April–March year containing the selected month. Net cash flow is income minus expenses in that period. No opening balances, bank reconciliation or payment processing are included.

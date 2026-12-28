@@ -5,6 +5,7 @@ import { useLanguage } from "./language";
 import "./platform.css";
 
 const modules = {
+  accounts: "Society accounts",
   gate: "Visitors & gate",
   billing: "Maintenance bills",
   events: "Meetings & events",

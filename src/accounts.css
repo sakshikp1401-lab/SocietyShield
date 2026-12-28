@@ -1,0 +1,40 @@
+.accounts table {
+  border-collapse: collapse;
+}
+.accounts th,
+.accounts td {
+  padding: 0.8rem 0.6rem;
+  border-bottom: 1px solid #dbe6ee;
+}
+.accounts td:not(:first-child),
+.accounts th:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+.accounts button[aria-pressed="false"] {
+  background: #e3f4f3;
+  color: #095b60;
+}
+.accountPaper {
+  display: none;
+}
+@media print {
+  body:has(> .accountPaper) > :not(.accountPaper) {
+    display: none !important;
+  }
+  body > .accountPaper {
+    display: block !important;
+    color: #0b243e;
+    background: white;
+    padding: 1rem;
+  }
+  .accountPaper tr {
+    break-inside: avoid;
+  }
+  .accountPaper .overflow-x-auto {
+    overflow: visible;
+  }
+  .accountPaper table {
+    font-size: 10pt;
+  }
+}

@@ -7,6 +7,7 @@ import {
   FolderOpen,
   Megaphone,
   CalendarDays,
+  Wallet,
   Receipt,
   DoorOpen,
   PlugZap,
@@ -29,6 +30,13 @@ const pages = [
   ["home", "Home", "होम", "मुख्यपृष्ठ", Home],
   ["announcements", "Announcements", "घोषणाएँ", "सूचना", Megaphone],
   ["gate", "Visitors & gate", "आगंतुक और प्रवेश", "पाहुणे व प्रवेश", DoorOpen],
+  [
+    "accounts",
+    "Society accounts",
+    "सोसायटी के खाते",
+    "सोसायटीचे हिशेब",
+    Wallet,
+  ],
   ["billing", "Maintenance bills", "रखरखाव बिल", "देखभाल बिले", Receipt],
   [
     "events",

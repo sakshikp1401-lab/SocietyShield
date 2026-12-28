@@ -1,3 +1,4 @@
+import { Accounts } from "./Accounts";
 import { Operations, isOperation } from "./Operations";
 import { Parking } from "./Parking";
 import { Complaints } from "./Complaints";
@@ -55,6 +56,7 @@ type Society = {
     map_embed: string | null;
     redevelopment: boolean;
     sensor_water: boolean;
+    accounts_enabled: boolean;
     gate_enabled: boolean;
     billing_enabled: boolean;
     events_enabled: boolean;
@@ -344,7 +346,7 @@ function Workspace({
       const result = await db
         .from("memberships")
         .select(
-          "society_id,role,societies(name,address,redevelopment,sensor_water,map_embed,gate_enabled,billing_enabled,events_enabled,outages_enabled,parking_enabled,complaints_enabled,chat_enabled,notices_enabled,documents_enabled)",
+          "society_id,role,societies(name,address,redevelopment,sensor_water,map_embed,accounts_enabled,gate_enabled,billing_enabled,events_enabled,outages_enabled,parking_enabled,complaints_enabled,chat_enabled,notices_enabled,documents_enabled)",
         )
         .eq("user_id", user)
         .returns<Society[]>();
@@ -513,6 +515,7 @@ function Workspace({
   const society = current.societies,
     admin = current.role === "admin",
     disabled = [
+      society.accounts_enabled === false ? "accounts" : "",
       society.gate_enabled === false ? "gate" : "",
       society.billing_enabled === false ? "billing" : "",
       society.events_enabled === false ? "events" : "",
@@ -659,6 +662,15 @@ function Workspace({
         )}
       {(page === "profile" || page === "members") && (
         <AgreementFiles db={db} sid={sid} key={"file" + sid + version} />
+      )}
+      {page === "accounts" && (
+        <Accounts
+          name={society.name}
+          sid={sid}
+          db={db}
+          admin={admin}
+          key={sid}
+        />
       )}
       {isOperation(page) && (
         <Operations
