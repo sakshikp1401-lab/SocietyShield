@@ -1,4 +1,8 @@
 export const messages: Record<string, [string, string]> = {
+  "Pay online with Razorpay":["Razorpay से भुगतान करें","Razorpay ने भरा"],
+ "Payment unavailable. Check your bill before retrying.":["दोबारा भुगतान से पहले बिल जाँचें।","पुन्हा भरण्यापूर्वी बिल तपासा."],
+ "Due today":["आज अंतिम तिथि","आज अंतिम तारीख"],
+ "Due in 3 days":["तीन दिन बाकी","तीन दिवस बाकी"],
   "Income": ["आय","उत्पन्न"],
   "Expense": ["खर्च","खर्च"],
   "Budget": ["बजट","अंदाजपत्रक"],

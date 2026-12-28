@@ -67,6 +67,34 @@ export function Operations({
     });
   const money = (n: number) =>
     n.toLocaleString(lang + "-IN", { style: "currency", currency: "INR" });
+  const [online, enable] = useState(false);
+  useEffect(() => {
+    if (bill)
+      void db
+        .rpc("payment_access", { sid })
+        .then(({ data }) => enable(data === true));
+  }, [sid, bill]);
+  async function pay(id: string) {
+    wait(true);
+    try {
+      const { data, error } = await db.functions.invoke("maintenance-payment", {
+        body: { sid, bill: id },
+      });
+      if (error) throw error;
+      if (
+        data?.url &&
+        /^https:\/\/(rzp\.io|rzp\.in|razorpay\.com)\//.test(data.url)
+      ) {
+        window.location.assign(data.url);
+        return;
+      }
+      await run();
+    } catch {
+      tell("Payment unavailable. Check your bill before retrying.");
+    } finally {
+      wait(false);
+    }
+  }
   const today = new Date().toLocaleDateString("sv-SE", {
     timeZone: "Asia/Kolkata",
   });
@@ -338,6 +366,11 @@ export function Operations({
                       </p>
                     )}
                   </>
+                )}
+                {bill && online && pending(x) && (
+                  <button onClick={() => pay(x.id)}>
+                    {t("Pay online with Razorpay")}
+                  </button>
                 )}
                 {bill && staff && pending(x) && (
                   <form

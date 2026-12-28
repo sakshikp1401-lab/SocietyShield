@@ -240,3 +240,11 @@ The accounts_enabled switch controls a password-protected society_accounts RPC. 
 Reports use cash movements in INR. A maintenance bill contributes once on its first Paid history date in Asia/Kolkata. Billing remains the source of truth. Disabling billing preserves income totals but suppresses receipts and payment references. All members can see category totals. Only society admins can see the ledger. Maintenance receipts follow the existing admin and current assigned owner policy. CSV includes summary data only. Print mode isolates a selected report or receipt.
 
 Monthly reports cover calendar months. Annual mode covers the April–March year containing the selected month. Net cash flow is income minus expenses in that period. No opening balances, bank reconciliation or payment processing are included.
+
+## Milestone 13 — Payment reminders and optional checkout
+
+The daily bill job deduplicates reminders by bill and date. It sends minimal notifications only to assigned owners with Bills enabled for unpaid bills in societies with billing active. The job uses India time.
+
+Collection defaults off. One server-side Razorpay merchant maps to one society, with a second private database allowlist. The owner endpoint verifies the caller and reads the amount from the locked bill. The service-only reservation blocks competing offline settlement. The hosted standard link lets Razorpay present eligible methods, including UPI where supported. A signed raw-body webhook or an authenticated owner recheck retrieves the authoritative link and verifies its identity, currency and full amount. Settlement reuses the existing Paid history, alerts and receipt report once. No client success redirect marks a bill paid.
+
+Before any launch, test in a separate environment. Deploy maintenance-payment with gateway JWT checks disabled for webhooks only after reviewing its independent signature and user verification. Store SS_MERCHANT_SID, SS_RZP_KEY, SS_RZP_SECRET and SS_RZP_WEBHOOK as server secrets. Subscribe to payment_link.paid, payment_link.cancelled and payment_link.expired. Enable only the matching society in private.payment_merchants after merchant verification. Reconcile uncertain reservations with the merchant dashboard before clearing them. Refunds, disputes and multiple merchant routing require additional work.

@@ -153,3 +153,7 @@ Open Society accounts and select a month or the financial year containing that m
 In monthly mode admins can add income or expenses with a unique reference and set a monthly spending budget per category. Enter other income only. Record full maintenance payments under Maintenance bills. They count automatically on the date payment was recorded. To correct a manual transaction, open Ledger, void the transaction with a reason, then enter the replacement.
 
 Admins and current assigned owners can open Receipts for paid maintenance in the chosen period when billing is enabled. Other residents see aggregate totals. Super Admin can disable Society accounts independently for each society.
+
+## Maintenance payment reminders
+
+Assigned owners can enable Bills under the bell. Unpaid bills trigger reminders at 10 a.m. IST three days before the due date, on the due date and every seven days overdue. Payment collection is disabled until a verified merchant is connected. Continue to record offline payments in Maintenance bills. Find paid receipts in Society accounts.

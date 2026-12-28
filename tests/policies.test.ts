@@ -1347,6 +1347,77 @@ test("two societies, three roles, scoped inserts and protected audit history", a
       await as(2);
       await expect(book()).rejects.toThrow(/unavailable/);
       await book("report", {}, a);
+      await db.exec(
+        "reset role;create role service_role;create schema cron;create function cron.schedule(text,text,text) returns void language sql as 'select null::void'",
+      );
+      await db.exec(
+        readFileSync("supabase/migrations/20261228000200_payments.sql", "utf8"),
+      );
+      await db.exec("set role authenticated");
+      await as(0);
+      const online = await ops("billing", "create", {
+        ...bill,
+        title: "Online sample",
+        due: today,
+      });
+      const statusPay = () =>
+        rows(
+          "select payment_access('" + ticket + "','" + online + "') enabled",
+        );
+      const settle = (op: string, amount = 125050) =>
+        rows(
+          "select provider_payment('" +
+            ticket +
+            "','" +
+            online +
+            "','" +
+            op +
+            "','" +
+            users[2] +
+            "','plink_Demo'," +
+            amount +
+            ")",
+        );
+      await as(2);
+      expect((await statusPay())[0]).toEqual({ enabled: false });
+      await expect(settle("settle")).rejects.toThrow();
+      await db.exec(
+        "reset role;insert into private.payment_merchants values('" +
+          ticket +
+          "');select private.remind_bills();select private.remind_bills()",
+      );
+      expect(
+        await rows(
+          "select count(*)::int n from private.alerts where summary='Due today' and recipient='" +
+            users[2] +
+            "'",
+        ),
+      ).toEqual([{ n: 1 }]);
+      await db.exec("set role authenticated");
+      expect((await statusPay())[0]).toEqual({ enabled: true });
+      await as(1);
+      expect((await statusPay())[0]).toEqual({ enabled: false });
+      await db.exec("set role service_role");
+      await settle("reserve");
+      await expect(settle("settle", 1)).rejects.toThrow();
+      await settle("bind");
+      await db.exec("set role authenticated");
+      await as(0);
+      await expect(
+        ops("billing", "Paid", { id: online, receipt: "test" }),
+      ).rejects.toThrow();
+      await db.exec("set role service_role");
+      await settle("settle");
+      await settle("settle");
+      await db.exec("reset role");
+      expect(
+        await rows(
+          "select count(*)::int n from private.operation_history where item='" +
+            online +
+            "' and action='Paid'",
+        ),
+      ).toEqual([{ n: 1 }]);
+      await db.exec("set role authenticated");
     }
   } finally {
     await db.close();
