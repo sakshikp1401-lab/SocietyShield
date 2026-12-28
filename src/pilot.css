@@ -1,0 +1,353 @@
+.welcome {
+  background: #f8fbfc;
+}
+.welcome .welcomeHero,
+.shell .overview {
+  background: linear-gradient(108deg, #edfaf6, #dbf2f7);
+  border: 1px solid #cbe7e7;
+  color: var(--night);
+}
+.welcomeHero h1,
+.shell .overview h2,
+.welcomeHero .heroLinks a:last-child {
+  color: var(--night);
+}
+.welcomeHero small,
+.welcomeHero em,
+.shell .overview small {
+  color: #016e70;
+  font-style: normal;
+}
+.welcomeHero p,
+.shell .overview p {
+  color: #36546a;
+}
+.welcomeHero .heroLinks .cta,
+.shell .overview button,
+.filters button[aria-pressed="true"] {
+  background: #006c70;
+  color: white;
+}
+.welcome .welcomeHero {
+  grid-template-columns: 1fr 1fr;
+}
+.welcomeHero .skyline {
+  width: 100%;
+  max-height: none;
+}
+.catalogHead,
+.filters,
+.setupGuide > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.catalogHead {
+  margin: 42px 0 22px;
+  justify-content: space-between;
+  gap: 18px;
+}
+.catalogHead #services {
+  margin: 0;
+  scroll-margin-top: 100px;
+}
+.filters button,
+.setupGuide button {
+  font-size: 14px;
+  padding: 10px 14px;
+  background: #fff;
+  color: #173e54;
+  border: 1px solid #cddfe5;
+  border-radius: 999px;
+}
+.filters button:hover,
+.setupGuide button:hover {
+  border-color: #00868c;
+}
+.welcome .catalog button {
+  padding: 22px;
+  border-radius: 16px;
+  box-shadow: 0 3px 8px #11395a05;
+}
+.welcome .catalog button:hover {
+  box-shadow: 0 8px 22px #08354112;
+  border-color: #0c9796;
+}
+.startGuide {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--night);
+  border-radius: 20px;
+  gap: 28px;
+  padding: clamp(20px, 4vw, 48px);
+  color: white;
+}
+.startGuide small {
+  color: #9debe0;
+  letter-spacing: 0.1em;
+}
+.startGuide h2,
+.startGuide h3 {
+  color: white;
+  margin: 8px 0 18px;
+}
+.startGuide h2 {
+  font-size: 29px;
+}
+.startGuide p {
+  color: #daebf1;
+  margin-bottom: 20px;
+}
+.startGuide .filters button {
+  color: white;
+  border-color: #537388;
+  background: transparent;
+}
+.startGuide .cta,
+.startGuide .filters button[aria-pressed="true"] {
+  color: var(--night);
+  background: #9debe0;
+}
+.shell .navSection strong {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 11px;
+  color: #99caca;
+  margin: 15px 10px 6px;
+}
+.shell .rail nav a {
+  padding: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.shell .rail nav svg {
+  flex: none;
+}
+.shell .pageTop {
+  gap: 12px;
+  justify-content: flex-end;
+}
+.shell .pageTop h1 {
+  margin-right: auto;
+  font-size: clamp(24px, 2.6vw, 34px);
+}
+.shell .overview > svg {
+  margin: 0;
+  max-width: 340px;
+  max-height: 232px;
+}
+.desk .setupGuide progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: #007c78;
+  margin: 14px 0;
+}
+.setupGuide button:disabled {
+  opacity: 1;
+  background: #e4f7f3;
+  color: #225951;
+}
+.setupGuide p {
+  font-size: 14px;
+  margin: 12px 0 0;
+}
+.quickDock {
+  display: none;
+}
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #e0972a;
+  outline-offset: 3px;
+}
+@media (min-width: 941px) {
+  .shell .rail {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #507187 var(--night);
+  }
+}
+@media (max-width: 940px) {
+  .shell .rail nav[data-open="true"] {
+    display: grid;
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+    padding-bottom: 24px;
+  }
+  .shell .rail {
+    height: auto;
+    max-height: none;
+    position: static;
+  }
+  .welcome .welcomeHero,
+  .startGuide {
+    grid-template-columns: 1fr;
+  }
+  .welcome .welcomeHero > div {
+    padding: 28px 26px 0;
+  }
+  .welcome .welcomeHero .skyline {
+    max-width: 450px;
+    justify-self: end;
+  }
+}
+@media (max-width: 680px) {
+  body:has(.quickDock) {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  .quickDock {
+    position: fixed;
+    display: flex;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    z-index: 15;
+    box-shadow: 0 -3px 18px #0b2d4514;
+    border-top: 1px solid #dae7ea;
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
+  }
+  .quickDock button {
+    background: white;
+    color: #3a536b;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 7px 2px;
+  }
+  .quickDock button[aria-current] {
+    background: #e1f6f3;
+    color: #00605f;
+  }
+  .quickDock svg {
+    color: inherit;
+  }
+  .welcome header {
+    padding: 10px 4%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+  .welcome header .languages {
+    order: 0;
+    gap: 2px;
+  }
+  .welcome .languages button {
+    font-size: 12px;
+    padding: 8px 5px;
+  }
+  .welcome header nav {
+    grid-column: 1/-1;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .welcome header .startNav {
+    display: none;
+  }
+  .welcome header .brandLogo {
+    width: clamp(110px,36vw,152px);
+  }
+  .welcome main {
+    width: 93%;
+    margin: 14px auto 28px;
+  }
+  .welcome .welcomeHero > div {
+    padding: 24px 20px 0;
+  }
+  .welcome .welcomeHero h1 {
+    font-size: clamp(35px, 10vw, 48px);
+    margin: 12px 0;
+  }
+  .welcomeHero p {
+    font-size: 16px;
+  }
+  .welcomeHero .heroLinks {
+    margin-top: 16px;
+  }
+  .catalogHead {
+    margin: 28px 0 14px;
+    gap: 12px;
+  }
+  .filters {
+    gap: 6px;
+  }
+  .filters button {
+    font-size: 13px;
+    padding: 9px 10px;
+  }
+  .setupGuide > div {
+    display: grid;
+  }
+  .shell .pageTop {
+    margin: 0 0 16px;
+    gap: 8px;
+  }
+  .shell .pageTop .languages {
+    margin-right: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.shell .overview .communityFacts,
+.shell .overview .communityFacts span {
+  color: #25465d;
+}
+.shell .pageTop h1 {
+  flex: 1;
+}
+.startChoices button {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  text-align: left;
+  padding: 20px;
+  gap: 12px;
+  border: 1px solid #bcd4de;
+  background: white;
+  color: var(--night);
+}
+.startChoices button:hover,
+.startChoices button[aria-pressed="true"] {
+  border-color: #008182;
+  background: #ecf9f6;
+}
+.startChoices small {
+  font-weight: 400;
+  font-size: 15px;
+  color: #385467;
+}
+.siteFoot .pilotHelp {
+  max-width: 1180px;
+  margin: auto;
+  padding: 14px 0;
+  color: white;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.siteFoot .pilotHelp summary,
+.siteFoot .pilotHelp p {
+  color: inherit;
+}
+@media (max-width: 680px) {
+  .accessLayout > div:first-child {
+    order: 2;
+  }
+}

@@ -1,3 +1,4 @@
+import { Neighbourhood } from "./Neighbourhood";
 import { tr } from "./language";
 import { useEffect, useState, type ReactNode } from "react";
 import {
@@ -75,6 +76,24 @@ const pages = [
   ["profile", "My profile", "मेरी प्रोफ़ाइल", "माझे प्रोफाइल", UserCircle],
 ] as const;
 export type Page = (typeof pages)[number][0];
+const sections: [string, Page[]][] = [
+  ["Community", ["home", "announcements", "chat", "events", "redevelopment"]],
+  [
+    "Daily services",
+    [
+      "gate",
+      "safety",
+      "amenities",
+      "parking",
+      "helpers",
+      "complaints",
+      "utilities",
+      "outages",
+    ],
+  ],
+  ["Finance & records", ["billing", "accounts", "documents"]],
+  ["My society", ["members", "society", "profile"]],
+];
 export function pageFromUrl(): Page {
   const p = new URLSearchParams(location.search).get("page");
   return pages.find((x) => x[0] === p)?.[0] ?? "home";
@@ -129,7 +148,12 @@ export function WorkspaceNav({
   }, [title]);
   return (
     <div className="shell">
-      <aside className="rail">
+      <aside
+        className="rail"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") toggle(false);
+        }}
+      >
         <div className="railIdentity">
           <div className="mark">
             <Building2 />
@@ -151,26 +175,78 @@ export function WorkspaceNav({
           {open ? <X /> : <Menu />} {ix === 1 ? tr("Menu") : "मेनू"}
         </button>
         <nav aria-label={tr("Workspace")} data-open={open}>
-          {pages.map(([p, en, hi, mr, Icon]) =>
-            disabled.includes(p) || (p === "members" && !admin) ? null : (
-              <a
-                key={p}
-                href={"?page=" + p}
-                aria-current={p === page ? "page" : undefined}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                  e.preventDefault();
+          {sections.map(([title, keys]) => {
+            const items = keys
+              .map((key) => pages.find((p) => p[0] === key)!)
+              .filter(
+                ([p]) => !disabled.includes(p) && (p !== "members" || admin),
+              );
+            return items.length ? (
+              <div key={title} className="navSection">
+                <strong>{tr(title)}</strong>
+                {items.map(([p, en, hi, mr, Icon]) =>
+                  disabled.includes(p) || (p === "members" && !admin) ? null : (
+                    <a
+                      key={p}
+                      href={"?page=" + p}
+                      aria-current={p === page ? "page" : undefined}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+                          return;
+                        e.preventDefault();
+                        toggle(false);
+                        go(p);
+                      }}
+                    >
+                      <Icon size={19} />
+                      {[en, hi, mr][ix - 1]}
+                    </a>
+                  ),
+                )}
+              </div>
+            ) : null;
+          })}
+        </nav>
+      </aside>
+      <div className="quickDock">
+        {pages
+          .filter(
+            ([p]) =>
+              ["home", "announcements", "chat", "profile"].includes(p) &&
+              !disabled.includes(p),
+          )
+          .map((item) => {
+            const Icon = item[4];
+            return (
+              <button
+                key={item[0]}
+                aria-current={page === item[0] ? "page" : undefined}
+                onClick={() => {
                   toggle(false);
-                  go(p);
+                  go(item[0]);
                 }}
               >
                 <Icon size={19} />
-                {[en, hi, mr][ix - 1]}
-              </a>
-            ),
-          )}
-        </nav>
-      </aside>
+                {item[0] === "announcements"
+                  ? tr("Updates")
+                  : item[0] === "chat"
+                    ? tr("Chat")
+                    : item[ix]}
+              </button>
+            );
+          })}
+        <button
+          aria-expanded={open}
+          onClick={() => {
+            window.scrollTo(0, 0);
+            toggle(!open);
+            document.querySelector<HTMLButtonElement>(".navToggle")?.focus();
+          }}
+        >
+          <Menu size={19} />
+          {tr("Menu")}
+        </button>
+      </div>
       <div className="desk">
         <div className="pageTop">
           <h1>{title}</h1>
@@ -249,23 +325,7 @@ export function Overview({
             <ChevronRight size={17} />
           </button>
         </div>
-        <svg viewBox="0 0 280 192" aria-hidden="true">
-          <circle cx="177" cy="71" r="51" fill="#82e4d7" />
-          {[95, 32, 76].map((y, i) => (
-            <g key={y} transform={"translate(" + (i * 83 + 14) + " " + y + ")"}>
-              <path d="M0 0H67V170H0Z" fill={i === 1 ? "#e8f9fe" : "#8bcfda"} />
-              <path d="M67 0l20 12v160H67Z" fill="#297f93" />
-              {[12, 43, 74, 105, 136].map((n) => (
-                <path
-                  key={n}
-                  d={"M10 " + n + "h10v15H10z m19 0h10v15H29z m19 0h10v15H48z"}
-                  fill="#0c405e"
-                />
-              ))}
-            </g>
-          ))}
-          <path d="M0 177 Q77 144 130 182 T280 162V192H0Z" fill="#0a6575" />
-        </svg>
+        <Neighbourhood />
       </section>
     </>
   );

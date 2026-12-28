@@ -40,6 +40,19 @@ export function Footer() {
           </address>
         )}
       </div>
+      <details className="pilotHelp">
+        <summary>{tr("Invitation help & privacy")}</summary>
+        <p>
+          {tr(
+            "Check spam and confirm the invited email with your admin. Never forward sign-in links or passwords.",
+          )}
+        </p>
+        <p>
+          {tr(
+            "Members can see your name and assigned flat. Ask your admin to correct assignments. Keep private records out of chat and announcements.",
+          )}
+        </p>
+      </details>
     </footer>
   );
 }

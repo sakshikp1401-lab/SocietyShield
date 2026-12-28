@@ -91,7 +91,7 @@ export function InstallApp() {
             </p>
             <a
               className="cta"
-              href="https://github.com/sakshikp1401-lab/SocietyShield/releases/download/android-v1.4/SocietyShield.apk"
+              href="https://github.com/sakshikp1401-lab/SocietyShield/releases/download/android-v1.5/SocietyShield.apk"
             >
               <Download size={17} />
               {tr("Download Android APK")}

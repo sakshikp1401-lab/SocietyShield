@@ -201,7 +201,7 @@ function Application() {
           <Preview />
         ) : (
           <>
-            <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] items-center">
+            <div className="accessLayout grid gap-10 lg:grid-cols-[1.35fr_1fr] items-center">
               <section>
                 <small>
                   {joining ? tr("JOIN SOCIETYSHIELD") : tr("MEMBER LOGIN")}
@@ -374,12 +374,15 @@ function Workspace({
         .returns<Society[]>();
       if (!alive) return;
       if (result.error) {
-        status(result.error.message);
+        status("Unable to open workspace");
         return;
       }
       setList(result.data);
       mark(true);
-      if (!sid) {
+      if (!sid || !result.data.some((row) => row.society_id === sid)) {
+        setBlocks([]);
+        setMyFlat("");
+        identify(undefined);
         const last =
           new URLSearchParams(location.search).get("sid") ||
           sessionStorage.getItem("society:" + user);
@@ -446,7 +449,9 @@ function Workspace({
         if (r.error) status(r.error.message);
       }
     }
-    void load();
+    void load().catch(() => {
+      if (alive) status("Unable to open workspace");
+    });
     return () => {
       alive = false;
     };
@@ -469,7 +474,21 @@ function Workspace({
   }
 
   if (!db || !loaded)
-    return <p role="status">{msg || tr("Opening your workspace…")}</p>;
+    return (
+      <article className="mx-auto max-w-lg">
+        <p role="status">{tr(msg || "Opening your workspace…")}</p>
+        {msg && (
+          <button
+            onClick={() => {
+              status("");
+              refresh((v) => v + 1);
+            }}
+          >
+            {tr("Retry")}
+          </button>
+        )}
+      </article>
+    );
   if (duty === undefined && !list.length) return <p>{tr("Loading…")}</p>;
   if (duty)
     return (
@@ -493,12 +512,25 @@ function Workspace({
       {loaded && (
         <details open>
           <summary>{tr("Choose how to get started")}</summary>
-          <div className="grid md:grid-cols-2 gap-4 my-5">
-            <button disabled={pending} onClick={() => choose("register")}>
+          <div className="startChoices grid md:grid-cols-2 gap-4 my-5">
+            <button
+              aria-pressed={choice === "register"}
+              disabled={pending}
+              onClick={() => choose("register")}
+            >
               {tr("Register your society")} <ArrowRight />
+              <small>
+                {tr("Submit a new society for approval as its administrator.")}
+              </small>
             </button>
-            <button onClick={() => choose("join")}>
+            <button
+              aria-pressed={choice === "join"}
+              onClick={() => choose("join")}
+            >
               {tr("Join a society")} <ArrowRight />
+              <small>
+                {tr("Use an invitation from your society administrator.")}
+              </small>
             </button>
           </div>
           {!pending && choice === "register" && (
@@ -621,6 +653,17 @@ function Workspace({
           wings={blocks.length}
         />
       )}
+      {admin && page === "home" && directory && (
+        <SetupGuide
+          named={!!directory.name}
+          flats={blocks.some((b) => b.flats.length > 0)}
+          assigned={!!myFlat}
+          joined={Object.keys(directory.members ?? {}).some(
+            (id) => id !== user,
+          )}
+          go={go}
+        />
+      )}
       {page === "society" && (
         <article>
           <h2>{tr("Society administrators")}</h2>
@@ -634,7 +677,7 @@ function Workspace({
         </article>
       )}
       {admin &&
-        (page === "home" || page === "members") &&
+        page === "members" &&
         directory &&
         (!directory.name || !myFlat) && (
           <article>
@@ -818,5 +861,46 @@ function Workspace({
         </details>
       )}
     </WorkspaceNav>
+  );
+}
+
+export function SetupGuide({
+  named,
+  flats,
+  assigned,
+  joined,
+  go,
+}: {
+  named: boolean;
+  flats: boolean;
+  assigned: boolean;
+  joined: boolean;
+  go: (page: "members" | "profile") => void;
+}) {
+  const steps = [
+    ["Save your name", named, "profile"],
+    ["Create wings and flats", flats, "members"],
+    ["Assign your flat", assigned, "profile"],
+    ["Invite your first resident", joined, "members"],
+  ] as const;
+  const complete = steps.filter((s) => s[1]).length;
+  if (complete === steps.length) return null;
+  return (
+    <article className="setupGuide">
+      <h2>
+        {tr("Society setup")} · {complete}/4
+      </h2>
+      <progress value={complete} max={4} aria-label={tr("Society setup")} />
+      <div>
+        {steps.map(([label, done, target]) => (
+          <button key={label} disabled={done} onClick={() => go(target)}>
+            {done ? "✓ " : ""}
+            {tr(label)}
+            {!done ? " →" : ""}
+          </button>
+        ))}
+      </div>
+      {!joined && <p>{tr("The last step completes when a resident joins.")}</p>}
+    </article>
   );
 }

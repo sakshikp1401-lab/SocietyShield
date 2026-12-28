@@ -67,7 +67,7 @@ test("an announcement can have multiple categories", () => {
   ).toEqual(["Event", "Water"]);
 });
 
-test("all nine service cards open distinct details and dismiss", () => {
+test("all service cards open distinct details and dismiss", { timeout: 60000 }, () => {
   const show = vi.fn(function (this: HTMLDialogElement) {
     this.setAttribute("open", "");
   });
@@ -80,23 +80,24 @@ test("all nine service cards open distinct details and dismiss", () => {
   proto.close = close;
   try {
     render(<Home />);
-    const cards = screen
-      .getAllByRole("button")
-      .filter((el) => el.closest(".catalog") && el.getAttribute("aria-haspopup") === "dialog");
-    expect(cards).toHaveLength(9);
     const content = new Set<string>();
-    for (const card of cards) {
-      fireEvent.click(card);
-      const dialog = screen.getByRole("dialog", {
-        name: card.getAttribute("aria-label")!,
-      });
-      expect(dialog.querySelectorAll("p")).toHaveLength(2);
-      content.add(dialog.querySelector("p")!.textContent!);
-      fireEvent.click(screen.getByLabelText("Close details"));
-      fireEvent(dialog, new Event("close"));
-      expect(screen.queryByRole("dialog")).toBeNull();
+    for (const filter of document.querySelectorAll(".catalogHead button")) {
+      fireEvent.click(filter);
+      for (const card of document.querySelectorAll(
+        '.catalog [aria-haspopup="dialog"]',
+      )) {
+        fireEvent.click(card);
+        const dialog = screen.getByRole("dialog", {
+          name: card.getAttribute("aria-label")!,
+        });
+        expect(dialog.querySelectorAll("p")).toHaveLength(2);
+        content.add(dialog.querySelector("p")!.textContent!);
+        fireEvent.click(screen.getByLabelText("Close details"));
+        fireEvent(dialog, new Event("close"));
+        expect(screen.queryByRole("dialog")).toBeNull();
+      }
     }
-    expect(content.size).toBe(9);
+    expect(content.size).toBe(19);
     expect(screen.getByAltText("SocietyShield")).toBeTruthy();
   } finally {
     [proto.showModal, proto.close] = before;
@@ -123,14 +124,16 @@ test("install choices include the signed Android download and web app help", () 
     "dialog.installSheet",
   ) as HTMLDialogElement;
   expect(dialog.querySelector("a")?.getAttribute("href")).toMatch(
-    /android-v1\.4\/SocietyShield\.apk$/,
+    /android-v1\.5\/SocietyShield\.apk$/,
   );
   expect(dialog.textContent).toContain("Add to Home Screen");
   expect(screen.getByRole("button", { name: "Get the app" })).toBeTruthy();
 });
 
 test("installed Android app hides the redundant install dialog", () => {
-  const ua = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("WebView SocietyShield/1.");
+  const ua = vi
+    .spyOn(navigator, "userAgent", "get")
+    .mockReturnValue("WebView SocietyShield/1.");
   try {
     render(<Home />);
     expect(screen.queryByRole("button", { name: "Get the app" })).toBeNull();

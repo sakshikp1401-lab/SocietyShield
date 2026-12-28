@@ -5,9 +5,9 @@ const base = process.argv[2] || "http://localhost:4173/";
 (async () => {
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   try {
-    for (const width of [1366, 390, 320, 3200]) {
+    for (const width of [390, 320, 1366, 3200]) {
       const page = await browser.newPage({ viewport: { width, height: 940 } });
-      page.setDefaultTimeout(60000);
+      page.setDefaultTimeout(30000);
       const user = {
         id: "test-resident",
         email: "owner@example.invalid",
@@ -17,7 +17,7 @@ const base = process.argv[2] || "http://localhost:4173/";
         errors = [];
       const role = width === 390 ? "admin" : "member";
       page.on("pageerror", (e) => {
-        console.error(e.message);
+        console.error(e.stack);
         errors.push(e.message);
       });
       await page.route("**/*", async (r) => {
@@ -35,6 +35,9 @@ const base = process.argv[2] || "http://localhost:4173/";
             user,
           },
           user,
+          family_desk: { eligible: false, family: [], contacts: [] },
+          guard_desk: null,
+          platform_access: false,
           enter_workspace: {},
           society_identity: { name: "Test Resident", admins: [], members: {} },
           memberships: [
@@ -49,7 +52,9 @@ const base = process.argv[2] || "http://localhost:4173/";
             },
           ],
           member_units: [],
-          flat_nameplates: [{building:"b",flat:"201",name:"Test Resident"}],
+          flat_nameplates: [
+            { building: "b", flat: "201", name: "Test Resident" },
+          ],
           residency: [],
           buildings: [{ id: "b", name: "B" }],
           flats: [{ building_id: "b", number: "201" }],
@@ -71,7 +76,7 @@ const base = process.argv[2] || "http://localhost:4173/";
           });
         }
         return r.fulfill({
-          json: data[path] ?? [],
+          json: path in data ? data[path] : [],
           headers: {
             "Access-Control-Allow-Origin": "*",
             "Access-Control-Allow-Headers": "*",
@@ -79,11 +84,16 @@ const base = process.argv[2] || "http://localhost:4173/";
         });
       });
       await page.goto(base);
+      if (process.env.SS_SCREENSHOTS)
+        await page.screenshot({
+          path: "node_modules/.qa/after" + width + ".png",
+        });
       await page.getByRole("link", { name: "Log in", exact: true }).click();
       await page.locator('[name="email"]').fill(user.email);
       await page.locator('[name="password"]').fill("fictional only");
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.locator(".overview").waitFor();
+      await page.getByText("1 wing", {exact:true}).waitFor();
       async function go(p) {
         if (width < 940) await page.locator(".navToggle").click();
         await page.locator('nav a[href="?page=' + p + '"]').click();
@@ -100,7 +110,10 @@ const base = process.argv[2] || "http://localhost:4173/";
         );
       }
       await fit();
-      if (process.env.SS_SCREENSHOTS) await page.screenshot({path:"node_modules/.qa/dashboard"+width+".png"});
+      if (process.env.SS_SCREENSHOTS)
+        await page.screenshot({
+          path: "node_modules/.qa/dashboard" + width + ".png",
+        });
       assert.ok((await page.locator(".overview").boundingBox()).height < 340);
       assert.ok((await page.locator(".desk").boundingBox()).width <= 1260);
       await page.getByRole("button", { name: "Get the app" }).click();
@@ -112,24 +125,26 @@ const base = process.argv[2] || "http://localhost:4173/";
       );
       await go("announcements");
       await page.locator(".compose").click();
-      await page.getByLabel("Birthday or celebration").check();
+      await page.locator("input[name=category][value=Celebration]").check();
       await page.getByLabel("Subject", { exact: true }).fill("Birthday party");
       await page
         .getByLabel("Announcement", { exact: true })
         .fill("Saturday in the clubhouse");
-      await page.getByText("Add translations (optional)", { exact: true }).click();
+      await page
+        .getByText("Add translations (optional)", { exact: true })
+        .click();
       await page.locator("[name=hiTitle]").fill("उत्सव");
       await page.locator("[name=hiBody]").fill("शनिवार को मिलते हैं");
       await page.getByText("Publish announcement").click();
-      await page.getByText("Saturday in the clubhouse").waitFor();
+      await page.getByText("Saturday in the clubhouse").first().waitFor();
       assert.equal(posts[0].kind, "Notice");
       assert.equal(posts[0].society_id, "test");
-      await page.getByRole("button",{name:"हिन्दी",exact:true}).click();
+      await page.getByRole("button", { name: "हिन्दी", exact: true }).click();
       await page.getByText("शनिवार को मिलते हैं").first().waitFor();
       await fit();
-      await page.getByRole("button",{name:"English",exact:true}).click();
+      await page.getByRole("button", { name: "English", exact: true }).click();
       await go("home");
-      await page.getByText("Saturday in the clubhouse").waitFor();
+      await page.getByText("Saturday in the clubhouse").first().waitFor();
       await go("announcements");
       await fit();
       await go("profile");

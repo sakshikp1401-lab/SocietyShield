@@ -1,3 +1,14 @@
+import { Neighbourhood } from "./Neighbourhood";
+import {
+  Receipt,
+  Wallet,
+  CalendarCheck,
+  DoorOpen,
+  Car,
+  Siren,
+  MessageCircle,
+  CalendarDays,
+} from "lucide-react";
 import { tr, Language, useLanguage } from "./language";
 import { InstallApp } from "./InstallApp";
 import { useEffect, useRef, useState } from "react";
@@ -18,6 +29,52 @@ import {
 } from "lucide-react";
 import { workspaceUrl } from "./language";
 const services = [
+  [
+    Receipt,
+    "Maintenance bills",
+    "Check dues and find receipts for recorded payments.",
+  ],
+  [Wallet, "Society accounts", "Compare income, spending and monthly budgets."],
+  [
+    CalendarCheck,
+    "Amenities",
+    "Reserve the hall, gym or terrace and check free times.",
+  ],
+  [
+    DoorOpen,
+    "Visitors & gate",
+    "Approve guests and share a single-use visitor pass.",
+  ],
+  [
+    Car,
+    "Parking & vehicles",
+    "Register vehicles and find your allotted space.",
+  ],
+  [
+    Siren,
+    "SOS & safety",
+    "Request help from society responders and track their reply.",
+  ],
+  [
+    ClipboardList,
+    "Complaints & requests",
+    "Report a repair with a photo and follow the response.",
+  ],
+  [
+    Users,
+    "Domestic staff",
+    "Request staff access for a flat and review attendance.",
+  ],
+  [
+    MessageCircle,
+    "Community chat",
+    "Discuss plans with neighbours and vote in polls.",
+  ],
+  [
+    CalendarDays,
+    "Meetings & events",
+    "Check the agenda and let organisers know if you’ll attend.",
+  ],
   [
     Megaphone,
     "Announcements",
@@ -65,6 +122,46 @@ const services = [
   ],
 ] as const;
 const details: Record<string, string[]> = {
+  "Maintenance bills": [
+    "Check dues and find receipts for recorded payments.",
+    "Admins record payments after collection. Online checkout is currently off.",
+  ],
+  "Society accounts": [
+    "Compare income, spending and monthly budgets.",
+    "Members can see category totals. Only admins can open the detailed ledger.",
+  ],
+  Amenities: [
+    "Reserve the hall, gym or terrace and check free times.",
+    "Choose an available time within the next 90 days. Cancel before the booking starts.",
+  ],
+  "Visitors & gate": [
+    "Approve guests and share a single-use visitor pass.",
+    "Guards can verify a pass and record arrival, departure or a parcel.",
+  ],
+  "Parking & vehicles": [
+    "Register vehicles and find your allotted space.",
+    "Use check-in and checkout to keep the parking list current.",
+  ],
+  "SOS & safety": [
+    "Request help from society responders and track their reply.",
+    "Delivery is not guaranteed. Call 112 in India for emergency services.",
+  ],
+  "Complaints & requests": [
+    "Report a repair with a photo and follow the response.",
+    "Only the reporter, society admins and assigned committee member can open a request.",
+  ],
+  "Domestic staff": [
+    "Request staff access for a flat and review attendance.",
+    "Guards can record arrivals and departures for approved assignments.",
+  ],
+  "Community chat": [
+    "Discuss plans with neighbours and vote in polls.",
+    "Use the community board for announcements and chat for discussion.",
+  ],
+  "Meetings & events": [
+    "Check the agenda and let organisers know if you’ll attend.",
+    "Update your response before the event starts. Organisers can see response totals.",
+  ],
   Announcements: [
     "Any resident can post an update for the society. Choose several categories when an announcement covers more than one topic.",
     "Neighbours see who posted it, their assigned flat when available, and the time. Recent updates also appear on Home.",
@@ -148,89 +245,64 @@ function ServiceDialog({
     </dialog>
   );
 }
-function Skyline() {
-  return (
-    <svg className="skyline" viewBox="0 0 510 370" aria-hidden="true">
-      <defs>
-        <linearGradient id="face" x2="0" y2="1">
-          <stop stopColor="#d7fffa" />
-          <stop offset="1" stopColor="#56bdbf" />
-        </linearGradient>
-        <pattern
-          id="windows"
-          width="28"
-          height="34"
-          patternUnits="userSpaceOnUse"
-        >
-          <rect width="16" height="21" x="6" y="5" rx="1" fill="#124566" />
-          <path d="M14 5v21" stroke="#6aabb5" />
-          <path d="M2 22h24v6H2" fill="#e6fffa" />
-        </pattern>
-      </defs>
-      <circle cx="321" cy="163" r="145" fill="#35dfd4" opacity=".09" />
-      <circle
-        cx="321"
-        cy="163"
-        r="121"
-        fill="none"
-        stroke="#9cfff5"
-        opacity=".24"
-      />
-      <circle cx="363" cy="85" r="39" fill="#baf5e9" />
-      {[38, 98, 405, 459].map((x, i) => (
-        <path
-          key={x}
-          d={"M" + x + " 365v-" + [125, 174, 202, 137][i] + "h54V365Z"}
-          fill="#20617a"
-        />
-      ))}
-      {[
-        [176, 50, 112],
-        [325, 155, 84],
-        [65, 180, 84],
-      ].map(([x, y, w]) => (
-        <g key={x} transform={"translate(" + x + " " + y + ")"}>
-          <path d={"M" + w + " 0l42 20v340H" + w} fill="#157d8d" />
-          <rect width={w} height="342" fill="url(#face)" />
-          <rect width={w} y="12" height="316" fill="url(#windows)" />
-          <path
-            d={"M-5 0h" + (w + 5) + "l45 20"}
-            stroke="#7ae4db"
-            strokeWidth="7"
-            fill="none"
-          />
-          {Array.from({ length: 8 }, (_, i) => (
-            <rect
-              key={i}
-              x={w + 11}
-              y={34 * i + 34}
-              height="16"
-              width="10"
-              fill="#084267"
-            />
-          ))}
-        </g>
-      ))}
-      <path d="M0 370Q120 305 274 337T510 290V370Z" fill="#072641" />
-      {[46, 99, 169, 306, 421, 470].map((x, i) => (
-        <g key={x}>
-          <ellipse
-            cx={x}
-            cy={317 - (i % 3) * 10}
-            rx={19 + (i % 2) * 6}
-            ry={39 + (i % 3) * 8}
-            fill={i % 2 ? "#0ea5a5" : "#076476"}
-          />
-          <path d={"M" + x + " 310v56"} stroke="#07354f" strokeWidth="4" />
-        </g>
-      ))}
-      <path d="M0 370Q190 328 510 365V370" fill="#0e5164" />
-    </svg>
-  );
-}
 export function Home() {
   useLanguage();
   const base = workspaceUrl();
+  const [group, filter] = useState(0);
+  const categories = [
+    [
+      "Essentials",
+      "Redevelopment",
+      "Announcements",
+      "Visitors & gate",
+      "Maintenance bills",
+      "Complaints & requests",
+      "Amenities",
+    ],
+    [
+      "Community",
+      "Announcements",
+      "Community chat",
+      "Meetings & events",
+      "Members & tenants",
+      "Wings & flats",
+      "Society location",
+    ],
+    [
+      "Daily services",
+      "Visitors & gate",
+      "Parking & vehicles",
+      "Domestic staff",
+      "Amenities",
+      "Complaints & requests",
+      "SOS & safety",
+      "Electricity updates",
+      "Water supply",
+    ],
+    [
+      "Finance & records",
+      "Redevelopment",
+      "Document vault",
+      "Activity history",
+      "Maintenance bills",
+      "Society accounts",
+    ],
+  ];
+  const [path, show] = useState(0);
+  const paths = [
+    [
+      "Register a society",
+      "Verify your email and set a password. Sign in, submit your society name and address, then wait for approval before adding flats.",
+    ],
+    [
+      "Join as a resident",
+      "Open your invitation and set a password. Sign in with the invited address to open your assigned society. Existing members can log in directly.",
+    ],
+    [
+      "Guard access",
+      "Use a dedicated email to sign up. Sign in and select Activate guard account. Enter the code your admin shared within 24 hours.",
+    ],
+  ];
   const [active, select] = useState<Service | null>(null);
   return (
     <div className="welcome">
@@ -239,6 +311,9 @@ export function Home() {
         <Language />
         <nav aria-label={tr("Main navigation")}>
           <a href="#services">{tr("Services")}</a>
+          <a className="startNav" href="#start">
+            {tr("Getting started")}
+          </a>
           <a className="contactNav" href="#contact">
             {tr("Contact")}
           </a>
@@ -254,13 +329,13 @@ export function Home() {
           <div>
             <small>{tr("Cooperative housing · Maharashtra")}</small>
             <h1>
-              {tr("Your society,")}
+              {tr("One home for")}
               <br />
-              <em>{tr("in one place.")}</em>
+              <em>{tr("your society.")}</em>
             </h1>
             <p>
               {tr(
-                "Catch up on neighbourhood news, find society documents and follow redevelopment from the first proposal to possession.",
+                "Manage everyday requests, check where society funds go and follow each redevelopment decision.",
               )}
             </p>
             <div className="heroLinks">
@@ -272,30 +347,74 @@ export function Home() {
               </a>
             </div>
           </div>
-          <Skyline />
+          <Neighbourhood />
         </section>
-        <h2 id="services">{tr("Services for your society")}</h2>
+        <div className="catalogHead">
+          <h2 id="services">{tr("Services for your society")}</h2>
+          <div className="filters" role="group" aria-label={tr("Services")}>
+            {categories.map(([label], i) => (
+              <button
+                key={label}
+                aria-pressed={group === i}
+                onClick={() => filter(i)}
+              >
+                {tr(label)}
+              </button>
+            ))}
+          </div>
+        </div>
         <section
           className="catalog grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
           aria-labelledby="services"
         >
-          {services.map((service) => {
-            const [Icon, title, description] = service;
-            return (
-              <button
-                type="button"
-                key={title}
-                aria-haspopup="dialog"
-                aria-label={tr(title)}
-                onClick={() => select(service)}
-              >
-                <Icon className="serviceIcon" />
-                <ArrowUpRight className="serviceArrow" size={20} />
-                <strong>{tr(title)}</strong>
-                <span>{tr(description)}</span>
-              </button>
-            );
-          })}
+          {categories[group]
+            .slice(1)
+            .map((title) => services.find((s) => s[1] === title)!)
+            .map((service) => {
+              const [Icon, title, description] = service;
+              return (
+                <button
+                  type="button"
+                  key={title}
+                  aria-haspopup="dialog"
+                  aria-label={tr(title)}
+                  onClick={() => select(service)}
+                >
+                  <Icon className="serviceIcon" />
+                  <ArrowUpRight className="serviceArrow" size={20} />
+                  <strong>{tr(title)}</strong>
+                  <span>{tr(description)}</span>
+                </button>
+              );
+            })}
+        </section>
+        <section id="start" className="startGuide">
+          <div>
+            <small>SocietyShield</small>
+            <h2>{tr("Getting started")}</h2>
+            <div className="filters">
+              {paths.map(([title], i) => (
+                <button
+                  key={title}
+                  onClick={() => show(i)}
+                  aria-pressed={path === i}
+                >
+                  {tr(title)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h3>{tr(paths[path][0])}</h3>
+            <p>{tr(paths[path][1])}</p>
+            <a
+              className="cta"
+              href={base + (path === 1 ? "?login=1" : "?join=1")}
+            >
+              {tr(path === 1 ? "Log in" : "Create account")}{" "}
+              <ArrowRight size={18} />
+            </a>
+          </div>
         </section>
       </main>
       <Footer />
