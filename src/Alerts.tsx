@@ -189,6 +189,7 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
             Water: tr("Water supply"),
             MSEB: tr("MSEB electricity"),
             Renewal: renewal,
+            Parking: tr("Parking"),
             Complaints: t(
               "Complaints & requests",
               "शिकायतें और अनुरोध",
@@ -240,9 +241,11 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
                 ? "profile"
                 : ["chat", "reply", "poll"].includes(item.kind || "")
                   ? "chat"
-                  : item.kind === "complaint"
-                    ? "complaints"
-                    : "announcements") +
+                  : item.kind === "parking"
+                    ? "parking"
+                    : item.kind === "complaint"
+                      ? "complaints"
+                      : "announcements") +
               "&sid=" +
               sid +
               "&notice=" +
@@ -256,7 +259,12 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
           >
             {item.expiry
               ? renewal + " · " + item.expiry
-              : item.translations?.[lang]?.title || item.title}
+              : item.kind === "parking"
+                ? item.title
+                    .split(" · ")
+                    .map((x) => tr(x))
+                    .join(" · ")
+                : item.translations?.[lang]?.title || item.title}
             <small>
               {[item.posted_by, item.posted_flat].filter(Boolean).join(" · ")}
             </small>

@@ -1088,6 +1088,76 @@ test("two societies, three roles, scoped inserts and protected audit history", a
     await as(2);
     await expect(issue("list")).rejects.toThrow(/unavailable/);
     await issue("list", {}, a);
+    await db.exec("reset role");
+    await db.exec(
+      readFileSync("supabase/migrations/20261225000100_parking.sql", "utf8"),
+    );
+    await db.exec("set role anon");
+    await expect(
+      rows("select parking_desk('" + ticket + "')"),
+    ).rejects.toThrow();
+    await db.exec("set role authenticated");
+    {
+      const park = async (op: string, details: object = {}, soc = ticket) =>
+        (
+          await db.query<{ result: string }>(
+            "select parking_desk($1,$2,$3) result",
+            [soc, op, JSON.stringify(details)],
+          )
+        ).rows[0].result;
+      await as(0);
+      const slot = await park("add", { label: "P1" }),
+        guest = await park("add", { label: "V1", visitor: true }),
+        flat = { wing: ticket, unit: "202" };
+      await expect(
+        park("assign", { slot, wing: a, unit: "201" }),
+      ).rejects.toThrow();
+      await park("assign", { slot, ...flat });
+      await as(2);
+      const car = { plate: "TEST 1234", wheels: 4 };
+      const entry = await park("register", { ...car, ...flat });
+      await expect(park("register", car)).rejects.toThrow();
+      await expect(park("add", { label: "X" })).rejects.toThrow();
+      await expect(park("park", { entry, slot: guest })).rejects.toThrow();
+      await expect(park("park", { entry, slot }, a)).rejects.toThrow();
+      await park("park", { entry, slot });
+      const bike = await park("register", { plate: "BIKE01", wheels: 2 });
+      await expect(park("park", { entry: bike, slot })).rejects.toThrow();
+      await expect(
+        park("visit", { slot: guest, ...flat, ...car }),
+      ).rejects.toThrow();
+      await as(0);
+      await expect(park("release", { slot })).rejects.toThrow();
+      expect(JSON.stringify(await park("list"))).toContain("tenant");
+      await as(1);
+      expect(JSON.stringify(await park("list"))).not.toContain("TEST1234");
+      await expect(park("leave", { entry })).rejects.toThrow();
+      await expect(park("release", { slot })).rejects.toThrow();
+      await park("visit", { slot: guest, ...flat, plate: "DEMO01", wheels: 2 });
+      const visitor = JSON.parse(JSON.stringify(await park("list")))
+        .vehicles[0];
+      const parkingAlert = await park("report", {
+        slot,
+        reason: "Blocked access",
+      });
+      await as(2);
+      expect(await park("locate", { id: parkingAlert })).toBe(true);
+      await expect(park("checkout", { entry: visitor.id })).rejects.toThrow();
+      await park("leave", { entry });
+      await park("remove", { entry });
+      await expect(
+        rows("select * from private.parking_entries"),
+      ).rejects.toThrow();
+      await as(1);
+      await park("checkout", { entry: visitor.id });
+      await as(0);
+      await park("release", { slot });
+      await operator();
+      await rows("select platform_manage('" + ticket + "','parking',false)");
+      await as(2);
+      await expect(park("list")).rejects.toThrow(/unavailable/);
+      await park("list", {}, a);
+    }
   } finally {
     await db.close();
   }

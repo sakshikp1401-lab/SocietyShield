@@ -130,3 +130,9 @@ Open the bell and select Enable on this device. Grant permission separately on e
 Assign the tenant and owner to the same flat. Mark the owner's flat rented. In My profile or the admin Members page, find Rental agreements, record the joining and start dates, enter the term in months, check the expiry and save. End the schedule when the tenancy ends. For an informal headcount, choose Community chat and Attendance poll. A Yes vote includes the voter and their guests. Each resident should count their party only once.
 
 Deploy deliver-alerts with gateway JWT verification disabled and the independent database dispatcher check in place. Keep SS_VAPID_PRIVATE in server secrets. SS_VAPID_PUBLIC must match src/pushKey.ts. Build Android with the public Supabase client key in .env.local. Never bundle a service key.
+
+## Parking and vehicles
+
+Open Parking & vehicles → Spaces as a society admin. Add a labelled space, choose Resident or Visitor, then assign resident spaces to flats. Use Vehicles to register a two-wheeler or four-wheeler from your assigned flat. Select Park vehicle on arrival and Mark space empty on departure. An empty reserved space remains assigned until an admin releases it.
+
+Admins and committee members use Visitor parking to pick the host flat and an empty visitor space, check in a visitor and record departure. To report a problem, choose Report issue, the space and a reason. Check Parking under the notification bell if you already customised categories. A Super Admin can switch the module off or on per society.
