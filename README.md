@@ -157,3 +157,10 @@ Admins and current assigned owners can open Receipts for paid maintenance in the
 ## Maintenance payment reminders
 
 Assigned owners can enable Bills under the bell. Unpaid bills trigger reminders at 10 a.m. IST three days before the due date, on the due date and every seven days overdue. Payment collection is disabled until a verified merchant is connected. Continue to record offline payments in Maintenance bills. Find paid receipts in Society accounts.
+
+## Guard onboarding and visitor passes
+
+1. In Visitors & gate → Security guards, the admin enters a guard name and dedicated email address. Create an activation code and share it privately with that guard within 24 hours. This step does not send email.
+2. The guard signs up with that address, verifies it, sets a password and signs in. Choose Activate guard account before registering or joining any society. Paste the code. Future sign-ins open the gate desk. Admins can revoke access under Security guards.
+3. Residents can create a single-use QR in Visitor pass. Share it only with the intended guest. At the gate, use Verify visitor pass to read a QR photo or enter the full pass code. Check the name and destination before admitting. Record departure in the visitor list.
+4. Log deliveries under Parcels and ask the household to confirm collection. Refresh desk to see the latest parcels and notices. Enable Visitors under the notification bell. Emergency alerts are supplemental only.

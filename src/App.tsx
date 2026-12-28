@@ -1,3 +1,4 @@
+import { GuardClaim } from "./GateTools";
 import { Accounts } from "./Accounts";
 import { Operations, isOperation } from "./Operations";
 import { Parking } from "./Parking";
@@ -289,6 +290,17 @@ function Workspace({
   const [loaded, mark] = useState(false);
   const [list, setList] = useState<Society[]>([]);
   const [sid, select] = useState(initial);
+  const [duty, guard] = useState<{ sid: string; name: string } | null>();
+  useEffect(() => {
+    if (!db) return;
+    let active = true;
+    void db.rpc("guard_desk", { op: "access" }).then(({ data }) => {
+      if (active) guard(data ?? null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user]);
   // Earlier Android clients route unknown notification types to announcements.
   useEffect(() => {
     const url = new URL(location.href),
@@ -448,8 +460,24 @@ function Workspace({
 
   if (!db || !loaded)
     return <p role="status">{msg || tr("Opening your workspace…")}</p>;
+  if (duty === undefined && !list.length) return <p>{tr("Loading…")}</p>;
+  if (duty)
+    return (
+      <section className="mx-auto max-w-3xl space-y-4">
+        <h1>{duty.name}</h1>
+        <h2>{tr("Security guard")}</h2>
+        <Operations
+          key={duty.sid}
+          db={db}
+          sid={duty.sid}
+          role="guard"
+          kind="gate"
+        />
+      </section>
+    );
   const connect = (
     <>
+      {!list.length && <GuardClaim db={db} />}
       {loaded && (
         <details open>
           <summary>{tr("Choose how to get started")}</summary>

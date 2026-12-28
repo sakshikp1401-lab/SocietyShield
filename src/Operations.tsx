@@ -1,3 +1,4 @@
+import { GateTools } from "./GateTools";
 import { useState, useEffect, useRef } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { tr as t, useLanguage } from "./language";
@@ -202,6 +203,15 @@ export function Operations({
           {t("Refresh")}
         </button>
       </div>
+      {gate && data && (
+        <GateTools
+          db={db}
+          sid={sid}
+          role={role}
+          flats={data.flats}
+          refresh={() => void run()}
+        />
+      )}
       {gate && (
         <p>
           {t("Entry requires flat approval within 30 minutes of the request.")}

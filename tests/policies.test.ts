@@ -1418,6 +1418,78 @@ test("two societies, three roles, scoped inserts and protected audit history", a
         ),
       ).toEqual([{ n: 1 }]);
       await db.exec("set role authenticated");
+      await db.exec("reset role");
+      await db.exec(
+        readFileSync("supabase/migrations/20261228000300_guards.sql", "utf8"),
+      );
+      const guardId = "00000000-0000-4000-8000-000000000099";
+      await db.exec(
+        "insert into auth.users(id,email,email_confirmed_at,encrypted_password) values('" +
+          guardId +
+          "','gate@example.org',now(),null); update auth.users set encrypted_password='fixture' where id='" +
+          guardId +
+          "';set role authenticated",
+      );
+      const duty = () => db.exec("set request.uid='" + guardId + "'");
+      const gate = async <T = unknown>(
+        op: string,
+        details: object = {},
+        soc = ticket,
+      ) =>
+        (
+          await db.query<{ result: T }>("select guard_desk($1,$2,$3) result", [
+            op,
+            soc,
+            JSON.stringify(details),
+          ])
+        ).rows[0].result;
+      await as(0);
+      await expect(gate("list")).rejects.toThrow(/Gate unavailable/);
+      await operator();
+      await rows("select platform_manage('" + ticket + "','gate',true)");
+      await as(0);
+      const token = await gate("invite", {
+        label: "Day shift",
+        email: "gate@example.org",
+      });
+      const team = (await gate<{ team: { id: string }[] }>("list")).team[0].id;
+      await as(2);
+      await expect(gate("claim", { token })).rejects.toThrow();
+      await expect(gate("invite", {})).rejects.toThrow();
+      await gate("pass", { label: "Guest" });
+      const pass = (await gate<{ items: { code: string }[] }>("list")).items[0]
+        .code;
+      await duty();
+      await expect(gate("list")).rejects.toThrow();
+      await gate("claim", { token });
+      await expect(gate("claim", { token })).rejects.toThrow();
+      await expect(ops("billing", "list")).rejects.toThrow();
+      await expect(ops("events", "list")).rejects.toThrow();
+      await expect(ops("gate", "list", {}, a)).rejects.toThrow();
+      const arrival = { id: await ops("gate", "create", base) };
+      await expect(ops("gate", "Approved", arrival)).rejects.toThrow();
+      await expect(gate("invite", {})).rejects.toThrow();
+      await gate("check", { code: pass });
+      await gate("admit", { code: pass });
+      await expect(gate("admit", { code: pass })).rejects.toThrow();
+      await gate("parcel", { ...flat, label: "Package" });
+      await gate("alert", { label: "Fire" });
+      await expect(gate("alert", { label: "Fire" })).rejects.toThrow();
+      await as(2);
+      await ops("gate", "Approved", arrival);
+      const parcel = (
+        await gate<{ items: { id: string; kind: string }[] }>("list")
+      ).items.find((x) => x.kind === "parcel")!;
+      await gate("collect", { id: parcel.id });
+      await expect(gate("collect", { id: parcel.id })).rejects.toThrow();
+      await duty();
+      await ops("gate", "Entered", arrival);
+      await ops("gate", "Exited", arrival);
+      await as(0);
+      await gate("revoke", { id: team });
+      await duty();
+      await expect(ops("gate", "list")).rejects.toThrow();
+      await expect(gate("list")).rejects.toThrow();
     }
   } finally {
     await db.close();
