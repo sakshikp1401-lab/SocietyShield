@@ -5,6 +5,10 @@ import { useLanguage } from "./language";
 import "./platform.css";
 
 const modules = {
+  gate: "Visitors & gate",
+  billing: "Maintenance bills",
+  events: "Meetings & events",
+  outages: "Power outages",
   parking: "Parking & vehicles",
   complaints: "Complaints & requests",
   announcements: "Announcements",

@@ -224,3 +224,11 @@ Parking starts enabled per society and can be suspended through platform_manage.
 Residents including tenants register their own two-wheelers and four-wheelers against their current flat. Residents see their own registrations. Admins see resident registrations and allocate spaces. Admins and committee members can check visitors in and out against a host flat. The visitor view shows active visits and the last seven days of departures. Historical entries remain in the private database.
 
 Issue reports send a predefined reason and space label to admins and the affected flat, excluding the sender. No plate or phone number goes in the alert. Saved alert preferences are preserved. Users with existing category selections can opt into Parking. Longer investigations can use a separate complaint.
+
+## Milestone 11 — Society operations
+
+Four independent feature switches protect gate entry, maintenance billing, meetings and outage reports. The society_ops RPC checks the selected society and module, verified sign-in and current membership. Private records and history have no direct client grants. Row locks serialize state changes. Alerts omit names, financial amounts, receipt references and visitor information. Visitors and Bills are new categories. Meetings use Event and electricity uses MSEB.
+
+Admins and committee act as gate staff. A current resident assigned to the destination flat can approve or deny a visit unless marked as a renting owner. Staff record arrival within 30 minutes of the request and departure afterward. Parking visits remain separate. No automatic gate hardware control is included.
+
+Billing is manual and per flat. Only society administrators issue bills, cancel unpaid charges or record full payments with a reference. Current assigned owners and admins can view the flat's bills including earlier records. Meetings allow one editable response per account until the meeting starts. Only totals and the viewer's own response are shown. Staff outage reports have an estimated restoration time and remain open until staff confirm restoration or cancel. These reports are independent of optional provider telemetry.

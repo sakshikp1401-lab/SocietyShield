@@ -1157,6 +1157,104 @@ test("two societies, three roles, scoped inserts and protected audit history", a
       await as(2);
       await expect(park("list")).rejects.toThrow(/unavailable/);
       await park("list", {}, a);
+      await db.exec("reset role");
+      await db.exec(
+        readFileSync(
+          "supabase/migrations/20261225000200_operations.sql",
+          "utf8",
+        ),
+      );
+      await db.exec("set role anon");
+      await expect(
+        rows("select society_ops('" + ticket + "','list')"),
+      ).rejects.toThrow();
+      await db.exec("set role authenticated");
+      const ops = async (
+        kind: string,
+        op: string,
+        extra: object = {},
+        soc = ticket,
+      ) =>
+        (
+          await db.query<{ result: unknown }>(
+            "select society_ops($1,$2,$3) result",
+            [soc, op, JSON.stringify({ kind, ...extra })],
+          )
+        ).rows[0].result;
+      const base = { title: "Demo", note: "Lobby", ...flat };
+      await expect(ops("gate", "create", base)).rejects.toThrow();
+      await as(1);
+      const visitorRef = { id: await ops("gate", "create", base) };
+      await expect(ops("gate", "Entered", visitorRef)).rejects.toThrow();
+      await expect(ops("gate", "Approved", visitorRef)).rejects.toThrow();
+      await as(2);
+      await expect(ops("gate", "Approved", visitorRef, a)).rejects.toThrow();
+      await ops("gate", "Approved", visitorRef);
+      await expect(ops("gate", "Entered", visitorRef)).rejects.toThrow();
+      await as(1);
+      await ops("gate", "Entered", visitorRef);
+      await ops("gate", "Exited", visitorRef);
+      await expect(ops("gate", "Entered", visitorRef)).rejects.toThrow();
+      const bill = { ...base, due: "2032-01-10", amount: "1250.50" };
+      await expect(ops("billing", "create", bill)).rejects.toThrow();
+      await as(0);
+      const invoice = { id: await ops("billing", "create", bill) };
+      await expect(ops("billing", "create", bill)).rejects.toThrow();
+      await expect(ops("billing", "Paid", invoice)).rejects.toThrow();
+      await as(2);
+      expect(JSON.stringify(await ops("billing", "list"))).not.toContain(
+        "1250",
+      );
+      await expect(
+        ops("billing", "Paid", { ...invoice, receipt: "R1" }),
+      ).rejects.toThrow();
+      await as(0);
+      await rows(
+        "select set_residency('" +
+          ticket +
+          "','" +
+          users[2] +
+          "','owner',false,null)",
+      );
+      await ops("billing", "Paid", { ...invoice, receipt: "R1" });
+      await as(2);
+      expect(JSON.stringify(await ops("billing", "list"))).toContain("R1");
+      await as(1);
+      const eventRef = {
+        id: await ops("events", "create", {
+          ...base,
+          starts: "2099-10-01T10:00Z",
+        }),
+      };
+      const fault = {
+        id: await ops("outages", "create", {
+          ...base,
+          starts: "2026-10-01T01:00Z",
+          ends: "2026-10-01T02:00Z",
+        }),
+      };
+      await as(2);
+      await ops("events", "rsvp", { ...eventRef, answer: "Yes" });
+      await ops("events", "rsvp", { ...eventRef, answer: "Maybe" });
+      expect(JSON.stringify(await ops("events", "list"))).toContain(
+        '"Maybe":1',
+      );
+      await expect(ops("outages", "Restored", fault)).rejects.toThrow();
+      await as(1);
+      await ops("outages", "Restored", fault);
+      await ops("events", "Cancelled", eventRef);
+      await expect(
+        ops("events", "rsvp", { ...eventRef, answer: "Yes" }),
+      ).rejects.toThrow();
+      await operator();
+      for (const k of ["gate", "events", "billing", "outages"]) {
+        await rows(
+          "select platform_manage('" + ticket + "','" + k + "',false)",
+        );
+        await expect(ops(k, "list")).rejects.toThrow(/unavailable/);
+      }
+      await as(2);
+      await ops("events", "list", {}, a);
     }
   } finally {
     await db.close();

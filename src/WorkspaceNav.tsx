@@ -6,6 +6,10 @@ import {
   Building2,
   FolderOpen,
   Megaphone,
+  CalendarDays,
+  Receipt,
+  DoorOpen,
+  PlugZap,
   Car,
   ClipboardList,
   MessageCircle,
@@ -24,6 +28,16 @@ import "./workspace.css";
 const pages = [
   ["home", "Home", "होम", "मुख्यपृष्ठ", Home],
   ["announcements", "Announcements", "घोषणाएँ", "सूचना", Megaphone],
+  ["gate", "Visitors & gate", "आगंतुक और प्रवेश", "पाहुणे व प्रवेश", DoorOpen],
+  ["billing", "Maintenance bills", "रखरखाव बिल", "देखभाल बिले", Receipt],
+  [
+    "events",
+    "Meetings & events",
+    "बैठकें और कार्यक्रम",
+    "सभा व कार्यक्रम",
+    CalendarDays,
+  ],
+  ["outages", "Power outages", "बिजली कटौती", "वीज खंडित", PlugZap],
   ["parking", "Parking & vehicles", "पार्किंग और वाहन", "वाहनतळ व वाहने", Car],
   [
     "complaints",

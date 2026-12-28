@@ -1,3 +1,4 @@
+import { isOperation } from "./Operations";
 import { useEffect, useRef, useState } from "react";
 import { Bell, X } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -189,6 +190,8 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
             Water: tr("Water supply"),
             MSEB: tr("MSEB electricity"),
             Renewal: renewal,
+            Visitors: tr("Visitors"),
+            Bills: tr("Bills"),
             Parking: tr("Parking"),
             Complaints: t(
               "Complaints & requests",
@@ -241,11 +244,13 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
                 ? "profile"
                 : ["chat", "reply", "poll"].includes(item.kind || "")
                   ? "chat"
-                  : item.kind === "parking"
-                    ? "parking"
-                    : item.kind === "complaint"
-                      ? "complaints"
-                      : "announcements") +
+                  : isOperation(item.kind)
+                    ? item.kind
+                    : item.kind === "parking"
+                      ? "parking"
+                      : item.kind === "complaint"
+                        ? "complaints"
+                        : "announcements") +
               "&sid=" +
               sid +
               "&notice=" +
@@ -259,7 +264,7 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
           >
             {item.expiry
               ? renewal + " · " + item.expiry
-              : item.kind === "parking"
+              : isOperation(item.kind) || item.kind === "parking"
                 ? item.title
                     .split(" · ")
                     .map((x) => tr(x))

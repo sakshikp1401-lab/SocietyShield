@@ -136,3 +136,12 @@ Deploy deliver-alerts with gateway JWT verification disabled and the independent
 Open Parking & vehicles → Spaces as a society admin. Add a labelled space, choose Resident or Visitor, then assign resident spaces to flats. Use Vehicles to register a two-wheeler or four-wheeler from your assigned flat. Select Park vehicle on arrival and Mark space empty on departure. An empty reserved space remains assigned until an admin releases it.
 
 Admins and committee members use Visitor parking to pick the host flat and an empty visitor space, check in a visitor and record departure. To report a problem, choose Report issue, the space and a reason. Check Parking under the notification bell if you already customised categories. A Super Admin can switch the module off or on per society.
+
+## Society operations
+
+- Visitors & gate — Staff select a destination flat and enter a name and reason. The resident approves or denies the visit. Staff check approved guests in and out. Requests expire after 30 minutes. Use Refresh to update immediately.
+- Maintenance bills — Admins enter a period, charge details, amount in rupees and due date for a flat. Record payment with a receipt reference only after collecting the full amount offline. Assigned owners see their balance.
+- Meetings & events — Staff schedule the event in Indian Standard Time. Residents can change their Yes, Maybe or No response before the start.
+- Power outages — Admins and committee members post the affected area, start and expected restoration in Indian Standard Time. Mark restored after verification. These updates are manual.
+
+Super Admin controls each module separately. For accounts with saved notification settings, select Visitors, Bills, Community event and MSEB electricity under the bell as needed.

@@ -1,3 +1,4 @@
+import { Operations, isOperation } from "./Operations";
 import { Parking } from "./Parking";
 import { Complaints } from "./Complaints";
 import { Family } from "./Family";
@@ -54,6 +55,10 @@ type Society = {
     map_embed: string | null;
     redevelopment: boolean;
     sensor_water: boolean;
+    gate_enabled: boolean;
+    billing_enabled: boolean;
+    events_enabled: boolean;
+    outages_enabled: boolean;
     parking_enabled: boolean;
     complaints_enabled: boolean;
     chat_enabled: boolean;
@@ -297,13 +302,20 @@ function Workspace({
       return;
     let active = true;
     void Promise.all(
-      ["complaint_desk", "parking_desk"].map((fn) =>
+      ["complaint_desk", "parking_desk", "society_ops"].map((fn) =>
         db!.rpc(fn, { sid, op: "locate", details: { id } }),
       ),
-    ).then(([complaint, parking]) => {
-      const data = complaint.data || parking.data;
+    ).then(([complaint, parking, ops]) => {
+      const data = complaint.data || parking.data || ops.data;
       if (active && data && location.href === url.href) {
-        url.searchParams.set("page", parking.data ? "parking" : "complaints");
+        url.searchParams.set(
+          "page",
+          isOperation(ops.data)
+            ? ops.data
+            : parking.data
+              ? "parking"
+              : "complaints",
+        );
         url.hash = "";
         location.replace(url.href);
       }
@@ -332,7 +344,7 @@ function Workspace({
       const result = await db
         .from("memberships")
         .select(
-          "society_id,role,societies(name,address,redevelopment,sensor_water,map_embed,parking_enabled,complaints_enabled,chat_enabled,notices_enabled,documents_enabled)",
+          "society_id,role,societies(name,address,redevelopment,sensor_water,map_embed,gate_enabled,billing_enabled,events_enabled,outages_enabled,parking_enabled,complaints_enabled,chat_enabled,notices_enabled,documents_enabled)",
         )
         .eq("user_id", user)
         .returns<Society[]>();
@@ -501,6 +513,10 @@ function Workspace({
   const society = current.societies,
     admin = current.role === "admin",
     disabled = [
+      society.gate_enabled === false ? "gate" : "",
+      society.billing_enabled === false ? "billing" : "",
+      society.events_enabled === false ? "events" : "",
+      society.outages_enabled === false ? "outages" : "",
       society.parking_enabled === false ? "parking" : "",
       society.complaints_enabled === false ? "complaints" : "",
       society.chat_enabled === false ? "chat" : "",
@@ -643,6 +659,15 @@ function Workspace({
         )}
       {(page === "profile" || page === "members") && (
         <AgreementFiles db={db} sid={sid} key={"file" + sid + version} />
+      )}
+      {isOperation(page) && (
+        <Operations
+          db={db}
+          sid={sid}
+          role={current.role}
+          kind={page}
+          key={sid + page}
+        />
       )}
       {page === "parking" && (
         <Parking db={db} sid={sid} role={current.role} key={sid} />
