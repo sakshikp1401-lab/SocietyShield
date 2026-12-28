@@ -168,3 +168,11 @@ Assigned owners can enable Bills under the bell. Unpaid bills trigger reminders 
 ## Amenities
 
 Admins add a clubhouse, gym, terrace, community hall or custom facility with capacity and opening hours. Choose a date up to 90 days ahead and check Reserved times. Book in India time. A booking reserves the whole space. Use My bookings to cancel before the start. Refresh for the latest availability.
+
+## Domestic staff and SOS
+
+In Domestic staff, request access for a household worker. Admins can assign a worker directly to a flat or approve requests. Guards and admins use Check in and Check out. Open Attendance to review visits.
+
+In SOS & safety, choose the emergency type, enter your location and confirm Send SOS. The society response team can acknowledge and close the incident. Acknowledgement does not mean responders have arrived. The private emergency contact is a manual dial link. SOS does not contact emergency services. In India use the separate Call 112 link for emergency help. See the [Ministry of Home Affairs emergency response system](https://www.mha.gov.in/index.php/scheme/dial-112-emergency-response-support-system-erss).
+
+Check Staff and Safety under the bell if you saved notification preferences before this update. Do not rely on app delivery in emergencies.

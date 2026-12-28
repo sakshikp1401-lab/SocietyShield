@@ -260,3 +260,11 @@ The desk shows seven days of activity plus uncollected parcels. Older records re
 ## Milestone 15 — Amenities
 
 Each society can enable amenities independently. The amenity_desk RPC verifies a password session and membership. Admins create venues and pause new reservations without changing existing ones. A venue row lock serializes bookings. Times are same-day IST intervals with exclusive ends. Capacity is a party size limit and the entire venue is reserved. Members see occupied times only for other parties. Admins and bookers see booking details and may cancel before the start. The display includes 30 days of recent history.
+
+## Milestone 16 — Domestic staff and resident safety
+
+Separate helpers and safety flags extend platform_manage. The resident_services RPC checks password sessions, society membership or active gate duty, module status and the specific action. Staff assignments are per flat, not shared worker identities. Non-renting assigned households request access and see their own flat. Admins approve, add or remove assignments. Admins and active guards record visits. A unique partial index prevents simultaneous check-ins on one assignment. Close attendance before removal. The display covers 30 days for active assignments and one day for guards, including all open visits. Removed records stay private.
+
+Each member can open one active SOS per society and supply a location. Only the sender and society responders see it. Admins, committee and active guards can acknowledge another person's request. The sender, assigned responder or admin can close it. The active safety panel refreshes every ten seconds when visible. Guards see active requests only. Closed incidents remain in the private table and appear for seven days to permitted members. The optional emergency number belongs to the member alone. No automatic calls or external emergency dispatch occur.
+
+Staff and Safety notification categories use existing alerts. Stored preferences are preserved. No person name or location goes into the new preview summaries. Guards rely on the open desk rather than member notifications.

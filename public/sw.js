@@ -34,6 +34,8 @@ self.addEventListener("push", (e) => {
       billing: "Maintenance bills",
       events: "Events",
       outages: "Power outages",
+      helpers: "Domestic staff",
+      safety: "SOS & safety",
       parking: "Parking",
       complaint: "Complaints & requests",
       chat: "Community chat",
@@ -49,7 +51,9 @@ self.addEventListener("push", (e) => {
   const url = new URL(self.registration.scope);
   url.searchParams.set(
     "page",
-    ["gate", "billing", "events", "outages"].includes(p.kind)
+    ["gate", "billing", "events", "outages", "helpers", "safety"].includes(
+      p.kind,
+    )
       ? p.kind
       : p.kind === "parking"
         ? "parking"

@@ -1,3 +1,4 @@
+import { ResidentServices } from "./ResidentServices";
 import { Amenities } from "./Amenities";
 import { GuardClaim } from "./GateTools";
 import { Accounts } from "./Accounts";
@@ -59,6 +60,8 @@ type Society = {
     redevelopment: boolean;
     sensor_water: boolean;
     amenities_enabled: boolean;
+    helpers_enabled: boolean;
+    safety_enabled: boolean;
     accounts_enabled: boolean;
     gate_enabled: boolean;
     billing_enabled: boolean;
@@ -318,19 +321,24 @@ function Workspace({
       return;
     let active = true;
     void Promise.all(
-      ["complaint_desk", "parking_desk", "society_ops"].map((fn) =>
-        db!.rpc(fn, { sid, op: "locate", details: { id } }),
-      ),
-    ).then(([complaint, parking, ops]) => {
-      const data = complaint.data || parking.data || ops.data;
+      [
+        "complaint_desk",
+        "parking_desk",
+        "society_ops",
+        "resident_services",
+      ].map((fn) => db!.rpc(fn, { sid, op: "locate", details: { id } })),
+    ).then(([complaint, parking, ops, service]) => {
+      const data = complaint.data || parking.data || ops.data || service.data;
       if (active && data && location.href === url.href) {
         url.searchParams.set(
           "page",
-          isOperation(ops.data)
-            ? ops.data
-            : parking.data
-              ? "parking"
-              : "complaints",
+          service.data === "safety" || service.data === "helpers"
+            ? service.data
+            : isOperation(ops.data)
+              ? ops.data
+              : parking.data
+                ? "parking"
+                : "complaints",
         );
         url.hash = "";
         location.replace(url.href);
@@ -360,7 +368,7 @@ function Workspace({
       const result = await db
         .from("memberships")
         .select(
-          "society_id,role,societies(name,address,redevelopment,sensor_water,map_embed,amenities_enabled,accounts_enabled,gate_enabled,billing_enabled,events_enabled,outages_enabled,parking_enabled,complaints_enabled,chat_enabled,notices_enabled,documents_enabled)",
+          "society_id,role,societies(name,address,redevelopment,sensor_water,map_embed,amenities_enabled,helpers_enabled,safety_enabled,accounts_enabled,gate_enabled,billing_enabled,events_enabled,outages_enabled,parking_enabled,complaints_enabled,chat_enabled,notices_enabled,documents_enabled)",
         )
         .eq("user_id", user)
         .returns<Society[]>();
@@ -468,6 +476,7 @@ function Workspace({
       <section className="mx-auto max-w-3xl space-y-4">
         <h1>{duty.name}</h1>
         <h2>{tr("Security guard")}</h2>
+        <ResidentServices role="guard" kind="safety" db={db} sid={duty.sid} />
         <Operations
           key={duty.sid}
           db={db}
@@ -475,6 +484,7 @@ function Workspace({
           role="guard"
           kind="gate"
         />
+        <ResidentServices role="guard" kind="helpers" db={db} sid={duty.sid} />
       </section>
     );
   const connect = (
@@ -546,6 +556,8 @@ function Workspace({
     admin = current.role === "admin",
     disabled = [
       society.amenities_enabled === false ? "amenities" : "",
+      society.helpers_enabled === false ? "helpers" : "",
+      society.safety_enabled === false ? "safety" : "",
       society.accounts_enabled === false ? "accounts" : "",
       society.gate_enabled === false ? "gate" : "",
       society.billing_enabled === false ? "billing" : "",
@@ -696,6 +708,24 @@ function Workspace({
       )}
       {page === "amenities" && (
         <Amenities admin={admin} sid={sid} db={db} key={sid} />
+      )}
+      {page === "helpers" && (
+        <ResidentServices
+          role={current.role}
+          kind="helpers"
+          sid={sid}
+          db={db}
+          key={sid}
+        />
+      )}
+      {page === "safety" && (
+        <ResidentServices
+          role={current.role}
+          kind="safety"
+          sid={sid}
+          db={db}
+          key={sid}
+        />
       )}
       {page === "accounts" && (
         <Accounts

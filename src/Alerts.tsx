@@ -191,6 +191,8 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
             MSEB: tr("MSEB electricity"),
             Renewal: renewal,
             Visitors: tr("Visitors"),
+            Staff: tr("Domestic staff"),
+            Safety: tr("SOS & safety"),
             Bills: tr("Bills"),
             Parking: tr("Parking"),
             Complaints: t(
@@ -244,7 +246,9 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
                 ? "profile"
                 : ["chat", "reply", "poll"].includes(item.kind || "")
                   ? "chat"
-                  : isOperation(item.kind)
+                  : item.kind === "helpers" ||
+                      item.kind === "safety" ||
+                      isOperation(item.kind)
                     ? item.kind
                     : item.kind === "parking"
                       ? "parking"
@@ -264,7 +268,10 @@ export function Alerts({ sid, db }: { sid: string; db: SupabaseClient }) {
           >
             {item.expiry
               ? renewal + " · " + item.expiry
-              : isOperation(item.kind) || item.kind === "parking"
+              : item.kind === "helpers" ||
+                  item.kind === "safety" ||
+                  isOperation(item.kind) ||
+                  item.kind === "parking"
                 ? item.title
                     .split(" · ")
                     .map((x) => tr(x))

@@ -1553,6 +1553,93 @@ test("two societies, three roles, scoped inserts and protected audit history", a
       await as(2);
       await expect(amen("list")).rejects.toThrow();
       await amen("list", {}, a);
+      await db.exec("reset role");
+      await db.exec(
+        readFileSync(
+          "supabase/migrations/20261228000500_staff_safety.sql",
+          "utf8",
+        ),
+      );
+      await db.exec("set role authenticated");
+      const service = async <T = unknown>(
+        kind: string,
+        op: string,
+        extra: object = {},
+        soc = ticket,
+      ) =>
+        (
+          await db.query<{ result: T }>(
+            "select resident_services($1,$2,$3) result",
+            [soc, op, JSON.stringify({ kind, ...extra })],
+          )
+        ).rows[0].result;
+      type StaffList = {
+        staff: { id: string; flat: string; visits: unknown[] }[];
+      };
+      await as(2);
+      await service("helpers", "add", {
+        label: "Sample aide",
+        job: "Cook",
+        unit: "201",
+      });
+      const teamRow = (await service<StaffList>("helpers", "list")).staff[0];
+      expect(teamRow.flat).toContain("202");
+      const aid = { id: teamRow.id };
+      await expect(service("helpers", "approve", aid)).rejects.toThrow();
+      await expect(service("helpers", "in", aid)).rejects.toThrow();
+      await service("safety", "contact", {
+        label: "Private person",
+        phone: "0000000000",
+      });
+      await service("safety", "raise", {
+        place: "Test courtyard",
+        category: "Other",
+      });
+      const callRef = {
+        id: (await service<{ calls: { id: string }[] }>("safety", "list"))
+          .calls[0].id,
+      };
+      await expect(
+        service("safety", "raise", { place: "Test", category: "Other" }),
+      ).rejects.toThrow();
+      await expect(service("safety", "take", callRef, a)).rejects.toThrow();
+      await as(1);
+      expect((await service<StaffList>("helpers", "list")).staff).toEqual([]);
+      expect(JSON.stringify(await service("safety", "list"))).not.toContain(
+        "Private person",
+      );
+      await as(0);
+      await service("helpers", "approve", aid);
+      const secondToken = await gate("invite", {
+        label: "Guard",
+        email: "gate@example.org",
+      });
+      await duty();
+      await gate("claim", { token: secondToken });
+      await service("helpers", "in", aid);
+      await expect(service("helpers", "in", aid)).rejects.toThrow();
+      await expect(service("helpers", "remove", aid)).rejects.toThrow();
+      await service("helpers", "out", aid);
+      await service("safety", "take", callRef);
+      await expect(
+        service("safety", "raise", { place: "Test", category: "Other" }),
+      ).rejects.toThrow();
+      await as(2);
+      expect(
+        (await service<StaffList>("helpers", "list")).staff[0].visits,
+      ).toHaveLength(1);
+      await service("helpers", "remove", aid);
+      await service("safety", "close", callRef);
+      await expect(
+        rows("select * from private.trusted_numbers"),
+      ).rejects.toThrow();
+      await operator();
+      for (const mod of ["helpers", "safety"]) {
+        await rows(
+          "select platform_manage('" + ticket + "','" + mod + "',false)",
+        );
+        await expect(service(mod, "list")).rejects.toThrow();
+      }
     }
   } finally {
     await db.close();

@@ -2,6 +2,7 @@ import { tr } from "./language";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Home,
+  Siren,
   Users,
   Building2,
   FolderOpen,
@@ -9,6 +10,7 @@ import {
   CalendarDays,
   Wallet,
   CalendarCheck,
+  ContactRound,
   Receipt,
   DoorOpen,
   PlugZap,
@@ -39,6 +41,14 @@ const pages = [
     Wallet,
   ],
   ["amenities", "Amenities", "सुविधाएँ", "सुविधा", CalendarCheck],
+  [
+    "helpers",
+    "Domestic staff",
+    "घरेलू कर्मचारी",
+    "घरकाम कर्मचारी",
+    ContactRound,
+  ],
+  ["safety", "SOS & safety", "SOS और सुरक्षा", "SOS व सुरक्षा", Siren],
   ["billing", "Maintenance bills", "रखरखाव बिल", "देखभाल बिले", Receipt],
   [
     "events",
@@ -164,6 +174,18 @@ export function WorkspaceNav({
       <div className="desk">
         <div className="pageTop">
           <h1>{title}</h1>
+          {!disabled.includes("safety") && page !== "safety" && (
+            <button
+              style={{
+                background: "#a61b35",
+                color: "white",
+                padding: "6px 12px",
+              }}
+              onClick={() => go("safety")}
+            >
+              SOS
+            </button>
+          )}
           {alerts}
           <Language />
         </div>
