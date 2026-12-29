@@ -1,4 +1,7 @@
 export const messages: Record<string, [string, string]> = {
+  "Invitation unavailable": ["निमंत्रण उपलब्ध नहीं है", "आमंत्रण उपलब्ध नाही"],
+  "This invitation may be expired, already used or for another account. Sign out and use the invited email, or ask your admin for a new link.": ["निमंत्रण की अवधि समाप्त हो सकती है, यह पहले इस्तेमाल हुआ है या दूसरे खाते के लिए है। लॉग आउट करके आमंत्रित ईमेल से लॉग इन करें या व्यवस्थापक से नया लिंक माँगें।", "आमंत्रणाची मुदत संपली असेल, ते आधी वापरले असेल किंवा दुसऱ्या खात्यासाठी असेल. लॉग आउट करून आमंत्रित ईमेलने लॉग इन करा किंवा प्रशासकाकडे नवीन दुवा मागा."],
+  "Password saved. Sign out to continue.": ["पासवर्ड सहेजा गया। आगे बढ़ने के लिए लॉग आउट करें।", "पासवर्ड जतन झाला. पुढे जाण्यासाठी लॉग आउट करा."],
   "Submit a new society for approval as its administrator.": ["व्यवस्थापक के रूप में सोसायटी मंज़ूरी के लिए भेजें।","प्रशासक म्हणून सोसायटी मंजुरीसाठी पाठवा."],
   "Use an invitation from your society administrator.": ["व्यवस्थापक का निमंत्रण इस्तेमाल करें।","प्रशासकाचे आमंत्रण वापरा."],
   "Invitation help & privacy": ["निमंत्रण सहायता और गोपनीयता","आमंत्रण मदत व गोपनीयता"],

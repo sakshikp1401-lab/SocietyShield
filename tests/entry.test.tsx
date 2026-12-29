@@ -3,6 +3,17 @@ import { test, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Entry } from "../src/Entry";
+test.each(["broken", "", "00000000-0000-4000-8000-000000000019"])("unmatched invite %s does not silently open a workspace", async (id) => {
+  history.replaceState(null, "", "/?invite=" + id);
+  const rpc = vi.fn().mockResolvedValue({ data: {} });
+  render(<Entry client={{ rpc } as unknown as SupabaseClient}>{() => <p>Workspace</p>}</Entry>);
+  await screen.findByText("Invitation unavailable");
+  expect(screen.queryByText("Workspace")).toBeNull();
+  expect(rpc).toHaveBeenCalledTimes(id.length === 36 ? 1 : 0);
+  fireEvent.click(screen.getByText("Home"));
+  expect(location.search).toBe("");
+  expect(screen.getByText("Workspace")).toBeTruthy();
+});
 afterEach(() => {
   cleanup();
   history.replaceState(null, "", "/");

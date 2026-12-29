@@ -94,7 +94,19 @@ function Application() {
   const [demo, setDemo] = useState(false);
   const [ready, setReady] = useState(!db);
   const lang = useLanguage();
-  const [change, setChange] = useState(recovering);
+  const [change, setChange] = useState(false);
+  const [reset, setReset] = useState(recovering);
+  const [exitFailed, setExitFailed] = useState(false);
+  async function finishRecovery() {
+    if (!db) return;
+    setSetupEmail(verified);
+    try {
+      const { error } = await db.auth.signOut({ scope: "local" });
+      if (error) setExitFailed(true);
+    } catch {
+      setExitFailed(true);
+    }
+  }
   const changeLabel =
     lang === "hi"
       ? "पासवर्ड सेट करें"
@@ -105,8 +117,12 @@ function Application() {
     const auth = db?.auth.onAuthStateChange((event, s) => {
       setUser(s?.user.id ?? "");
       setReady(true);
-      if (!s) setChange(false);
-      if (event === "PASSWORD_RECOVERY") setChange(true);
+      if (!s) {
+        setChange(false);
+        setReset(false);
+        setExitFailed(false);
+      }
+      if (event === "PASSWORD_RECOVERY") setReset(true);
       if (s) {
         setVerified(s.user.email ?? "");
         setSetupEmail("");
@@ -169,11 +185,18 @@ function Application() {
       </header>
       <main>
         {user ? (
-          change && db ? (
+          (change || reset) && db ? (
             <article>
               <h2>{changeLabel}</h2>
-              <AuthPanel client={db} done={() => setChange(false)} />
-              {!recovering && (
+              {exitFailed ? (
+                <div role="alert">
+                  <p>{tr("Password saved. Sign out to continue.")}</p>
+                  <button onClick={finishRecovery}>{tr("Try again")}</button>
+                </div>
+              ) : (
+                <AuthPanel client={db} done={reset ? finishRecovery : () => setChange(false)} />
+              )}
+              {!reset && (
                 <button onClick={() => setChange(false)}>{tr("Cancel")}</button>
               )}
             </article>

@@ -270,4 +270,7 @@ Each member can open one active SOS per society and supply a location. Only the 
 Staff and Safety notification categories use existing alerts. Stored preferences are preserved. No person name or location goes into the new preview summaries. Guards rely on the open desk rather than member notifications.
 
 ## Pilot readiness • application shell
+
+Recovery sessions end locally after a password update. The verified email is carried to a fresh password login. A normal password change inside a signed-in profile retains the session. A supplied invitation identifier must be well formed. If the server returns neither a workspace nor a password or agreement step, the app explains the link is unavailable and requires an explicit choice before showing the current workspace. PostgreSQL remains authoritative for invitation acceptance.
+
 The public catalogue groups services by task. It is informational. Society flags and role checks determine workspace navigation and PostgreSQL still authorises data access. Desktop sections and mobile shortcuts share the same page identifiers. Administrator setup progress is derived from the current identity, wing, unit and member responses. It stores no additional personal information. The initial membership read supports retry and discards stale society selection. The Android web view shares the web release. Native push and installation still require separate device checks. See [pilot procedure](docs/PILOT.md) and [review](docs/EVIDENCE/PILOT_AUDIT.md).

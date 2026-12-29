@@ -15,7 +15,7 @@ export function Entry({
   children: (sid: string) => ReactNode;
 }) {
   const [attempt, retry] = useState(0);
-  const [state, set] = useState<"checking" | "password" | "error" | "ready">(
+  const [state, set] = useState<"checking" | "password" | "error" | "ready" | "unmatched">(
     "checking",
   );
   const [agreement, show] = useState("");
@@ -31,12 +31,11 @@ export function Entry({
     const id = url.searchParams.get("invite");
     async function enter() {
       try {
-        const { data, error } = await client.rpc("enter_workspace", {
-          invitation_id:
-            id && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)
-              ? id
-              : null,
-        });
+        if (id !== null && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
+          set("unmatched");
+          return;
+        }
+        const { data, error } = await client.rpc("enter_workspace", { invitation_id: id });
         if (!active) return;
         if (error) {
           set("error");
@@ -45,6 +44,10 @@ export function Entry({
         show(data?.agreement ?? "");
         if (data?.password) {
           set("password");
+          return;
+        }
+        if (id && !data?.society && !data?.agreement) {
+          set("unmatched");
           return;
         }
         if (id && data?.society) {
@@ -85,6 +88,20 @@ export function Entry({
             if (result.error) set("error");
           }}
         />
+      </article>
+    );
+  if (state === "unmatched")
+    return (
+      <article>
+        <h2>{tr("Invitation unavailable")}</h2>
+        <p role="alert">{tr("This invitation may be expired, already used or for another account. Sign out and use the invited email, or ask your admin for a new link.")}</p>
+        <button onClick={() => {
+          const url = new URL(location.href);
+          url.searchParams.delete("invite");
+          history.replaceState(null, "", url.pathname + url.search);
+          select("");
+          set("ready");
+        }}>{tr("Home")}</button>
       </article>
     );
   if (state === "error")

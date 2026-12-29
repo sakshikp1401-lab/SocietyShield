@@ -10,7 +10,7 @@ export function AuthPanel({
 }: {
   client: SupabaseClient;
   setupEmail?: string;
-  done?: () => void;
+  done?: () => void | Promise<void>;
 }) {
   const lang = useLanguage();
   const t = (en: string, hi: string, mr: string) =>
@@ -95,7 +95,7 @@ export function AuthPanel({
         return;
       }
       if (mode === "change") {
-        done?.();
+        await done?.();
         return;
       }
       if (resend || mode !== "login") {
